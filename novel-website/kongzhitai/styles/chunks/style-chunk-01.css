@@ -1,0 +1,450 @@
+/* ==========================================================================
+   萤火写作 · Custom Vanilla CSS Core Styling System
+   ========================================================================== */
+
+:root {
+  /* Default Light Theme - 暖米棕复古书写风 */
+  --bg-primary: #f5f0e8;
+  --bg-sidebar: rgba(255, 252, 248, 0.82);
+  --bg-card: rgba(255, 252, 248, 0.65);
+  --bg-input: rgba(255, 255, 255, 0.88);
+
+  --text-main: #2c2416;
+  --text-muted: #8a7f72;
+  --text-active: #8b5e3c;
+
+  --primary: #8b5e3c;
+  --accent: #c87a3e;
+  --primary-accent: #b0764a;
+
+  --border-color: rgba(139, 94, 60, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.45);
+
+  --grad-primary: linear-gradient(135deg, #8b5e3c, #c87a3e);
+  --grad-active: linear-gradient(135deg, #8b5e3c, #c87a3e);
+  --grad-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(245, 240, 232, 0.9));
+  --grad-bg-glow1: radial-gradient(circle, rgba(200, 122, 62, 0.10) 0%, rgba(255, 255, 255, 0) 70%);
+  --grad-bg-glow2: radial-gradient(circle, rgba(139, 94, 60, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+  --grad-bg-glow3: radial-gradient(circle, rgba(176, 118, 74, 0.06) 0%, rgba(255, 255, 255, 0) 70%);
+
+  /* Shadows */
+  --shadow-sm: 0 4px 12px rgba(139, 94, 60, 0.04);
+  --shadow-md: 0 8px 24px rgba(139, 94, 60, 0.06);
+  --shadow-lg: 0 16px 40px rgba(139, 94, 60, 0.10);
+  --shadow-inset: inset 0 2px 4px rgba(255, 255, 255, 0.7);
+
+  /* Layout Dimensions */
+  --sidebar-left-width: 290px;
+  --sidebar-outline-width: 260px;
+  --sidebar-right-width: 340px;
+
+  --transition-smooth: background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transition-bounce: background-color 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+  /* Elevation hierarchy */
+  --elevation-low: 0 2px 8px rgba(139, 94, 60, 0.04);
+  --elevation-mid: 0 8px 24px rgba(139, 94, 60, 0.08);
+  --elevation-high: 0 16px 40px rgba(139, 94, 60, 0.12);
+  --glow-accent: 0 0 20px rgba(200, 122, 62, 0.15);
+  --glow-primary: 0 0 20px rgba(139, 94, 60, 0.12);
+
+  /* Transition presets */
+  --transition-spring: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-flicker: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Interaction colors */
+  --border-hover: rgba(139, 94, 60, 0.25);
+  --border-focus: rgba(139, 94, 60, 0.35);
+
+  /* Interaction helper vars (overridden by each theme) */
+  --hover-bg: rgba(139, 94, 60, 0.05);
+  --hover-bg-medium: rgba(139, 94, 60, 0.08);
+  --hover-bg-strong: rgba(139, 94, 60, 0.12);
+  --active-bg: rgba(139, 94, 60, 0.08);
+  --active-bg-strong: rgba(139, 94, 60, 0.15);
+  --badge-bg: rgba(139, 94, 60, 0.08);
+  --scrollbar-color: rgba(139, 94, 60, 0.15);
+  --scrollbar-hover: rgba(139, 94, 60, 0.35);
+  --btn-new-bg: rgba(139, 94, 60, 0.04);
+  --btn-new-border: rgba(139, 94, 60, 0.12);
+  --kbd-bg: rgba(139, 94, 60, 0.08);
+  --tag-bg: rgba(139, 94, 60, 0.05);
+  --card-bg-alt: rgba(255, 255, 255, 0.4);
+  --focus-ring: rgba(139, 94, 60, 0.08);
+  --loader-bg: rgba(44, 36, 22, 0.95);
+  --upgrade-card-bg: linear-gradient(135deg, rgba(245, 240, 232, 0.85), rgba(250, 247, 242, 0.95));
+  --rec-card-bg-female: linear-gradient(135deg, #faf5f0, #fdf8f2);
+  --rec-card-bg-male: linear-gradient(135deg, #f5f0e8, #f0ebe3);
+
+  /* Unified radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+
+/* Dark Theme Overrides - 暖深棕复古暗色风 */
+body.theme-dark {
+  --bg-primary: #1e1b16;
+  --bg-sidebar: rgba(30, 27, 22, 0.9);
+  --bg-card: rgba(42, 38, 32, 0.55);
+  --bg-input: rgba(42, 38, 32, 0.8);
+
+  --text-main: #e6ddd0;
+  --text-muted: #a09888;
+  --text-active: #d4a04a;
+
+  --primary: #a87a58;
+  --accent: #d4a04a;
+  --primary-accent: #c8905a;
+
+  --border-color: rgba(200, 180, 160, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.03);
+
+  --grad-primary: linear-gradient(135deg, #8b6b4a, #c8905a);
+  --grad-active: linear-gradient(135deg, #a87a58, #d4a04a);
+  --grad-card-hover: linear-gradient(135deg, rgba(42, 38, 32, 0.85), rgba(30, 27, 22, 0.85));
+  --grad-bg-glow1: radial-gradient(circle, rgba(200, 122, 62, 0.18) 0%, rgba(255, 255, 255, 0) 75%);
+  --grad-bg-glow2: radial-gradient(circle, rgba(139, 94, 60, 0.12) 0%, rgba(255, 255, 255, 0) 75%);
+  --grad-bg-glow3: radial-gradient(circle, rgba(212, 160, 74, 0.10) 0%, rgba(255, 255, 255, 0) 75%);
+
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.20);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.30);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-inset: inset 0 1px 2px rgba(255, 255, 255, 0.04);
+
+  --elevation-low: 0 2px 8px rgba(0, 0, 0, 0.20);
+  --elevation-mid: 0 8px 24px rgba(0, 0, 0, 0.30);
+  --elevation-high: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --glow-accent: 0 0 20px rgba(212, 160, 74, 0.12);
+  --glow-primary: 0 0 20px rgba(168, 122, 88, 0.10);
+  --border-hover: rgba(200, 180, 160, 0.25);
+  --border-focus: rgba(200, 180, 160, 0.35);
+
+  --hover-bg: rgba(200, 180, 160, 0.05);
+  --hover-bg-medium: rgba(200, 180, 160, 0.08);
+  --hover-bg-strong: rgba(200, 180, 160, 0.12);
+  --active-bg: rgba(200, 180, 160, 0.08);
+  --active-bg-strong: rgba(200, 180, 160, 0.15);
+  --badge-bg: rgba(200, 180, 160, 0.12);
+  --scrollbar-color: rgba(200, 180, 160, 0.20);
+  --scrollbar-hover: rgba(200, 180, 160, 0.30);
+  --btn-new-bg: rgba(200, 180, 160, 0.06);
+  --btn-new-border: rgba(200, 180, 160, 0.12);
+  --kbd-bg: rgba(200, 180, 160, 0.10);
+  --tag-bg: rgba(200, 180, 160, 0.06);
+  --card-bg-alt: rgba(42, 38, 32, 0.4);
+  --focus-ring: rgba(200, 180, 160, 0.25);
+  --loader-bg: rgba(30, 27, 22, 0.5);
+  --upgrade-card-bg: linear-gradient(135deg, rgba(42, 38, 32, 0.8), rgba(30, 27, 22, 0.9));
+  --rec-card-bg-female: linear-gradient(135deg, #2a2620, #221e18);
+  --rec-card-bg-male: linear-gradient(135deg, #1e1b16, #181510);
+}
+
+/* Pure White Theme - 纯白+番茄小说风格橙色 */
+body.theme-purewhite {
+  --bg-primary: #ffffff;
+  --bg-sidebar: rgba(255, 255, 255, 0.85);
+  --bg-card: rgba(255, 255, 255, 0.7);
+  --bg-input: rgba(255, 255, 255, 0.92);
+  --text-main: #1a1a2e;
+  --text-muted: #6a6a7a;
+  --text-active: #ff6b35;
+  --primary: #ff6b35;
+  --accent: #ff8c42;
+  --primary-accent: #f75c03;
+  --border-color: rgba(255, 107, 53, 0.10);
+  --border-glass: rgba(255, 255, 255, 0.5);
+  --grad-primary: linear-gradient(135deg, #ff6b35, #ff8c42);
+  --grad-active: linear-gradient(135deg, #ff6b35, #ff8c42);
+  --grad-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 248, 240, 0.9));
+  --grad-bg-glow1: radial-gradient(circle, rgba(255, 140, 66, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+  --grad-bg-glow2: radial-gradient(circle, rgba(255, 107, 53, 0.06) 0%, rgba(255, 255, 255, 0) 70%);
+  --grad-bg-glow3: radial-gradient(circle, rgba(247, 92, 3, 0.04) 0%, rgba(255, 255, 255, 0) 70%);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.10);
+  --shadow-inset: inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  --elevation-low: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --elevation-mid: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --elevation-high: 0 16px 40px rgba(0, 0, 0, 0.10);
+  --glow-accent: 0 0 20px rgba(255, 140, 66, 0.15);
+  --glow-primary: 0 0 20px rgba(255, 107, 53, 0.12);
+  --border-hover: rgba(255, 107, 53, 0.25);
+  --border-focus: rgba(255, 107, 53, 0.35);
+  --hover-bg: rgba(255, 107, 53, 0.05);
+  --hover-bg-medium: rgba(255, 107, 53, 0.08);
+  --hover-bg-strong: rgba(255, 107, 53, 0.12);
+  --active-bg: rgba(255, 107, 53, 0.08);
+  --active-bg-strong: rgba(255, 107, 53, 0.15);
+  --badge-bg: rgba(255, 107, 53, 0.10);
+  --scrollbar-color: rgba(255, 107, 53, 0.20);
+  --scrollbar-hover: rgba(255, 107, 53, 0.35);
+  --btn-new-bg: rgba(255, 107, 53, 0.06);
+  --btn-new-border: rgba(255, 107, 53, 0.15);
+  --kbd-bg: rgba(255, 107, 53, 0.10);
+  --tag-bg: rgba(255, 107, 53, 0.05);
+  --card-bg-alt: rgba(255, 255, 255, 0.4);
+  --focus-ring: rgba(255, 107, 53, 0.10);
+  --loader-bg: rgba(26, 26, 46, 0.92);
+  --upgrade-card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 248, 240, 0.95));
+  --rec-card-bg-female: linear-gradient(135deg, #fff0f0, #ffe8e8);
+  --rec-card-bg-male: linear-gradient(135deg, #ffffff, #fff0e8);
+}
+
+/* Night Blue Theme - 蓝黑适合晚上 */
+body.theme-nightblue {
+  --bg-primary: #0a0e27;
+  --bg-sidebar: rgba(10, 14, 39, 0.9);
+  --bg-card: rgba(20, 26, 56, 0.55);
+  --bg-input: rgba(20, 26, 56, 0.8);
+  --text-main: #c9d3ff;
+  --text-muted: #7a86b6;
+  --text-active: #6b9eff;
+  --primary: #4a7cf7;
+  --accent: #6b9eff;
+  --primary-accent: #7aaeff;
+  --border-color: rgba(74, 124, 247, 0.10);
+  --border-glass: rgba(107, 158, 255, 0.08);
+  --grad-primary: linear-gradient(135deg, #2a4a8a, #4a7cf7);
+  --grad-active: linear-gradient(135deg, #4a7cf7, #6b9eff);
+  --grad-card-hover: linear-gradient(135deg, rgba(20, 26, 56, 0.85), rgba(10, 14, 39, 0.85));
+  --grad-bg-glow1: radial-gradient(circle, rgba(74, 124, 247, 0.20) 0%, rgba(10, 14, 39, 0) 75%);
+  --grad-bg-glow2: radial-gradient(circle, rgba(107, 158, 255, 0.12) 0%, rgba(10, 14, 39, 0) 75%);
+  --grad-bg-glow3: radial-gradient(circle, rgba(42, 74, 138, 0.15) 0%, rgba(10, 14, 39, 0) 75%);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.60);
+  --shadow-inset: inset 0 1px 2px rgba(74, 124, 247, 0.06);
+  --elevation-low: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --elevation-mid: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --elevation-high: 0 16px 40px rgba(0, 0, 0, 0.60);
+  --glow-accent: 0 0 20px rgba(107, 158, 255, 0.15);
+  --glow-primary: 0 0 20px rgba(74, 124, 247, 0.12);
+  --border-hover: rgba(74, 124, 247, 0.30);
+  --border-focus: rgba(74, 124, 247, 0.40);
+  --hover-bg: rgba(74, 124, 247, 0.08);
+  --hover-bg-medium: rgba(74, 124, 247, 0.12);
+  --hover-bg-strong: rgba(74, 124, 247, 0.18);
+  --active-bg: rgba(74, 124, 247, 0.12);
+  --active-bg-strong: rgba(74, 124, 247, 0.22);
+  --badge-bg: rgba(74, 124, 247, 0.15);
+  --scrollbar-color: rgba(74, 124, 247, 0.25);
+  --scrollbar-hover: rgba(74, 124, 247, 0.40);
+  --btn-new-bg: rgba(74, 124, 247, 0.10);
+  --btn-new-border: rgba(74, 124, 247, 0.20);
+  --kbd-bg: rgba(74, 124, 247, 0.15);
+  --tag-bg: rgba(74, 124, 247, 0.08);
+  --card-bg-alt: rgba(20, 26, 56, 0.5);
+  --focus-ring: rgba(74, 124, 247, 0.30);
+  --loader-bg: rgba(10, 14, 39, 0.98);
+  --upgrade-card-bg: linear-gradient(135deg, rgba(20, 26, 56, 0.85), rgba(10, 14, 39, 0.95));
+  --rec-card-bg-female: linear-gradient(135deg, #141a45, #0f143a);
+  --rec-card-bg-male: linear-gradient(135deg, #0a0e27, #090d22);
+}
+
+/* Eye Care Theme - 护眼绿色 */
+body.theme-eyecare {
+  --bg-primary: #c7edcc;
+  --bg-sidebar: rgba(199, 237, 204, 0.85);
+  --bg-card: rgba(215, 242, 220, 0.65);
+  --bg-input: rgba(255, 255, 255, 0.88);
+  --text-main: #1a3a2a;
+  --text-muted: #5a7a6a;
+  --text-active: #2d8a4e;
+  --primary: #2d8a4e;
+  --accent: #4caf50;
+  --primary-accent: #3d9b50;
+  --border-color: rgba(45, 138, 78, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.45);
+  --grad-primary: linear-gradient(135deg, #2d8a4e, #4caf50);
+  --grad-active: linear-gradient(135deg, #2d8a4e, #4caf50);
+  --grad-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(215, 242, 220, 0.85));
+  --grad-bg-glow1: radial-gradient(circle, rgba(76, 175, 80, 0.10) 0%, rgba(255, 255, 255, 0) 70%);
+  --grad-bg-glow2: radial-gradient(circle, rgba(45, 138, 78, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+  --grad-bg-glow3: radial-gradient(circle, rgba(61, 155, 80, 0.06) 0%, rgba(255, 255, 255, 0) 70%);
+  --shadow-sm: 0 4px 12px rgba(45, 138, 78, 0.04);
+  --shadow-md: 0 8px 24px rgba(45, 138, 78, 0.06);
+  --shadow-lg: 0 16px 40px rgba(45, 138, 78, 0.10);
+  --shadow-inset: inset 0 2px 4px rgba(255, 255, 255, 0.7);
+  --elevation-low: 0 2px 8px rgba(45, 138, 78, 0.04);
+  --elevation-mid: 0 8px 24px rgba(45, 138, 78, 0.06);
+  --elevation-high: 0 16px 40px rgba(45, 138, 78, 0.10);
+  --glow-accent: 0 0 20px rgba(76, 175, 80, 0.12);
+  --glow-primary: 0 0 20px rgba(45, 138, 78, 0.10);
+  --border-hover: rgba(45, 138, 78, 0.25);
+  --border-focus: rgba(45, 138, 78, 0.35);
+  --hover-bg: rgba(45, 138, 78, 0.05);
+  --hover-bg-medium: rgba(45, 138, 78, 0.08);
+  --hover-bg-strong: rgba(45, 138, 78, 0.12);
+  --active-bg: rgba(45, 138, 78, 0.08);
+  --active-bg-strong: rgba(45, 138, 78, 0.15);
+  --badge-bg: rgba(45, 138, 78, 0.10);
+  --scrollbar-color: rgba(45, 138, 78, 0.18);
+  --scrollbar-hover: rgba(45, 138, 78, 0.35);
+  --btn-new-bg: rgba(45, 138, 78, 0.05);
+  --btn-new-border: rgba(45, 138, 78, 0.15);
+  --kbd-bg: rgba(45, 138, 78, 0.08);
+  --tag-bg: rgba(45, 138, 78, 0.05);
+  --card-bg-alt: rgba(255, 255, 255, 0.4);
+  --focus-ring: rgba(45, 138, 78, 0.08);
+  --loader-bg: rgba(26, 58, 42, 0.95);
+  --upgrade-card-bg: linear-gradient(135deg, rgba(215, 242, 220, 0.85), rgba(225, 245, 230, 0.95));
+  --rec-card-bg-female: linear-gradient(135deg, #d8f0dc, #e0f5e4);
+  --rec-card-bg-male: linear-gradient(135deg, #c7edcc, #cce8d0);
+}
+
+/* ==========================================================================
+   Accessibility Improvements
+   ========================================================================== */
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--primary);
+  color: white;
+  padding: 8px 16px;
+  text-decoration: none;
+  z-index: 10000;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+/* ARIA live region for dynamic content */
+.aria-live-region {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus visible state for all interactive elements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Base Elements & Scrollbar Settings
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 94, 60, 0.15);
+  border-radius: 10px;
+}
+body.theme-dark ::-webkit-scrollbar-thumb,
+body.theme-purewhite ::-webkit-scrollbar-thumb,
+body.theme-nightblue ::-webkit-scrollbar-thumb,
+body.theme-eyecare ::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-color);
+}
+body.theme-dark ::-webkit-scrollbar-thumb:hover,
+body.theme-purewhite ::-webkit-scrollbar-thumb:hover,
+body.theme-nightblue ::-webkit-scrollbar-thumb:hover,
+body.theme-eyecare ::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+
+/* Ambient Glows */
+.bg-glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  filter: blur(120px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.bg-glow-1 {
+  background: var(--grad-bg-glow1);
+  top: -100px;
+  left: 10%;
+}
+.bg-glow-2 {
+  background: var(--grad-bg-glow2);
+  bottom: -150px;
+  right: 15%;
+}
+.bg-glow-3 {
+  background: var(--grad-bg-glow3);
+  top: 40%;
+  left: 45%;
+}
+
+/* ==========================================================================
+   Three-Column Layout Grid
+   ========================================================================== */
+
+.studio-layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-left-width) var(--sidebar-outline-width) 1fr var(--sidebar-right-width);
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ==========================================================================
+   LEFT SIDEBAR (Sidebar-Left)
+   ========================================================================== */
+
+.sidebar-left {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-color);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;

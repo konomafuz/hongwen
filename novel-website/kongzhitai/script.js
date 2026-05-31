@@ -1,0 +1,1 @@
+// Legacy entry moved to scripts/ directory.\n

@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const welcomeLine1 = document.createElement('div');
       welcomeLine1.classList.add('terminal-line');
       welcomeLine1.style.color = 'var(--hw-primary)';
-      welcomeLine1.textContent = '红文织梦智能 AI 写作系统 [版本 0.2.0]';
+      welcomeLine1.textContent = '萤火写作智能 AI 写作系统 [版本 0.2.0]';
       terminalBody.appendChild(welcomeLine1);
       
       const welcomeLine2 = document.createElement('div');
