@@ -117,9 +117,27 @@
         <p class="hero-desc animate-fadeInUp delay-300">
           萤火写作智能 AI 写作助手。为您激发灵感、丰富创意、保障大纲正文一致性、深度去除 AI 痕迹，开启沉浸式心流写作新体验。
         </p>
+        
+        <!-- 灵感输入区域 -->
+        <div class="inspiration-input-wrapper animate-fadeInUp delay-500" style="margin-bottom: 20px;">
+          <div style="position: relative; max-width: 600px; width: 100%;">
+            <textarea 
+              id="homepageInspiration" 
+              placeholder="输入一句灵感，AI 帮你开启故事世界..." 
+              rows="2"
+              style="width: 100%; padding: 16px 20px; border-radius: 16px; border: 2px solid rgba(139, 94, 60, 0.15); font-size: 1rem; font-family: inherit; resize: none; outline: none; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(139, 94, 60, 0.08); background: white;"
+              onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 4px 25px rgba(139, 94, 60, 0.15)';"
+              onblur="this.style.borderColor='rgba(139, 94, 60, 0.15)'; this.style.boxShadow='0 4px 20px rgba(139, 94, 60, 0.08)';"
+            ></textarea>
+          </div>
+        </div>
+        
         <div class="hero-actions animate-fadeInUp delay-500">
-          <a href="/kongzhitai/" class="btn btn-primary btn-wide">
-            进入写作台 <span class="arrow">→</span>
+          <button id="homepageStartBtn" class="btn btn-primary btn-wide" style="border: none; cursor: pointer;">
+            开始创作 <span class="arrow">→</span>
+          </button>
+          <a href="/kongzhitai/" class="btn btn-ghost" style="margin-left: 12px;">
+            直接进入
           </a>
         </div>
       </div>
@@ -645,6 +663,7 @@
   </footer>
 
   <script src="js/landing.js"></script>
+  <script src="js/homepage-ai.js"></script>
 </body>
 
 </html>
