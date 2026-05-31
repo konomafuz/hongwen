@@ -1,5 +1,5 @@
 import httpx
-from typing import Optional
+from typing import Optional, AsyncGenerator
 from app.config import settings
 
 SYSTEM_PROMPTS = {
@@ -85,6 +85,58 @@ async def generate_with_deepseek(
     content = data["choices"][0]["message"]["content"]
     usage = data.get("usage")
     return content, usage
+
+
+async def generate_with_deepseek_stream(
+    prompt: str,
+    context: Optional[str] = None,
+    temperature: float = 0.8,
+    max_tokens: int = 4096,
+    style: Optional[str] = None,
+    mode: str = "draft",
+) -> AsyncGenerator[str, None]:
+    """流式 AI 生成入口。根据 AI_PROVIDER 配置自动选择模型。"""
+    import json
+    
+    cfg = _get_provider_config()
+    messages = build_messages(prompt, context, mode)
+
+    api_key = cfg["api_key"]
+    if not api_key:
+        raise ValueError(
+            f"AI_PROVIDER 设置为 '{settings.AI_PROVIDER}'，"
+            "但未配置对应的 API Key。请在 .env 中设置。"
+        )
+
+    api_base = cfg["api_base"]
+    model = cfg["model"]
+
+    async with httpx.AsyncClient(timeout=120.0) as client:
+        async with client.stream(
+            "POST",
+            f"{api_base}/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": model,
+                "messages": messages,
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+                "stream": True,
+            },
+        ) as response:
+            response.raise_for_status()
+            async for line in response.aiter_lines():
+                if line.startswith("data: "):
+                    data_str = line[6:]
+                    if data_str == "[DONE]":
+                        break
+                    try:
+                        chunk_data = json.loads(data_str)
+                        content = chunk_data.get("choices", [{}])[0].get("delta", {}).get("content", "")
+                        if content:
+                            yield content
+                    except:
+                        pass
 
 
 def build_messages(prompt: str, context: Optional[str], mode: str = "draft") -> list:

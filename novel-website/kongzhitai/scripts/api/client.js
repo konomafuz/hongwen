@@ -314,60 +314,176 @@
       });
     },
 
-    // 流式生成（支持 SSE）
-    async generateStream(data, onChunk, onComplete, onError) {
+    // 流式生成（支持 SSE 和取消）
+    generateStream(data, onChunk, onComplete, onError) {
       const url = `${SS.API_BASE}/api/ai/generate/stream`;
       const token = getToken();
+      let aborted = false;
+      let reader = null;
 
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': token ? `Bearer ${token}` : ''
-          },
-          body: JSON.stringify(data)
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          onError && onError(errorData.detail || '生成失败');
-          return;
+      const abort = () => {
+        aborted = true;
+        if (reader) {
+          reader.cancel();
         }
+      };
 
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
+      const promise = new Promise(async (resolve, reject) => {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: JSON.stringify(data)
+          });
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
+          if (!response.ok) {
+            const errorData = await response.json();
+            onError && onError(errorData.detail || '生成失败');
+            reject(new Error(errorData.detail || '生成失败'));
+            return;
+          }
 
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop(); // 保存最后一个不完整的行
+          reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
 
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              const dataStr = line.slice(6);
-              if (dataStr === '[DONE]') {
-                onComplete && onComplete();
-                return;
-              }
-              try {
-                const chunk = JSON.parse(dataStr);
-                onChunk && onChunk(chunk);
-              } catch (e) {
-                // 忽略解析错误
+          while (true) {
+            if (aborted) {
+              onComplete && onComplete({ aborted: true });
+              resolve({ aborted: true });
+              return;
+            }
+
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+
+            for (const line of lines) {
+              if (line.startsWith('data: ')) {
+                const dataStr = line.slice(6);
+                if (dataStr === '[DONE]') {
+                  onComplete && onComplete();
+                  resolve({ completed: true });
+                  return;
+                }
+                try {
+                  const chunk = JSON.parse(dataStr);
+                  if (chunk.error) {
+                    onError && onError(chunk.error);
+                    reject(new Error(chunk.error));
+                    return;
+                  }
+                  onChunk && onChunk(chunk);
+                } catch (e) {
+                  // 忽略解析错误
+                }
               }
             }
           }
-        }
 
-        onComplete && onComplete();
-      } catch (error) {
-        onError && onError(error.message || '网络错误');
-      }
+          onComplete && onComplete();
+          resolve({ completed: true });
+        } catch (error) {
+          if (!aborted) {
+            onError && onError(error.message || '网络错误');
+            reject(error);
+          }
+        }
+      });
+
+      return { abort, promise };
+    },
+
+    // 章节草稿流式生成
+    draftStream(data, onChunk, onComplete, onError) {
+      const url = `${SS.API_BASE}/api/ai/draft/stream`;
+      const token = getToken();
+      let aborted = false;
+      let reader = null;
+
+      const abort = () => {
+        aborted = true;
+        if (reader) {
+          reader.cancel();
+        }
+      };
+
+      const promise = new Promise(async (resolve, reject) => {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: JSON.stringify(data)
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            onError && onError(errorData.detail || '生成失败');
+            reject(new Error(errorData.detail || '生成失败'));
+            return;
+          }
+
+          reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            if (aborted) {
+              onComplete && onComplete({ aborted: true });
+              resolve({ aborted: true });
+              return;
+            }
+
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+
+            for (const line of lines) {
+              if (line.startsWith('data: ')) {
+                const dataStr = line.slice(6);
+                if (dataStr === '[DONE]') {
+                  onComplete && onComplete();
+                  resolve({ completed: true });
+                  return;
+                }
+                try {
+                  const chunk = JSON.parse(dataStr);
+                  if (chunk.error) {
+                    onError && onError(chunk.error);
+                    reject(new Error(chunk.error));
+                    return;
+                  }
+                  onChunk && onChunk(chunk);
+                } catch (e) {
+                  // 忽略解析错误
+                }
+              }
+            }
+          }
+
+          onComplete && onComplete();
+          resolve({ completed: true });
+        } catch (error) {
+          if (!aborted) {
+            onError && onError(error.message || '网络错误');
+            reject(error);
+          }
+        }
+      });
+
+      return { abort, promise };
     }
   };
 
