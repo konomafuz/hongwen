@@ -4,7 +4,7 @@ from typing import Optional
 
 class Settings(BaseSettings):
     # App
-    APP_NAME: str = "红文织梦 API"
+    APP_NAME: str = "萤火写作 API"
     VERSION: str = "1.0.0"
     DEBUG: bool = False
 
@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     PORT: int = 8000
 
     # CORS
-    CORS_ORIGINS: str = "http://localhost,http://localhost:80,http://localhost:5173"
+    CORS_ORIGINS: str = "http://localhost:3000"
 
     # Database (开发环境用 SQLite，部署时改为 PostgreSQL)
     DATABASE_URL: str = "sqlite+aiosqlite:///./novel.db"
