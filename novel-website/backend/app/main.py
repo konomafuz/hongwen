@@ -6,7 +6,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.database import async_session_factory, engine, init_db
+from app.database import async_session_factory, engine
 from app.api import (
     auth_router, users_router, projects_router,
     settings_router, tags_router, volumes_router,
@@ -34,7 +34,6 @@ async def schedule_trends_crawler():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
-    await init_db()
     async with async_session_factory() as session:
         await seed_official_workflows(session)
     trends_task = None

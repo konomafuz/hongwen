@@ -11,6 +11,12 @@ from app.models.agent_entities import (
     WorkflowStep,
     ToolCall,
 )
+from app.models.trends import (
+    TrendingBook,
+    TrendingTag,
+    TrendingInspiration,
+    TrendRefreshState,
+)
 
 __all__ = [
     "User",
@@ -29,4 +35,8 @@ __all__ = [
     "WorkflowDefinition",
     "WorkflowStep",
     "ToolCall",
+    "TrendingBook",
+    "TrendingTag",
+    "TrendingInspiration",
+    "TrendRefreshState",
 ]
