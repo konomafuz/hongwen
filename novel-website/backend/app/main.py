@@ -11,7 +11,8 @@ from app.api import (
     auth_router, users_router, projects_router,
     settings_router, tags_router, volumes_router,
     chapters_router, ai_router, export_router,
-    trends_router,
+    trends_router, agent_router, artifacts_router,
+    workflows_router, approval_requests_router,
 )
 from app.services.crawler import run_trends_refresh
 
@@ -74,6 +75,10 @@ app.include_router(chapters_router)
 app.include_router(ai_router)
 app.include_router(export_router)
 app.include_router(trends_router, prefix="/api")
+app.include_router(agent_router, prefix="/api")
+app.include_router(artifacts_router, prefix="/api")
+app.include_router(workflows_router, prefix="/api")
+app.include_router(approval_requests_router, prefix="/api")
 
 
 @app.get("/api/health")

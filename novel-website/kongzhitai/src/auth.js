@@ -1,0 +1,341 @@
+/* ==========================================================================
+   萤火写作 · Auth & Settings Services (ES Module)
+   ========================================================================== */
+
+import * as apiClient from './services/api.js';
+
+function ensureAuthPopover(showToast, onLoginSuccess) {
+  let backdrop = document.getElementById('authPopoverBackdrop');
+  if (backdrop) {
+    return {
+      open: (mode = 'login') => {
+        backdrop.dataset.mode = mode;
+        syncAuthPopoverMode(backdrop, mode);
+        backdrop.style.display = 'flex';
+      },
+      close: () => {
+        backdrop.style.display = 'none';
+      }
+    };
+  }
+
+  backdrop = document.createElement('div');
+  backdrop.id = 'authPopoverBackdrop';
+  backdrop.dataset.mode = 'login';
+  backdrop.style.cssText = [
+    'position:fixed',
+    'inset:0',
+    'background:rgba(15,23,42,0.42)',
+    'display:none',
+    'align-items:center',
+    'justify-content:center',
+    'z-index:9999',
+    'padding:16px'
+  ].join(';');
+
+  backdrop.innerHTML = `
+    <div id="authPopoverCard" style="width:min(420px, 94vw); background:#fff; border-radius:16px; border:1px solid rgba(148,163,184,.28); box-shadow:0 16px 50px rgba(2,6,23,.22); padding:18px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <h3 id="authPopoverTitle" style="margin:0; font-size:18px; color:#0f172a;">登录账号</h3>
+        <button id="authPopoverCloseBtn" type="button" style="border:none; background:transparent; font-size:20px; line-height:1; cursor:pointer; color:#64748b;">×</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button id="authModeLoginBtn" type="button" data-mode="login" style="flex:1; border:1px solid #cbd5e1; background:#eef2ff; color:#1e293b; border-radius:10px; padding:8px 10px; cursor:pointer; font-weight:700;">登录</button>
+        <button id="authModeRegisterBtn" type="button" data-mode="register" style="flex:1; border:1px solid #cbd5e1; background:#fff; color:#1e293b; border-radius:10px; padding:8px 10px; cursor:pointer; font-weight:700;">注册</button>
+      </div>
+      <form id="authPopoverForm" style="display:flex; flex-direction:column; gap:10px;">
+        <input id="authEmailInput" type="email" required placeholder="邮箱" style="border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:14px;">
+        <input id="authPasswordInput" type="password" required minlength="6" placeholder="密码（至少6位）" style="border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:14px;">
+        <input id="authNicknameInput" type="text" placeholder="昵称（注册时可填）" style="display:none; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:14px;">
+        <button id="authSubmitBtn" type="submit" style="margin-top:2px; border:none; background:#2563eb; color:#fff; border-radius:10px; padding:10px 12px; cursor:pointer; font-weight:700;">立即登录</button>
+      </form>
+      <div style="display:flex; align-items:center; text-align:center; color:#94a3b8; font-size:12px; margin:10px 0;">
+        <span style="flex:1; border-bottom:1px dashed #cbd5e1; margin-right:8px;"></span>或<span style="flex:1; border-bottom:1px dashed #cbd5e1; margin-left:8px;"></span>
+      </div>
+      <button id="authDevLoginBtn" type="button" style="width:100%; border:1px dashed #2563eb; background:#f0f7ff; color:#2563eb; border-radius:10px; padding:10px 12px; cursor:pointer; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; gap:8px;">
+        <span>🪙</span> 一键测试登录
+      </button>
+      <p id="authPopoverHint" style="margin:10px 0 0; font-size:12px; color:#64748b;">还没有账号？切换到注册即可创建。</p>
+    </div>
+  `;
+
+  document.body.appendChild(backdrop);
+
+  const card = document.getElementById('authPopoverCard');
+  const closeBtn = document.getElementById('authPopoverCloseBtn');
+  const loginBtn = document.getElementById('authModeLoginBtn');
+  const registerBtn = document.getElementById('authModeRegisterBtn');
+  const form = document.getElementById('authPopoverForm');
+  const submitBtn = document.getElementById('authSubmitBtn');
+  const emailInput = document.getElementById('authEmailInput');
+  const passwordInput = document.getElementById('authPasswordInput');
+  const nicknameInput = document.getElementById('authNicknameInput');
+  const devLoginBtn = document.getElementById('authDevLoginBtn');
+
+  const close = () => {
+    backdrop.style.display = 'none';
+  };
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) close();
+  });
+  if (closeBtn) closeBtn.addEventListener('click', close);
+  if (card) {
+    card.addEventListener('click', (e) => e.stopPropagation());
+  }
+  if (loginBtn) {
+    loginBtn.addEventListener('click', () => syncAuthPopoverMode(backdrop, 'login'));
+  }
+  if (registerBtn) {
+    registerBtn.addEventListener('click', () => syncAuthPopoverMode(backdrop, 'register'));
+  }
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mode = backdrop.dataset.mode || 'login';
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+      const nickname = nicknameInput.value.trim();
+      if (!email || !password) {
+        showToast('请输入邮箱和密码');
+        return;
+      }
+
+      const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = mode === 'register' ? '注册中...' : '登录中...';
+      try {
+        const user = mode === 'register'
+          ? await apiClient.register(email, password, nickname)
+          : await apiClient.login(email, password);
+        close();
+        showToast(`欢迎，${user.nickname || user.email}`);
+        await onLoginSuccess(user);
+      } catch (err) {
+        showToast(err?.message || '登录失败，请稍后重试');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    });
+  }
+
+  if (devLoginBtn) {
+    devLoginBtn.addEventListener('click', async () => {
+      const originalText = devLoginBtn.textContent;
+      devLoginBtn.disabled = true;
+      devLoginBtn.textContent = '登录中...';
+      try {
+        const user = await apiClient.devLogin();
+        close();
+        showToast(`欢迎，${user.nickname || user.email} (测试通道)`);
+        await onLoginSuccess(user);
+      } catch (err) {
+        showToast(err?.message || '一键登录失败，请确保后台已启动');
+      } finally {
+        devLoginBtn.disabled = false;
+        devLoginBtn.textContent = originalText;
+      }
+    });
+  }
+
+  return {
+    open: (mode = 'login') => {
+      backdrop.dataset.mode = mode;
+      syncAuthPopoverMode(backdrop, mode);
+      backdrop.style.display = 'flex';
+    },
+    close
+  };
+}
+
+function syncAuthPopoverMode(backdrop, mode) {
+  backdrop.dataset.mode = mode;
+  const title = document.getElementById('authPopoverTitle');
+  const hint = document.getElementById('authPopoverHint');
+  const loginBtn = document.getElementById('authModeLoginBtn');
+  const registerBtn = document.getElementById('authModeRegisterBtn');
+  const nicknameInput = document.getElementById('authNicknameInput');
+  const submitBtn = document.getElementById('authSubmitBtn');
+
+  const isRegister = mode === 'register';
+  if (title) title.textContent = isRegister ? '注册账号' : '登录账号';
+  if (hint) hint.textContent = isRegister ? '已有账号？切换到登录即可。' : '还没有账号？切换到注册即可创建。';
+  if (nicknameInput) nicknameInput.style.display = isRegister ? 'block' : 'none';
+  if (submitBtn) submitBtn.textContent = isRegister ? '立即注册' : '立即登录';
+  if (loginBtn) loginBtn.style.background = isRegister ? '#fff' : '#eef2ff';
+  if (registerBtn) registerBtn.style.background = isRegister ? '#eef2ff' : '#fff';
+}
+
+function normalizeDisplayName(user) {
+  if (!user) return '未登录';
+  const nickname = (user.nickname || '').trim();
+  if (nickname) return nickname;
+  const email = (user.email || '').trim();
+  if (!email) return '已登录用户';
+  return email.split('@')[0] || email;
+}
+
+export function initAuthAndSettings(showToast, options = {}) {
+  const onLoginSuccess = options.onLoginSuccess || (async () => {});
+  let currentUser = options.initialUser || null;
+
+  const sidebarUserCard = document.querySelector('.sidebar-user-card');
+  const sidebarAvatar = document.getElementById('sidebarAvatar');
+  const userNameEl = sidebarUserCard ? sidebarUserCard.querySelector('.user-name') : null;
+  const userBadgeEl = sidebarUserCard ? sidebarUserCard.querySelector('.user-badge') : null;
+  const btnFooterSettings = document.getElementById('btnFooterSettings');
+
+  const authPopover = ensureAuthPopover(showToast, async (user) => {
+    currentUser = user;
+    renderUserCard();
+    await onLoginSuccess(user);
+  });
+
+  function renderUserCard() {
+    if (!userNameEl || !userBadgeEl) return;
+    if (!currentUser) {
+      userNameEl.textContent = '未登录';
+      userBadgeEl.textContent = '点击登录';
+      if (btnFooterSettings) btnFooterSettings.title = '请先登录';
+      return;
+    }
+    userNameEl.textContent = normalizeDisplayName(currentUser);
+    const roleNames = {
+      'free': '普通用户',
+      'basic': '基础版',
+      'pro': '专业版',
+      'premium': '旗舰版'
+    };
+    const roleColors = {
+      'free': '#64748b',
+      'basic': '#2a9d8f',
+      'pro': 'var(--primary, #c77a8e)',
+      'premium': '#eab364'
+    };
+    userBadgeEl.textContent = roleNames[currentUser.role] || '普通用户';
+    userBadgeEl.style.backgroundColor = roleColors[currentUser.role] || '#64748b';
+    userBadgeEl.style.color = '#ffffff';
+    userBadgeEl.style.padding = '2px 6px';
+    userBadgeEl.style.borderRadius = '4px';
+    
+    if (sidebarAvatar && !sidebarAvatar.getAttribute('src')) {
+      sidebarAvatar.setAttribute('src', 'assets/images/avatar.png');
+    }
+    if (btnFooterSettings) btnFooterSettings.title = '设置';
+  }
+
+  renderUserCard();
+
+  if (sidebarUserCard) {
+    sidebarUserCard.addEventListener('click', (e) => {
+      if (e.target.closest('#btnFooterSettings')) return;
+      if (!currentUser) authPopover.open('login');
+    });
+  }
+
+  // Workspace Settings Modal Controls
+  const workspaceSettingsModal = document.getElementById('workspaceSettingsModal');
+  const btnWorkspaceSettings = document.getElementById('btnWorkspaceSettings');
+  const btnSettingsClose = document.getElementById('btnSettingsClose');
+  const btnSaveSettings = document.getElementById('btnSaveSettings');
+
+  if (workspaceSettingsModal) {
+    const openSettings = () => {
+      if (!currentUser) {
+        authPopover.open('login');
+        return;
+      }
+      workspaceSettingsModal.classList.add('active');
+    };
+    const closeSettings = () => {
+      workspaceSettingsModal.classList.remove('active');
+      showToast('设置已保存并应用');
+    };
+
+    if (btnWorkspaceSettings) btnWorkspaceSettings.addEventListener('click', openSettings);
+    if (btnFooterSettings) btnFooterSettings.addEventListener('click', openSettings);
+    if (btnSettingsClose) {
+      btnSettingsClose.addEventListener('click', () => {
+        workspaceSettingsModal.classList.remove('active');
+      });
+    }
+    if (btnSaveSettings) btnSaveSettings.addEventListener('click', closeSettings);
+
+    // Close modal on click outside card
+    workspaceSettingsModal.addEventListener('click', (e) => {
+      if (e.target === workspaceSettingsModal) {
+        workspaceSettingsModal.classList.remove('active');
+      }
+    });
+  }
+
+  // Slider input indicators
+  const sliders = [
+    { sliderId: 'sliderWritingStyle', valId: 'valWritingStyle' },
+    { sliderId: 'sliderEmotional', valId: 'valEmotional' },
+    { sliderId: 'sliderPacing', valId: 'valPacing' },
+    { sliderId: 'sliderDescription', valId: 'valDescription' },
+    { sliderId: 'sliderDialogue', valId: 'valDialogue' }
+  ];
+
+  sliders.forEach(item => {
+    const slider = document.getElementById(item.sliderId);
+    const valLabel = document.getElementById(item.valId);
+    if (slider && valLabel) {
+      slider.addEventListener('input', () => {
+        valLabel.textContent = `${slider.value}%`;
+      });
+    }
+  });
+
+  // Keywords Tags Add/Delete Controller
+  const btnModalAddKeyword = document.getElementById('btnModalAddKeyword');
+  const modalKeywordsList = document.getElementById('modalKeywordsList');
+
+  if (btnModalAddKeyword && modalKeywordsList) {
+    btnModalAddKeyword.addEventListener('click', () => {
+      const tagText = prompt('请输入新关键词（如：废土、大女主）：');
+      if (tagText) {
+        const cleanTag = tagText.trim();
+        if (cleanTag === '') return;
+
+        const span = document.createElement('span');
+        span.className = 'keyword-tag';
+        span.innerHTML = `${cleanTag} <span class="tag-remove">×</span>`;
+
+        btnModalAddKeyword.parentNode.insertBefore(span, btnModalAddKeyword);
+
+        span.querySelector('.tag-remove').addEventListener('click', () => {
+          span.remove();
+          showToast(`已删除关键词标签：${cleanTag}`);
+        });
+
+        showToast(`已添加新关键词：${cleanTag}`);
+      }
+    });
+  }
+
+  document.querySelectorAll('.keyword-tag').forEach(tag => {
+    const removeBtn = tag.querySelector('.tag-remove');
+    if (removeBtn) {
+      removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tagName = tag.textContent.replace('×', '').trim();
+        tag.remove();
+        showToast(`已删除关键词标签：${tagName}`);
+      });
+    }
+  });
+
+  return {
+    setAuthUser(user) {
+      currentUser = user || null;
+      renderUserCard();
+    },
+    openAuthModal(mode = 'login') {
+      authPopover.open(mode);
+    }
+  };
+}

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>支付宝 - 网上支付 安全快速</title>
+  <link rel="icon" type="image/png" href="images/logo_icon.png">
+  <style>
+    :root {
+      --alipay-blue: #00a0e9;
+      --alipay-dark: #333333;
+      --border-color: #e5e7eb;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f4f4f4;
+      color: var(--alipay-dark);
+    }
+
+    /* 头部导航 */
+    .header {
+      background-color: #ffffff;
+      border-bottom: 3px solid var(--alipay-blue);
+      padding: 12px 24px;
+    }
+
+    .header-inner {
+      max-width: 950px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-img {
+      height: 34px;
+    }
+
+    .logo-divider {
+      width: 1px;
+      height: 20px;
+      background-color: #ccc;
+    }
+
+    .logo-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #666;
+    }
+
+    .header-right {
+      font-size: 13px;
+      color: #888;
+    }
+
+    /* 主体内容 */
+    .container {
+      max-width: 950px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    /* 订单明细卡片 */
+    .order-card {
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+      margin-bottom: 16px;
+    }
+
+    .order-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .order-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .order-detail {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .order-price {
+      text-align: right;
+    }
+
+    .price-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: #ff6600;
+    }
+
+    .price-unit {
+      font-size: 14px;
+      color: #ff6600;
+      margin-left: 2px;
+    }
+
+    /* 收银台主体 */
+    .cashier-main {
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      min-height: 400px;
+      display: flex;
+    }
+
+    /* 扫码支付区域 */
+    .pay-section-left {
+      flex: 3;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .sandbox-tag {
+      background-color: #fff1f0;
+      border: 1px solid #ffa39e;
+      color: #f5222d;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qr-container {
+      border: 1px solid #ddd;
+      padding: 16px;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      position: relative;
+    }
+
+    .qr-image {
+      width: 180px;
+      height: 180px;
+      display: block;
+    }
+
+    .qr-hint {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #555;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* 侧边信息区 */
+    .pay-section-right {
+      flex: 2;
+      background-color: #fafafa;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .info-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+    }
+
+    .info-value {
+      font-size: 14px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    .pay-btn {
+      background-color: var(--alipay-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 160, 233, 0.3);
+      transition: all 0.2s ease;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .pay-btn:hover {
+      background-color: #008cd2;
+      transform: translateY(-1px);
+    }
+
+    .pay-btn:active {
+      transform: none;
+    }
+
+    /* 页脚 */
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #999;
+      margin: 40px 0;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 头部 -->
+  <div class="header">
+    <div class="header-inner">
+      <div class="logo-container">
+        <!-- 引入支付宝收银台官方感觉的纯文字/Logo -->
+        <img class="logo-img" src="https://img.alicdn.com/tfs/TB1TGl8VwHqK1RjSZFgXXc77XXa-242-70.png" alt="支付宝收银台">
+        <div class="logo-divider"></div>
+        <div class="logo-title">我的收银台</div>
+      </div>
+      <div class="header-right">
+        支付宝安全保障已开启
+      </div>
+    </div>
+  </div>
+
+  <!-- 内容 -->
+  <div class="container">
+    <!-- 订单卡片 -->
+    <div class="order-card">
+      <div class="order-info">
+        <div class="order-title" id="orderTitle">萤火写作 - 订阅套餐</div>
+        <div class="order-detail" id="orderDetail">商户订单号：YW...</div>
+      </div>
+      <div class="order-price">
+        <span class="price-value" id="priceValue">0.00</span><span class="price-unit">元</span>
+      </div>
+    </div>
+
+    <!-- 支付中心 -->
+    <div class="cashier-main">
+      <div class="pay-section-left">
+        <!-- 沙箱提示 -->
+        <div class="sandbox-tag">
+          <span>⚠️</span> <span>您正在使用萤火写作沙箱收银台进行支付</span>
+        </div>
+
+        <div class="qr-container">
+          <!-- 静态生成支付二维码，此处使用占位图二维码展示 -->
+          <img class="qr-image" id="qrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://openapi-sandbox.dl.alipaydev.com" alt="支付二维码">
+          <div class="qr-hint">打开手机支付宝沙箱版扫一扫付款</div>
+        </div>
+      </div>
+
+      <div class="pay-section-right">
+        <div class="info-group">
+          <span class="info-label">商户名称</span>
+          <span class="info-value">萤火写作团队 (Hongwen)</span>
+        </div>
+        <div class="info-group">
+          <span class="info-label">交易名称</span>
+          <span class="info-value" id="infoProductName">专业版套餐月度订阅</span>
+        </div>
+        <div class="info-group" style="margin-bottom: 12px;">
+          <span class="info-label">测试提示</span>
+          <span class="info-value" style="color: #666; font-weight: normal; font-size: 12px; line-height: 1.4;">
+            本流程为模拟沙箱，直接点击下方“确认付款”按钮，系统将自动通知后端修改您的账户权限。
+          </span>
+        </div>
+        <button class="pay-btn" id="confirmPayBtn">确认付款</button>
+      </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+      支付宝版权所有 2004-2026 沪ICP备15016723号-1
+    </div>
+  </div>
+
+  <script>
+    // 解析 URL 参数
+    const params = new URLSearchParams(window.location.search);
+    const role = params.get('role') || 'pro';
+    const amount = params.get('amount') || '49.9';
+    const outTradeNo = params.get('out_trade_no') || 'YW' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+    const roleNames = {
+      'basic': '基础包订阅',
+      'pro': '专业包订阅',
+      'premium': '旗舰包订阅'
+    };
+
+    // 填充订单详情
+    document.getElementById('orderTitle').textContent = `萤火写作 - ${roleNames[role] || '订阅套餐'}`;
+    document.getElementById('orderDetail').textContent = `商户订单号：${outTradeNo}`;
+    document.getElementById('priceValue').textContent = amount;
+    document.getElementById('infoProductName').textContent = `${roleNames[role] || '订阅套餐'}月度订阅`;
+
+    // 拼装真实沙箱或模拟二维码内容
+    const qrImage = document.getElementById('qrImage');
+    qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
+      window.location.origin + window.location.pathname + '?role=' + role + '&amount=' + amount + '&out_trade_no=' + outTradeNo
+    )}`;
+
+    // 确认支付逻辑
+    document.getElementById('confirmPayBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('confirmPayBtn');
+      btn.disabled = true;
+      btn.textContent = '正在处理付款...';
+
+      const API_BASE_URL = window.localStorage?.getItem('hongwen-api-base-url') || 'http://localhost:8000/api';
+      const token = window.localStorage?.getItem('hongwen-access-token');
+
+      try {
+        // 向后端发送确认支付并更新身份的请求
+        const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/users/subscribe/verify`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify({
+            out_trade_no: outTradeNo,
+            role: role
+          })
+        });
+
+        // 无论接口是否响应（为防后端临时断连，支持带回参数由 landing.js 自行在客户端重新验证），跳转回展示页
+        window.location.href = `/?pay_status=success&role=${role}&out_trade_no=${outTradeNo}`;
+      } catch (err) {
+        // 网络请求失败降级：直接跳转，带上参数由 landing.js 在页面加载时触发同步逻辑
+        window.location.href = `/?pay_status=success&role=${role}&out_trade_no=${outTradeNo}`;
+      }
+    });
+  </script>
+</body>
+</html>
