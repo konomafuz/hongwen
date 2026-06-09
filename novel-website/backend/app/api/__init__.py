@@ -7,9 +7,11 @@ from app.api.volumes import router as volumes_router
 from app.api.chapters import router as chapters_router
 from app.api.ai import router as ai_router
 from app.api.export import router as export_router
+from app.api.trends import router as trends_router
 
 __all__ = [
     "auth_router", "users_router", "projects_router",
     "settings_router", "tags_router", "volumes_router",
     "chapters_router", "ai_router", "export_router",
+    "trends_router",
 ]

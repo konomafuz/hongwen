@@ -11,6 +11,7 @@ engine = create_async_engine(
 )
 
 async_session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+AsyncSessionLocal = async_session_factory
 
 
 class Base(DeclarativeBase):
@@ -27,6 +28,9 @@ async def get_db():
             raise
         finally:
             await session.close()
+
+
+get_session = get_db
 
 
 async def init_db():

@@ -1,21 +1,50 @@
 from contextlib import asynccontextmanager
+import asyncio
+import logging
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.database import init_db
+from app.database import engine, init_db
 from app.api import (
     auth_router, users_router, projects_router,
     settings_router, tags_router, volumes_router,
     chapters_router, ai_router, export_router,
+    trends_router,
 )
+from app.services.crawler import run_trends_refresh
+
+logger = logging.getLogger(__name__)
+
+
+async def schedule_trends_crawler():
+    await asyncio.sleep(5)
+    while True:
+        try:
+            logger.info("Starting scheduled trends refresh...")
+            await run_trends_refresh()
+        except Exception as exc:
+            logger.error("Scheduled trends refresh failed: %s", exc)
+        await asyncio.sleep(43200)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
     await init_db()
+    trends_task = None
+    if os.getenv("DISABLE_TRENDS_SCHEDULER") != "1":
+        trends_task = asyncio.create_task(schedule_trends_crawler())
     yield
     # Shutdown
+    if trends_task:
+        trends_task.cancel()
+        try:
+            await trends_task
+        except asyncio.CancelledError:
+            pass
+    await engine.dispose()
 
 
 app = FastAPI(
@@ -44,6 +73,7 @@ app.include_router(volumes_router)
 app.include_router(chapters_router)
 app.include_router(ai_router)
 app.include_router(export_router)
+app.include_router(trends_router, prefix="/api")
 
 
 @app.get("/api/health")
