@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
+import os
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models.user import User
-from app.models.project import Project, ProjectStatus, ProjectMode
+from app.models.project import Project, ProjectStatus, ProjectMode, Chapter
 from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse
 from app.core.deps import get_current_active_user
+from app.services.export_service import export_to_word
 
 router = APIRouter(prefix="/api/projects", tags=["Projects"])
 
@@ -122,3 +125,39 @@ async def duplicate_project(
     await db.flush()
     await db.refresh(new_project)
     return ProjectResponse.model_validate(new_project)
+
+
+@router.post("/{project_id}/export/word")
+async def export_project_word(
+    project_id: int,
+    include_outline: bool = True,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Export project chapters to a Word document."""
+    # Verify project ownership
+    result = await db.execute(select(Project).where(Project.id == project_id))
+    project = result.scalar_one_or_none()
+    if not project or project.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+
+    # Fetch all chapters
+    ch_result = await db.execute(
+        select(Chapter)
+        .where(Chapter.project_id == project_id)
+        .order_by(Chapter.chapter_number)
+    )
+    chapters = ch_result.scalars().all()
+
+    # Generate document path
+    filepath = await export_to_word(project, chapters, include_outline=include_outline)
+    filename = os.path.basename(filepath)
+
+    from urllib.parse import quote
+    encoded_filename = quote(filename)
+
+    return FileResponse(
+        path=filepath,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{encoded_filename}"}
+    )
