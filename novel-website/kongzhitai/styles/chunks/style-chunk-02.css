@@ -1,9 +1,4 @@
-  height: 100%;
-  overflow: hidden;
-  z-index: 10;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.01);
-  transition: var(--transition-smooth);
-}
+
 
 /* Collapsed sidebar styles for writing mode */
 body.layout-mode-writing .sidebar-left {
@@ -448,3 +443,5 @@ body.theme-dark .body-node.active {
   transform: translateY(-1px);
 }
 .btn-trash-bin:active {
+  transform: scale(0.97);
+}

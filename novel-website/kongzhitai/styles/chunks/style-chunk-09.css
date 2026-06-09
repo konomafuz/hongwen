@@ -1,7 +1,4 @@
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(139, 94, 60, 0.30);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
+
 .style-slider::-webkit-slider-thumb:hover {
   transform: scale(1.25);
   box-shadow: 0 3px 8px rgba(139, 94, 60, 0.35);

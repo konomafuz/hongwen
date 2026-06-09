@@ -1,6 +1,4 @@
-    background: var(--bg-card);
-  }
-  
+@media (max-width: 1024px) {
   .branch-choices-grid {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -448,3 +446,6 @@ body.theme-dark .new-project-box .btn-new-project .kbd-shortcut {
 .nav-menu-item .nav-icon {
   width: 18px;
   height: 18px;
+  color: var(--text-muted);
+  transition: var(--transition-smooth);
+}

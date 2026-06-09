@@ -1,7 +1,3 @@
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid var(--border-color);
-}
-
 .tab-btn {
   background: transparent;
   border: none;
@@ -448,3 +444,6 @@ body.theme-eyecare .notes-textarea:focus {
     transform: translateY(-1px);
   }
   body.theme-dark .mobile-menu-toggle:hover {
+    background: var(--bg-card);
+  }
+}

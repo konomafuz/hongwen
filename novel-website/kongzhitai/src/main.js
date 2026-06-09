@@ -18,20 +18,9 @@ import {
   restoreChapterView,
   scrollToBottom
 } from './editor.js';
-import {
-  femaleTagsPool,
-  maleTagsPool,
-  homepageRecs,
-  trendingItemsData,
-  conceptData,
-  charactersData,
-  worldviewData,
-  conflictsData,
-  emotionsData,
-  outlineSourceTexts,
-  bodySourceTexts
-} from './api.js';
 import * as apiClient from './services/api.js';
+import { createEmptyProjectSettings, createEmptyTrends, emptyWorkbenchText } from './data/fallbackData.js';
+import { hasLiveTrendData, loadTrends, refreshTrends } from './data/trendsStore.js';
 
 const ENABLE_MOCK_FALLBACK = String(import.meta.env.VITE_ENABLE_MOCK_FALLBACK || '').toLowerCase() === 'true';
 
@@ -54,8 +43,8 @@ export const state = {
   activeConversationId: null,
   currentUser: null,
   trends: {
-    female: { hot_books: [], hot_tags: [], inspirations: [] },
-    male: { hot_books: [], hot_tags: [], inspirations: [] }
+    female: createEmptyTrends(),
+    male: createEmptyTrends()
   }
 };
 
@@ -217,79 +206,18 @@ function checkThemeChange() {
 export async function loadProjectData(projectId, gender = 'female') {
   try {
     const key = gender === 'male' ? 'scifi' : 'romance';
-    
-    // 1. Fetch settings
-    let settings = await apiClient.getSettings(projectId);
-    if (!settings) {
-      // Create default settings if not exists
-      const defaultSettings = {
-        genre: gender === 'male' ? 'scifi_wasteland' : 'romance_revenge',
-        world_view: JSON.stringify(worldviewData[key]),
-        characters: { list: charactersData[key] },
-        relationship_map: { list: emotionsData[key] },
-        conflict_system: { list: conflictsData[key] },
-        raw_content: conceptData[key].desc
-      };
-      settings = await apiClient.createSettings(projectId, defaultSettings);
-    }
-    
-    // Save settings to our runtime variables
-    state.projectSettings = settings;
 
-    // Parse the values to dynamic variables
-    try {
-      conceptData[key].desc = settings.raw_content || conceptData[key].desc;
-      if (settings.characters && settings.characters.list) {
-        charactersData[key] = settings.characters.list;
-      }
-      if (settings.world_view) {
-        const parsedWorldView = JSON.parse(settings.world_view);
-        worldviewData[key] = parsedWorldView;
-      }
-      if (settings.conflict_system && settings.conflict_system.list) {
-        conflictsData[key] = settings.conflict_system.list;
-      }
-      if (settings.relationship_map && settings.relationship_map.list) {
-        emotionsData[key] = settings.relationship_map.list;
-      }
-    } catch (e) {
-      console.warn("Failed to parse project settings JSON structures, using fallback defaults.", e);
-    }
+    const settings = await apiClient.getSettings(projectId);
+    state.projectSettings = settings || {
+      ...createEmptyProjectSettings(),
+      genre: gender === 'male' ? 'scifi_wasteland' : 'romance_revenge'
+    };
 
-    // 2. Fetch Chapters
-    let chapters = await apiClient.getChapters(projectId);
-    if (chapters.length === 0) {
-      // Populate database with default chapters
-      const defaultChapters = gender === 'male' ? [
-        { chapter_number: 1, title: '属性拾荒者', outline: outlineSourceTexts["scifi_1"], content: bodySourceTexts["scifi_1.1"] + '\n\n' + bodySourceTexts["scifi_1.2"] + '\n\n' + bodySourceTexts["scifi_1.3"] },
-        { chapter_number: 2, title: '废土猎杀', outline: outlineSourceTexts["scifi_2"], content: '' },
-        { chapter_number: 3, title: '聚居地风云', outline: outlineSourceTexts["scifi_3"], content: '' },
-        { chapter_number: 4, title: '遗迹探秘', outline: outlineSourceTexts["scifi_4"], content: '' },
-        { chapter_number: 5, title: '机械狂潮', outline: outlineSourceTexts["scifi_5"], content: '' }
-      ] : [
-        { chapter_number: 1, title: '雨夜重生', outline: `### 第一章：雨夜重生\n\n林晚从前世梦魇中惊醒，回到三年前。`, content: '' },
-        { chapter_number: 2, title: '决意复仇', outline: outlineSourceTexts["romance_2"], content: bodySourceTexts["romance_2.1"] + '\n\n' + bodySourceTexts["romance_2.2"] + '\n\n' + bodySourceTexts["romance_2.3"] },
-        { chapter_number: 3, title: '暗流涌动', outline: outlineSourceTexts["romance_3"], content: '' },
-        { chapter_number: 4, title: '初见端倪', outline: outlineSourceTexts["romance_4"], content: '' },
-        { chapter_number: 5, title: '试探与反击', outline: outlineSourceTexts["romance_5"], content: '' }
-      ];
-
-      for (const ch of defaultChapters) {
-        const newCh = await apiClient.createChapter(projectId, ch);
-        // Save content to it using update
-        if (ch.content) {
-          await apiClient.updateChapter(projectId, newCh.id, { content: ch.content });
-        }
-      }
-      // Re-fetch chapters to get their IDs
-      chapters = await apiClient.getChapters(projectId);
-    }
-    state.chapters = chapters;
+    const chapters = await apiClient.getChapters(projectId);
+    state.chapters = Array.isArray(chapters) ? chapters : [];
     
     // Set first chapter as current
-    if (chapters.length > 0) {
-      state.currentChapterId = chapters[0].id;
-    }
+    state.currentChapterId = state.chapters.length > 0 ? state.chapters[0].id : null;
 
     // Refresh display
     updateSidebarTree(key);
@@ -620,27 +548,62 @@ const tagPrompts = {};
 
 async function loadHomepageTrends(gender) {
   try {
-    const data = await apiClient.getTrends(gender);
-    if (data) {
-      state.trends[gender] = data;
-    }
+    state.trends[gender] = await loadTrends(gender);
   } catch (err) {
     console.warn(`Failed to fetch trends for ${gender}.`, err);
+    state.trends[gender] = createEmptyTrends();
   }
 }
 
 async function refreshHomepageTrends(gender) {
-  await apiClient.refreshTrends();
-  await new Promise(resolve => setTimeout(resolve, 1500));
-  await loadHomepageTrends(gender);
+  state.trends[gender] = await refreshTrends(gender);
+}
+
+async function refreshHomepageFromBackend(button) {
+  animateRefreshButton(button);
+  button.disabled = true;
+  showToast('Refreshing trending data...');
+
+  try {
+    await refreshHomepageTrends(state.gender);
+    renderTrendingList(state.gender);
+    renderHomepageCards(state.gender);
+    renderHomepageTags(state.gender);
+    showToast('Trending data updated from backend');
+  } catch (err) {
+    console.warn('Failed to refresh homepage trends from backend.', err);
+    showToast('Trend refresh failed. Current recommendations are kept.');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderEmptyState(container, text = emptyWorkbenchText.noTrends) {
+  container.innerHTML = '';
+  const empty = document.createElement('div');
+  empty.style.cssText = `
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    padding: 12px;
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+  `;
+  empty.textContent = text;
+  container.appendChild(empty);
 }
 
 const renderHomepageTags = (gender) => {
   const tagsList = document.getElementById('tagsList');
   if (!tagsList) return;
   const trendsTags = state.trends[gender]?.hot_tags;
-  const pool = trendsTags && trendsTags.length > 0 ? trendsTags : gender === 'female' ? femaleTagsPool : maleTagsPool;
-  const shuffled = [...pool].sort(() => 0.5 - Math.random());
+  if (!hasLiveTrendData(state.trends[gender], 'hot_tags')) {
+    renderEmptyState(tagsList);
+    return;
+  }
+
+  const shuffled = [...trendsTags].sort(() => 0.5 - Math.random());
   const selected = shuffled.slice(0, 6);
   
   tagsList.innerHTML = '';
@@ -663,7 +626,12 @@ const renderHomepageCards = (gender) => {
   const recGrid = document.getElementById('recGrid');
   if (!recGrid) return;
   const trendsRecs = state.trends[gender]?.inspirations;
-  const list = trendsRecs && trendsRecs.length > 0 ? trendsRecs : homepageRecs[gender] || homepageRecs['female'];
+  if (!hasLiveTrendData(state.trends[gender], 'inspirations')) {
+    renderEmptyState(recGrid);
+    return;
+  }
+
+  const list = trendsRecs;
   
   recGrid.innerHTML = '';
   list.forEach(item => {
@@ -718,7 +686,12 @@ const renderTrendingList = (gender) => {
   const trendingList = document.getElementById('trendingList');
   if (!trendingList) return;
   const trendsBooks = state.trends[gender]?.hot_books;
-  const list = trendsBooks && trendsBooks.length > 0 ? trendsBooks : trendingItemsData[gender] || trendingItemsData['female'];
+  if (!hasLiveTrendData(state.trends[gender], 'hot_books')) {
+    renderEmptyState(trendingList);
+    return;
+  }
+
+  const list = trendsBooks;
   
   trendingList.innerHTML = '';
   list.forEach(item => {
@@ -1119,40 +1092,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 10. Bind homepage refreshes
   if (btnRefreshTags) {
-    btnRefreshTags.addEventListener('click', () => {
-      animateRefreshButton(btnRefreshTags);
-      renderHomepageTags(state.gender);
-      showToast('已刷新一批灵感热搜词。');
-    });
+    btnRefreshTags.addEventListener("click", function() { return refreshHomepageFromBackend(btnRefreshTags); });
   }
 
   if (btnRefreshRecs) {
-    btnRefreshRecs.addEventListener('click', () => {
-      animateRefreshButton(btnRefreshRecs);
-      renderHomepageCards(state.gender);
-      showToast('已刷新一批灵感热搜词。');
-    });
+    btnRefreshRecs.addEventListener("click", function() { return refreshHomepageFromBackend(btnRefreshRecs); });
   }
 
   if (btnRefreshTrending) {
-    btnRefreshTrending.addEventListener('click', async () => {
-      animateRefreshButton(btnRefreshTrending);
-      btnRefreshTrending.disabled = true;
-      showToast('Refreshing trending data...');
-
-      try {
-        await refreshHomepageTrends(state.gender);
-        renderTrendingList(state.gender);
-        renderHomepageCards(state.gender);
-        renderHomepageTags(state.gender);
-        showToast('Trending data updated from backend');
-      } catch (err) {
-        console.warn('Failed to refresh homepage trends from backend.', err);
-        showToast('Trend refresh failed. Current recommendations are kept.');
-      } finally {
-        btnRefreshTrending.disabled = false;
-      }
-    });
+    btnRefreshTrending.addEventListener('click', () => refreshHomepageFromBackend(btnRefreshTrending));
   }
 
   // 11. Bind project cards click in left sidebar
