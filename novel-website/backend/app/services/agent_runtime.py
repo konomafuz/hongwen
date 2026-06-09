@@ -1,4 +1,6 @@
+# -*- coding: utf-8 -*-
 from __future__ import annotations
+
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
