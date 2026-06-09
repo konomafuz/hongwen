@@ -9,6 +9,7 @@ from app.models.agent_entities import (
     Message,
     WorkflowDefinition,
     WorkflowStep,
+    ToolCall,
 )
 
 __all__ = [
@@ -27,4 +28,5 @@ __all__ = [
     "Message",
     "WorkflowDefinition",
     "WorkflowStep",
+    "ToolCall",
 ]
