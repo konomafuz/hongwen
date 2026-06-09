@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import httpx
 from typing import Optional
 from app.config import settings

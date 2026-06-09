@@ -6,7 +6,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.database import engine, init_db
+from app.database import async_session_factory, engine, init_db
 from app.api import (
     auth_router, users_router, projects_router,
     settings_router, tags_router, volumes_router,
@@ -15,6 +15,7 @@ from app.api import (
     workflows_router, approval_requests_router,
 )
 from app.services.crawler import run_trends_refresh
+from app.services.workflows import seed_official_workflows
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,8 @@ async def schedule_trends_crawler():
 async def lifespan(app: FastAPI):
     # Startup
     await init_db()
+    async with async_session_factory() as session:
+        await seed_official_workflows(session)
     trends_task = None
     if os.getenv("DISABLE_TRENDS_SCHEDULER") != "1":
         trends_task = asyncio.create_task(schedule_trends_crawler())

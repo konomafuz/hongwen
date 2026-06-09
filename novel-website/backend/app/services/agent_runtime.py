@@ -39,7 +39,7 @@ async def execute_agent_run(
     run = AgentRun(
         project_id=project.id,
         conversation_id=conversation.id if conversation else None,
-        workflow_id=project.workflow_id,
+        workflow_id=getattr(project, "workflow_id", "official_novel_v1"),
         step_key=step_key,
         status="running",
         current_step=step_key,
@@ -193,7 +193,9 @@ async def _project_context(session: AsyncSession, project: Project) -> str:
         f"正文片段：{(chapter.content or '')[:400]}"
         for chapter in chapters
     ]
-    base = f"项目标题：{project.title}\n类型：{project.genre}/{project.format}"
+    genre = getattr(project, "genre", "female_novel")
+    novel_format = getattr(project, "format", "novel")
+    base = f"项目标题：{project.title}\n类型：{genre}/{novel_format}"
     if chapter_lines:
         return f"{base}\n\n" + "\n\n".join(chapter_lines)
     return base
