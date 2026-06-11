@@ -1,11 +1,11 @@
-/* 全局背景图层 (素绢底 + 云纹 + AI 节点) */
+/* 全局背景图层 (暗海蓝/微金底 + AI 节点) */
 body::before {
   content: '';
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
   z-index: -3;
-  /* 基础素绢背景，带有轻微的国风纸张纹理感（这里用极淡的径向渐变模拟） */
-  background: radial-gradient(circle at top right, #FFFFFF 0%, var(--hw-bg-light) 100%);
+  background: radial-gradient(circle at top right, rgba(255, 208, 102, 0.08) 0%, var(--hw-bg-light) 100%);
+  background-attachment: fixed;
 }
 
 /* AI 节点网格背景 */
@@ -28,95 +28,9 @@ body::before {
   transition: transform 0.15s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-/* 右上角大片透明转动花瓣 */
-.bg-petals {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: 900px;
-  height: 900px;
-  pointer-events: none;
-  z-index: -1;
-  overflow: hidden;
-}
-
-.petal {
-  position: absolute;
-  transform-origin: center center;
-  pointer-events: none;
-}
-
-.petal svg {
-  width: 100%;
-  height: 100%;
-}
-
-.petal-1 {
-  width: 950px;
-  height: 950px;
-  top: -250px;
-  right: -250px;
-  opacity: 0.04;
-  animation: spinClockwise 50s linear infinite;
-}
-
-.petal-2 {
-  width: 700px;
-  height: 700px;
-  top: -120px;
-  right: -120px;
-  opacity: 0.05;
-  animation: spinCounterClockwise 35s linear infinite;
-}
-
-.petal-3 {
-  width: 450px;
-  height: 450px;
-  top: 200px;
-  right: -150px;
-  opacity: 0.06;
-  animation: spinClockwise 20s linear infinite;
-}
-
-/* 左下角透明转动花瓣 */
-.bg-petals-left {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 600px;
-  height: 600px;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.petal-left {
-  position: absolute;
-  transform-origin: center center;
-  pointer-events: none;
-}
-
-.petal-left svg {
-  width: 100%;
-  height: 100%;
-}
-
-.petal-left-1 {
-  width: 500px;
-  height: 500px;
-  bottom: -120px;
-  left: -120px;
-  opacity: 0.04;
-  animation: spinCounterClockwise 40s linear infinite;
-}
-
-.petal-left-2 {
-  width: 320px;
-  height: 320px;
-  bottom: 60px;
-  left: -60px;
-  opacity: 0.05;
-  animation: spinClockwise 25s linear infinite;
+/* 右上角与左下角旋转花瓣 - 暗色主题中关闭，改用粒子 */
+.bg-petals, .bg-petals-left {
+  display: none !important;
 }
 
 /* 导航栏 */
@@ -194,10 +108,27 @@ body::before {
 
 /* Hero 区域 */
 .hero {
-  padding-top: calc(var(--nav-height) + 80px);
-  padding-bottom: 100px;
+  padding-top: calc(var(--nav-height) + 40px);
+  padding-bottom: 60px;
   position: relative;
-  overflow: hidden;
+  overflow: visible; /* 改变为 visible，允许光晕穿过边界向下直射 */
+}
+
+/* 绿色主题（白天模式）氛围灯光系统 - 照射偏绿的光 */
+[data-theme="light"] .beam-1 {
+  background: linear-gradient(155deg, rgba(45, 127, 86, 0.28) 0%, rgba(45, 127, 86, 0.08) 50%, transparent 95%);
+}
+
+[data-theme="light"] .beam-2 {
+  background: linear-gradient(145deg, rgba(224, 152, 79, 0.12) 0%, rgba(45, 127, 86, 0.05) 45%, transparent 90%);
+}
+
+[data-theme="light"] .beam-3 {
+  background: linear-gradient(165deg, rgba(45, 127, 86, 0.22) 0%, rgba(45, 127, 86, 0.06) 60%, transparent 95%);
+}
+
+[data-theme="light"] .mouse-spotlight {
+  background: radial-gradient(circle, rgba(45, 127, 86, 0.26) 0%, rgba(45, 127, 86, 0.09) 25%, rgba(45, 127, 86, 0.02) 55%, transparent 75%);
 }
 
 .hero-inner {
@@ -318,7 +249,7 @@ body::before {
 }
 
 .terminal-window {
-  background: var(--hw-bg-dark);
+  background: var(--hw-terminal-bg);
   border-radius: 12px;
   overflow: hidden;
   box-shadow: var(--hw-shadow-lg);
@@ -902,23 +833,23 @@ body::before {
 
 /* Mockup Containers */
 .grid-card .card-visual {
-  background: #f4f6f8;
+  background: var(--hw-visual-bg);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px;
   position: relative;
   overflow: hidden;
-  border-left: 1px solid rgba(0,0,0,0.05);
+  border-left: 1px solid var(--hw-mockup-border);
 }
 
 .small-card .card-visual {
-  background: #f4f6f8;
+  background: var(--hw-visual-bg);
   padding: 24px 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-left: 1px solid rgba(0,0,0,0.05);
+  border-left: 1px solid var(--hw-mockup-border);
   border-top: none;
   height: auto;
   min-height: 200px;
@@ -926,7 +857,7 @@ body::before {
 
 /* 1. App Editor Mockup */
 .mockup-editor {
-  background: white;
+  background: var(--hw-mockup-bg);
   border-radius: 10px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.05);
   width: 100%;
@@ -934,13 +865,13 @@ body::before {
   min-height: 240px;
   display: grid;
   grid-template-columns: 120px 1fr;
-  border: 1px solid #e1e4e8;
+  border: 1px solid var(--hw-mockup-border);
   overflow: hidden;
 }
 
 .mockup-sidebar {
-  background: #f8f9fa;
-  border-right: 1px solid #e1e4e8;
+  background: var(--hw-mockup-sidebar);
+  border-right: 1px solid var(--hw-mockup-border);
   padding: 16px 8px;
   font-size: 0.75rem;
   display: flex;
@@ -950,7 +881,7 @@ body::before {
 
 .sidebar-item {
   font-weight: 600;
-  color: var(--hw-bg-dark);
+  color: var(--hw-mockup-text);
   padding: 4px 6px;
   border-radius: 4px;
 }
@@ -976,18 +907,18 @@ body::before {
 }
 
 .mockup-editor-header {
-  border-bottom: 1px solid #e1e4e8;
+  border-bottom: 1px solid var(--hw-mockup-border);
   padding: 8px 16px;
   font-size: 0.75rem;
   font-weight: 600;
   color: #777;
-  background: #fafbfc;
+  background: var(--hw-mockup-header);
 }
 
 .mockup-editor-body {
   padding: 16px;
   font-size: 0.8rem;
-  color: #444;
+  color: var(--hw-mockup-text);
   line-height: 1.6;
   text-align: left;
   flex-grow: 1;
@@ -1023,9 +954,9 @@ body::before {
 }
 
 .chat-bubble.ai {
-  background: white;
-  border: 1px solid #e1e4e8;
-  color: #333;
+  background: var(--hw-mockup-bg);
+  border: 1px solid var(--hw-mockup-border);
+  color: var(--hw-mockup-text);
   align-self: flex-start;
   border-bottom-left-radius: 2px;
   display: flex;
@@ -1052,8 +983,8 @@ body::before {
 }
 
 .diagram-step {
-  background: white;
-  border: 1px solid #e1e4e8;
+  background: var(--hw-mockup-bg);
+  border: 1px solid var(--hw-mockup-border);
   padding: 8px 10px;
   border-radius: 8px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.02);
@@ -1076,7 +1007,7 @@ body::before {
 .diagram-step .step-txt {
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--hw-bg-dark);
+  color: var(--hw-mockup-text);
   white-space: nowrap;
 }
 
@@ -1442,7 +1373,7 @@ body::before {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #C77A8E 50%, #2D7F8D 50%);
+  background: linear-gradient(135deg, #FFD066 50%, #2D7F56 50%);
   display: inline-block;
   box-shadow: inset 0 0 2px rgba(0,0,0,0.15);
   transition: transform 0.2s ease;
@@ -1451,4 +1382,314 @@ body::before {
 .theme-toggle:active .theme-toggle-disc {
   transform: scale(0.85);
 }
+
+/* SVG Logo 呼吸发光与悬停特效 */
+.glow-tail {
+  animation: tailBreathe 3s infinite ease-in-out;
+  transform-origin: 50px 65px;
+}
+.glow-tail-large {
+  animation: tailBreatheLarge 3s infinite ease-in-out;
+  transform-origin: 50px 65px;
+}
+@keyframes tailBreathe {
+  0%, 100% {
+    r: 14px;
+    fill: var(--hw-primary);
+    filter: drop-shadow(0 0 4px var(--hw-primary));
+    opacity: 0.8;
+  }
+  50% {
+    r: 17px;
+    fill: #FFF;
+    filter: drop-shadow(0 0 10px var(--hw-primary)) drop-shadow(0 0 16px var(--hw-primary));
+    opacity: 1;
+  }
+}
+@keyframes tailBreatheLarge {
+  0%, 100% {
+    r: 20px;
+    fill: var(--hw-primary);
+    filter: drop-shadow(0 0 6px var(--hw-primary));
+    opacity: 0.8;
+  }
+  50% {
+    r: 25px;
+    fill: #FFF;
+    filter: drop-shadow(0 0 18px var(--hw-primary)) drop-shadow(0 0 26px var(--hw-primary));
+    opacity: 1;
+  }
+}
+
+.nav-brand svg path, .nav-brand svg ellipse, .nav-brand svg circle {
+  transition: all 0.3s ease;
+}
+.nav-brand:hover svg ellipse {
+  stroke: #FFF;
+  fill: rgba(255,208,102,0.1);
+}
+.nav-brand:hover svg path {
+  stroke: #FFF;
+}
+.nav-brand:hover svg circle:not(.glow-tail) {
+  fill: #FFF;
+}
+
+.sidebar-logo svg path, .sidebar-logo svg ellipse, .sidebar-logo svg circle {
+  transition: all 0.3s ease;
+}
+.sidebar-logo:hover svg ellipse {
+  stroke: #FFF;
+  fill: rgba(255,208,102,0.1);
+}
+.sidebar-logo:hover svg path {
+  stroke: #FFF;
+}
+.sidebar-logo:hover svg circle:not(.glow-tail) {
+  fill: #FFF;
+}
+
+/* 玻璃卡片背景微调，以在暗色主题下呈现高端金色边框 */
+.feature-card {
+  border: 1px solid var(--hw-border-light) !important;
+}
+.grid-card {
+  border: 1px solid var(--hw-border-light) !important;
+}
+.stat-card {
+  border: 1px solid var(--hw-border-subtle) !important;
+}
+.pricing-card {
+  border: 1px solid var(--hw-border-light) !important;
+}
+.pricing-card.featured {
+  border: 2px solid var(--hw-primary) !important;
+  box-shadow: var(--hw-shadow-glow) !important;
+}
+.review-card {
+  border: 1px solid var(--hw-border-subtle) !important;
+}
+.community-box {
+  border: 1px solid var(--hw-border-light) !important;
+}
+.tab-btn {
+  border: none !important;
+}
+.features-tabs {
+  background: var(--hw-bg-card) !important;
+  border: 1px solid var(--hw-border-subtle) !important;
+}
+
+/* 全局文字色彩和元素对比度细节微调 */
+.section-desc {
+  color: rgba(255, 255, 255, 0.7);
+}
+[data-theme="light"] .section-desc {
+  color: #666;
+}
+.hero-desc {
+  color: rgba(255, 255, 255, 0.85);
+}
+[data-theme="light"] .hero-desc {
+  color: #4a5d66;
+}
+.feature-desc {
+  color: rgba(255, 255, 255, 0.75);
+}
+[data-theme="light"] .feature-desc {
+  color: #555;
+}
+.review-text {
+  color: rgba(255, 255, 255, 0.8);
+}
+[data-theme="light"] .review-text {
+  color: #4a5d66;
+}
+.user-tag {
+  color: rgba(255, 255, 255, 0.5);
+}
+[data-theme="light"] .user-tag {
+  color: #888;
+}
+.stats-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+[data-theme="light"] .stats-label {
+  color: #555;
+}
+.footer-col p, .footer-col ul li a {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+.footer-col h4 {
+  color: var(--hw-primary) !important;
+}
+[data-theme="light"] .footer-col p, [data-theme="light"] .footer-col ul li a {
+  color: #555 !important;
+}
+[data-theme="light"] .footer-col h4 {
+  color: var(--hw-bg-dark) !important;
+}
+.footer-copy {
+  color: rgba(255, 255, 255, 0.4) !important;
+}
+[data-theme="light"] .footer-copy {
+  color: #777 !important;
+}
+.pricing-card .plan-allowance {
+  color: var(--hw-primary) !important;
+  background: var(--hw-badge-bg) !important;
+  border: 1px solid var(--hw-badge-border) !important;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.pricing-card .plan-features li {
+  color: rgba(255, 255, 255, 0.85);
+}
+[data-theme="light"] .pricing-card .plan-features li {
+  color: #333;
+}
+.pricing-btn {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border: 1px solid var(--hw-border-light) !important;
+  color: var(--hw-primary) !important;
+}
+.pricing-btn:hover {
+  background: var(--hw-primary) !important;
+  color: var(--hw-bg-light) !important;
+}
+.pricing-btn.featured-btn {
+  background: var(--hw-gradient-primary) !important;
+  color: var(--hw-bg-light) !important;
+  border: none !important;
+}
+.pricing-btn.featured-btn:hover {
+  box-shadow: var(--hw-shadow-glow) !important;
+  transform: translateY(-2px);
+}
+
+/* 氛围灯光系统 - 多束流动重叠光效 */
+.hero-light-system {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* 改变为 visible，允许光波向下直射 */
+  pointer-events: none;
+  z-index: 1;
+}
+
+.light-beam {
+  position: absolute;
+  top: -15%;
+  left: 5%;
+  width: 110%;
+  height: 250%; /* 高度增大到 250%，使光线直射延伸到网页最底部，避免断层 */
+  clip-path: polygon(20% 0, 20% 0, 100% 100%, 0 100%);
+  filter: blur(125px); /* 更大幅度散射羽化，营造极度开阔柔和的氛围 */
+  transform-origin: 20% 0%; /* 以顶部导航 Logo 为发射源向下散射 */
+  mix-blend-mode: screen;
+}
+
+.beam-1 {
+  background: linear-gradient(155deg, rgba(255, 208, 102, 0.22) 0%, rgba(255, 208, 102, 0.05) 50%, transparent 95%);
+  animation: beamMove1 22s infinite ease-in-out; /* 减慢约 30% 速度 (从 15s 增加到 22s) */
+}
+
+.beam-2 {
+  background: linear-gradient(145deg, rgba(255, 123, 0, 0.12) 0%, rgba(255, 123, 0, 0.03) 45%, transparent 90%);
+  animation: beamMove2 29s infinite ease-in-out; /* 减慢约 30% 速度 (从 20s 增加到 29s) */
+  animation-delay: -4s;
+}
+
+.beam-3 {
+  background: linear-gradient(165deg, rgba(255, 230, 150, 0.18) 0%, rgba(255, 230, 150, 0.04) 60%, transparent 95%);
+  animation: beamMove3 37s infinite ease-in-out; /* 减慢约 30% 速度 (从 26s 增加到 37s) */
+  animation-delay: -8s;
+}
+
+/* 缩减了摆动弧度（旋转角从最大30度降低到14度左右），使移动更加缓慢、优雅和静谧 */
+@keyframes beamMove1 {
+  0%, 100% {
+    opacity: 0.3;
+    transform: rotate(-6deg) scale(0.95);
+  }
+  25% {
+    opacity: 0.85;
+    transform: rotate(2deg) scale(1.02);
+  }
+  50% {
+    opacity: 0.45;
+    transform: rotate(8deg) scale(1.08);
+  }
+  75% {
+    opacity: 0.95;
+    transform: rotate(-1deg) scale(0.98);
+  }
+}
+
+@keyframes beamMove2 {
+  0%, 100% {
+    opacity: 0.65;
+    transform: rotate(4deg) scale(1.03);
+  }
+  30% {
+    opacity: 0.2;
+    transform: rotate(-5deg) scale(0.95);
+  }
+  60% {
+    opacity: 0.85;
+    transform: rotate(-10deg) scale(1.08);
+  }
+  80% {
+    opacity: 0.4;
+    transform: rotate(1deg) scale(0.98);
+  }
+}
+
+@keyframes beamMove3 {
+  0%, 100% {
+    opacity: 0.35;
+    transform: rotate(-3deg) scale(0.98);
+  }
+  40% {
+    opacity: 0.9;
+    transform: rotate(6deg) scale(1.05);
+  }
+  70% {
+    opacity: 0.25;
+    transform: rotate(-2deg) scale(0.9);
+  }
+}
+
+/* 鼠标追踪发光聚光灯 - 悬停高亮效果 */
+.mouse-spotlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 700px;
+  height: 700px;
+  /* 增加了多段渐变以提高中心的聚集亮度和外层的柔和过渡 */
+  background: radial-gradient(circle, rgba(255, 208, 102, 0.26) 0%, rgba(255, 208, 102, 0.09) 25%, rgba(255, 208, 102, 0.02) 55%, transparent 75%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: screen;
+  filter: blur(35px);
+  opacity: 0;
+  /* 使用 transform 平移并在 transform 上添加缓动，产生一种如影随形的延迟聚光灯高级感 */
+  transition: opacity 0.5s ease, transform 0.15s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+  margin-left: -350px;
+  margin-top: -350px;
+}
+
+.hero:hover .mouse-spotlight {
+  opacity: 1;
+}
+
+
+
 

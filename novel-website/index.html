@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="萤火写作 — AI 驱动的专业国风小说创作引擎，让灵感如泉，令文字生花。">
+  <meta name="description" content="萤火写作 — AI 驱动的专业创作引擎，让故事在微光里慢慢成形。">
   <meta name="robots" content="index, follow">
   <title>萤火写作 — AI 驱动的专业创作引擎</title>
   <link rel="icon" type="image/png" href="images/logo_icon.png">
@@ -24,8 +24,8 @@
   <script>
     (function() {
       const savedTheme = localStorage.getItem('hw-theme');
-      if (savedTheme === 'cyan') {
-        document.documentElement.setAttribute('data-theme', 'cyan');
+      if (savedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
       }
     })();
   </script>
@@ -55,8 +55,17 @@
   <!-- ── Navigation ── -->
   <nav class="nav" id="nav">
     <div class="nav-inner">
-      <a href="/" class="nav-brand">
-        <img class="nav-logo-img" src="images/logo_mascot.png" alt="Logo" style="height: 48px; width: auto; object-fit: contain;">
+      <a href="/" class="nav-brand" style="display: flex; align-items: center; gap: 8px;">
+        <svg class="nav-logo-svg" viewBox="0 0 100 100" style="height: 38px; width: auto;">
+          <circle cx="50" cy="65" r="15" fill="var(--hw-primary)" class="glow-tail" />
+          <ellipse cx="50" cy="48" rx="8" ry="16" fill="var(--hw-bg-light)" stroke="var(--hw-primary)" stroke-width="3" />
+          <circle cx="50" cy="24" r="7" fill="var(--hw-primary)" />
+          <path d="M46 18 C42 12, 38 10, 36 10" stroke="var(--hw-primary)" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="M54 18 C58 12, 62 10, 64 10" stroke="var(--hw-primary)" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="M42 43 C28 33, 22 43, 26 58 C30 73, 42 53, 42 43 Z" fill="rgba(255,208,102,0.4)" stroke="var(--hw-primary)" stroke-width="2" />
+          <path d="M58 43 C72 33, 78 43, 74 58 C70 73, 58 53, 58 43 Z" fill="rgba(255,208,102,0.4)" stroke="var(--hw-primary)" stroke-width="2" />
+          <circle cx="50" cy="65" r="6" fill="#FFF" opacity="0.9" />
+        </svg>
         <span class="nav-name">萤火写作</span>
       </a>
       <div class="nav-links">
@@ -81,7 +90,7 @@
         <a href="#login" class="nav-link nav-login" id="nav-login">
           登录
         </a>
-        <a href="/kongzhitai/" class="nav-cta" id="nav-get-key">
+        <a href="http://localhost:3000/" class="nav-cta" id="nav-get-key">
           免费开始创作
         </a>
       </div>
@@ -90,6 +99,14 @@
 
   <!-- ── Hero Section ── -->
   <section class="hero" id="hero">
+    <!-- 氛围斜照灯光系统 (三束重叠流动光效) -->
+    <div class="hero-light-system">
+      <div class="light-beam beam-1"></div>
+      <div class="light-beam beam-2"></div>
+      <div class="light-beam beam-3"></div>
+    </div>
+    <!-- 鼠标追踪发光聚光灯 -->
+    <div class="mouse-spotlight"></div>
     <!-- 左下角大片透明转动花瓣 -->
     <div class="bg-petals-left">
       <div class="petal-left petal-left-1">
@@ -118,7 +135,7 @@
           萤火写作智能 AI 写作助手。为您激发灵感、丰富创意、保障大纲正文一致性、深度去除 AI 痕迹，开启沉浸式心流写作新体验。
         </p>
         <div class="hero-actions animate-fadeInUp delay-500">
-          <a href="/kongzhitai/" class="btn btn-primary btn-wide">
+          <a href="http://localhost:3000/" class="btn btn-primary btn-wide">
             进入写作台 <span class="arrow">→</span>
           </a>
         </div>
@@ -129,7 +146,7 @@
             <span class="terminal-dot red"></span>
             <span class="terminal-dot yellow"></span>
             <span class="terminal-dot green"></span>
-            <span class="terminal-title">萤火写作 CLI - Agent Console</span>
+            <span class="terminal-title">Hongwen CLI - Agent Console</span>
           </div>
           <!-- 终端主体，内容将由 JS 的 typewriter 函数动态填充 -->
           <div class="terminal-body" id="cli-body">
@@ -174,7 +191,7 @@
                   <li><strong>人物角色管理：</strong>立体化角色属性与关系卡片映射，避免人物设定中途崩坏或关键线索遗漏。</li>
                   <li><strong>AI味细节优化：</strong>基于高阶语料库进行深层自审、润色、续写与情节补全，打破AI行文套路。</li>
                 </ul>
-                <a href="/kongzhitai/" class="card-btn btn-green">立即体验 →</a>
+                <a href="http://localhost:3000/" class="card-btn btn-green">立即体验 →</a>
               </div>
               <div class="card-visual">
                 <!-- 写手编辑器界面 Mockup -->
@@ -190,7 +207,7 @@
                     <div class="mockup-editor-header">第一卷 · 傲世长歌</div>
                     <div class="mockup-editor-body">
                       <p>狂风卷着黄沙，直直扑向这座破落的边城古道。沈无双紧了紧身上的黑色披风，嘴角溢出一丝冷笑。他知道，那些人已经跟上来了。</p>
-                      <p>“既然来了，何必藏头露尾？”他低声道。四周静得可怕，只有马蹄下的细沙微不可察地流走。<span class="editor-cursor">|</span></p>
+                      <p>“既然来了，何必藏头露尾？”他低声道.四周静得可怕，只有马蹄下的细沙微不可察地流走。<span class="editor-cursor">|</span></p>
                     </div>
                   </div>
                 </div>
@@ -202,13 +219,13 @@
               <div class="card-text">
                 <div class="card-badge">全流程加速</div>
                 <h3 class="card-title">自动化流程</h3>
-                <a href="/kongzhitai/" class="card-btn btn-blue">立即体验 →</a>
+                <a href="http://localhost:3000/" class="card-btn btn-blue">立即体验 →</a>
               </div>
               <div class="card-visual">
-                <!-- “织梦”AI助手聊天气泡 Mockup -->
+                <!-- “萤火”AI助手聊天气泡 Mockup -->
                 <div class="mockup-chat">
                   <div class="chat-bubble user">
-                    织梦，帮我生成这段的情节，要有张力。
+                    萤火，帮我生成这段的情节，要有张力。
                   </div>
                   <div class="chat-bubble ai">
                     <span class="ai-avatar">❀</span>
@@ -225,7 +242,7 @@
               <div class="card-text">
                 <div class="card-badge">高流量公式</div>
                 <h3 class="card-title">爆款拆解</h3>
-                <a href="/kongzhitai/" class="card-btn btn-pink">立即体验 →</a>
+                <a href="http://localhost:3000/" class="card-btn btn-pink">立即体验 →</a>
               </div>
               <div class="card-visual">
                 <!-- 书籍拆解图表 Mockup -->
@@ -265,7 +282,7 @@
                   <li><strong>黄金三章快节奏：</strong>紧抓读者黄金三分钟，优化开头爽点、人设冲突，前三章留存率翻倍。</li>
                   <li><strong>精细节奏调控：</strong>内置万字短篇模板，智能提示情绪起伏点，告别剧情拖沓。</li>
                 </ul>
-                <a href="/kongzhitai/" class="card-btn btn-green">立即体验 →</a>
+                <a href="http://localhost:3000/" class="card-btn btn-green">立即体验 →</a>
               </div>
               <div class="card-visual">
                 <!-- 写手编辑器界面 Mockup -->
@@ -291,7 +308,7 @@
               <div class="card-text">
                 <div class="card-badge">脑洞放大镜</div>
                 <h3 class="card-title">脑洞脑图</h3>
-                <a href="/kongzhitai/" class="card-btn btn-blue">立即体验 →</a>
+                <a href="http://localhost:3000/" class="card-btn btn-blue">立即体验 →</a>
               </div>
               <div class="card-visual">
                 <div class="mockup-chat">
@@ -313,7 +330,7 @@
               <div class="card-text">
                 <div class="card-badge">风格千面</div>
                 <h3 class="card-title">风格润色</h3>
-                <a href="/kongzhitai/" class="card-btn btn-pink">立即体验 →</a>
+                <a href="http://localhost:3000/" class="card-btn btn-pink">立即体验 →</a>
               </div>
               <div class="card-visual">
                 <div class="mockup-diagram">
@@ -352,7 +369,7 @@
                   <li><strong>镜头台词渲染：</strong>对话气泡与动作镜头深度绑定，实时润色人物潜台词，拒绝平淡对白。</li>
                   <li><strong>分集大纲骨架：</strong>针对短剧提供一键生成100集剧情脉络、卡点设计与付费节点提示。</li>
                 </ul>
-                <a href="/kongzhitai/" class="card-btn btn-green">立即体验 →</a>
+                <a href="http://localhost:3000/" class="card-btn btn-green">立即体验 →</a>
               </div>
               <div class="card-visual">
                 <!-- 写手编辑器界面 Mockup (剧本格式) -->
@@ -377,12 +394,12 @@
               </div>
             </div>
 
-            <!-- 左小卡片: 卡点台词 -->
+            <!-- Left Small Card -->
             <div class="grid-card small-card">
               <div class="card-text">
                 <div class="card-badge">爽点卡位</div>
                 <h3 class="card-title">卡点台词</h3>
-                <a href="/kongzhitai/" class="card-btn btn-blue">立即体验 →</a>
+                <a href="http://localhost:3000/" class="card-btn btn-blue">立即体验 →</a>
               </div>
               <div class="card-visual">
                 <div class="mockup-chat">
@@ -399,12 +416,12 @@
               </div>
             </div>
 
-            <!-- 右小卡片: 题材转换 -->
+            <!-- Right Small Card -->
             <div class="grid-card small-card">
               <div class="card-text">
                 <div class="card-badge">跨格式编译</div>
                 <h3 class="card-title">题材转换</h3>
-                <a href="/kongzhitai/" class="card-btn btn-pink">立即体验 →</a>
+                <a href="http://localhost:3000/" class="card-btn btn-pink">立即体验 →</a>
               </div>
               <div class="card-visual">
                 <div class="mockup-diagram">
@@ -592,7 +609,16 @@
         </div>
         <div class="community-visual">
           <div class="community-badge-glow">
-            <img src="images/logo_icon.png" alt="Mascot Logo" style="width: 80px; height: 80px; object-fit: contain;">
+            <svg class="community-logo-svg" viewBox="0 0 100 100" style="width: 80px; height: 80px;">
+              <circle cx="50" cy="65" r="22" fill="var(--hw-primary)" class="glow-tail-large" />
+              <ellipse cx="50" cy="48" rx="12" ry="22" fill="var(--hw-bg-light)" stroke="var(--hw-primary)" stroke-width="4" />
+              <circle cx="50" cy="18" r="9" fill="var(--hw-primary)" />
+              <path d="M45 12 C40 5, 34 3, 32 3" stroke="var(--hw-primary)" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <path d="M55 12 C60 5, 66 3, 68 3" stroke="var(--hw-primary)" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <path d="M40 43 C20 30, 12 43, 18 63 C24 83, 40 58, 40 43 Z" fill="rgba(255,208,102,0.4)" stroke="var(--hw-primary)" stroke-width="2.5" />
+              <path d="M60 43 C80 30, 88 43, 82 63 C76 83, 60 58, 60 43 Z" fill="rgba(255,208,102,0.4)" stroke="var(--hw-primary)" stroke-width="2.5" />
+              <circle cx="50" cy="65" r="9" fill="#FFF" opacity="0.95" />
+            </svg>
           </div>
         </div>
       </div>
@@ -605,10 +631,19 @@
       <div class="footer-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); text-align: left; gap: 40px; margin-bottom: 40px; max-width: var(--container-width); margin: 0 auto; padding: 0 24px;">
         <div class="footer-col brand-col">
           <div class="footer-brand" style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-            <img src="images/logo_mascot.png" alt="Logo" style="height: 28px; width: auto; object-fit: contain;">
+            <svg class="footer-logo-svg" viewBox="0 0 100 100" style="height: 28px; width: auto;">
+              <circle cx="50" cy="65" r="15" fill="var(--hw-primary)" class="glow-tail" />
+              <ellipse cx="50" cy="48" rx="8" ry="16" fill="var(--hw-bg-light)" stroke="var(--hw-primary)" stroke-width="3" />
+              <circle cx="50" cy="24" r="7" fill="var(--hw-primary)" />
+              <path d="M46 18 C42 12, 38 10, 36 10" stroke="var(--hw-primary)" stroke-width="2" fill="none" stroke-linecap="round" />
+              <path d="M54 18 C58 12, 62 10, 64 10" stroke="var(--hw-primary)" stroke-width="2" fill="none" stroke-linecap="round" />
+              <path d="M42 43 C28 33, 22 43, 26 58 C30 73, 42 53, 42 43 Z" fill="rgba(255,208,102,0.4)" stroke="var(--hw-primary)" stroke-width="2" />
+              <path d="M58 43 C72 33, 78 43, 74 58 C70 73, 58 53, 58 43 Z" fill="rgba(255,208,102,0.4)" stroke="var(--hw-primary)" stroke-width="2" />
+              <circle cx="50" cy="65" r="6" fill="#FFF" opacity="0.9" />
+            </svg>
             <span style="font-weight: 700; color: var(--hw-bg-dark); font-family: var(--hw-font-serif);">萤火写作</span>
           </div>
-          <p style="font-size: 0.85rem; color: #666; line-height: 1.6;">让灵感如泉，令文字生花。AI 驱动的专业国风小说写作引擎。</p>
+          <p style="font-size: 0.85rem; color: #666; line-height: 1.6;">让故事在微光里慢慢成形。AI 驱动的专业小说写作引擎。</p>
         </div>
         <div class="footer-col">
           <h4 style="font-weight: 600; color: var(--hw-bg-dark); margin-bottom: 16px; font-size: 0.95rem;">产品特性</h4>
@@ -639,12 +674,12 @@
         </div>
       </div>
       <div class="footer-copy" style="border-top: 1px solid var(--hw-border-subtle); padding-top: 24px; text-align: center; color: #777; font-size: 0.9rem; margin-top: 40px;">
-        © 2024 萤火写作团队 · 让每一笔都充满灵气
+        © 2024 萤火写作团队 · 让每一笔都充满灵光
       </div>
     </div>
   </footer>
 
-  <script type="module" src="js/landing.js"></script>
+  <script src="js/landing.js"></script>
 </body>
 
 </html>

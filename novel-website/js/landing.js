@@ -62,18 +62,18 @@ document.addEventListener('DOMContentLoaded', () => {
       { type: 'success', text: '>> 第一章定稿成功，格式已整理就绪。', delay: 800 }
     ];
 
-    const bannerText = `    ██╗  ██╗ ██████╗ ███╗   ██╗ ██████╗ ██╗    ██╗███████╗███╗   ██╗
-    ██║  ██║██╔═══██╗████╗  ██║██╔════╝ ██║    ██║██╔════╝████╗  ██║
-    ███████║██║   ██║██╔██╗ ██║██║  ███╗██║ █╗ ██║█████╗  ██╔██╗ ██║
-    ██╔══██║██║   ██║██║╚██╗██║██║   ██║██║███╗██║██╔══╝  ██║╚██╗██║
-    ██║  ██║╚██████╔╝██║ ╚████║╚██████╔╝╚███╔███╔╝███████╗██║ ╚████║
-    ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝  ╚══╝╚══╝ ╚══════╝╚═╝  ╚═══╝`;
+    const bannerText = `    ███████╗██╗██████╗ ███████╗███████╗██╗     ██╗   ██╗
+    ██╔════╝██║██╔══██╗██╔════╝██╔════╝██║     ╚██╗ ██╔╝
+    █████╗  ██║██████╔╝█████╗  █████╗  ██║      ╚████╔╝ 
+    ██╔══╝  ██║██╔══██╗██╔══╝  ██╔══╝  ██║       ╚██╔╝  
+    ██║     ██║██║  ██║███████╗██║     ███████╗   ██║   
+    ╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝╚═╝     ╚══════╝   ╚═╝   `;
 
     // 辅助函数：创建并添加样式化的 Prompt
     function createPromptElement() {
       const prompt = document.createElement('span');
       prompt.classList.add('terminal-prompt');
-      prompt.textContent = 'hw ❯ ';
+      prompt.textContent = 'ff ❯ ';
       return prompt;
     }
 
@@ -205,19 +205,31 @@ document.addEventListener('DOMContentLoaded', () => {
   if (themeToggle) {
     // 检查本地存储中是否有保存的主题
     const savedTheme = localStorage.getItem('hw-theme');
-    if (savedTheme === 'cyan') {
-      document.documentElement.setAttribute('data-theme', 'cyan');
+    if (savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
     }
     
     themeToggle.addEventListener('click', () => {
       const currentTheme = document.documentElement.getAttribute('data-theme');
-      if (currentTheme === 'cyan') {
+      if (currentTheme === 'light') {
         document.documentElement.removeAttribute('data-theme');
         localStorage.removeItem('hw-theme');
       } else {
-        document.documentElement.setAttribute('data-theme', 'cyan');
-        localStorage.setItem('hw-theme', 'cyan');
+        document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.setItem('hw-theme', 'light');
       }
+    });
+  }
+
+  // 鼠标移动聚光灯追踪效果 (使用 translate3d 提高性能，并适配 CSS 平滑缓动效果)
+  const hero = document.getElementById('hero');
+  const spotlight = document.querySelector('.mouse-spotlight');
+  if (hero && spotlight) {
+    hero.addEventListener('mousemove', (e) => {
+      const rect = hero.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      spotlight.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     });
   }
 });

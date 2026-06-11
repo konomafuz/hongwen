@@ -1,6 +1,6 @@
 (function(SS){
   SS.layoutChunks = SS.layoutChunks || [];
-  SS.layoutChunks.push(String.raw`          </button>
+  SS.layoutChunks.push(String.raw`</button>
           <button class="icon-btn-action" id="btnWorkspaceSettings" title="项目全局创作设定">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           </button>
@@ -19,6 +19,10 @@
             版本管理
           </button>
           <button class="btn-share-project">分享</button>
+          <!-- Collapsed state trigger button (only visible when collapsed) -->
+          <button class="icon-btn-action studio-only" id="bodySidebarCollapsedTrigger" title="展开正文栏" style="display: none; background: rgba(139, 94, 60, 0.08); border-color: rgba(139, 94, 60, 0.2); color: var(--primary);">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
         </div>
       </header>
 
@@ -36,42 +40,67 @@
           <div class="morph-loader-text" id="morphLoaderText">AI 正在深度解析故事脑洞...</div>
         </div>
 
-        <!-- VIEW 0: HOMEPAGE WELCOME DIALOG (第一阶段首页对话框) -->
         <div class="workspace-view active home-only" id="viewHomepage">
-          <section class="creation-hub" style="max-width: 820px; width: 100%; margin: 0 auto; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; min-height: 420px; padding: 20px 0;">
-            <!-- 1. 顶部性别与格式选择 (移到最顶部) -->
-            <div class="top-preference-panel" style="display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; justify-content: center;">
-              <!-- 男女频切换胶囊 -->
-              <div class="gender-toggle-capsule" id="genderToggleCapsule" data-active="female" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; height: 40px; padding: 2px; display: flex; position: relative; width: 130px; cursor: pointer; backdrop-filter: blur(10px);">
-                <button class="gender-btn female-btn active" data-gender="female" style="flex: 1; border: none; background: transparent; font-family: inherit; font-size: 0.85rem; font-weight: 700; position: relative; z-index: 2; cursor: pointer; transition: var(--transition-smooth);">女频</button>
-                <button class="gender-btn male-btn" data-gender="male" style="flex: 1; border: none; background: transparent; font-family: inherit; font-size: 0.85rem; font-weight: 700; position: relative; z-index: 2; cursor: pointer; transition: var(--transition-smooth);">男频</button>
-                <div class="capsule-slider" style="position: absolute; top: 2px; left: 2px; width: 62px; height: 34px; border-radius: 18px; background: var(--grad-primary); transition: var(--transition-bounce); z-index: 1;"></div>
+          <section class="creation-hub" style="max-width: 820px; width: 100%; margin: 0 auto; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; min-height: 420px; padding: 80px 0 20px 0;">
+            <!-- 2. Welcome Section (Centered) -->
+            <div class="welcome-section" style="margin-bottom: 28px; text-align: center;">
+              <h2 class="welcome-title" style="font-size: 2.1rem; font-weight: 900; line-height: 1.3; letter-spacing: 0.5px; text-align: center;">嘿，今天想写点什么故事呢？</h2>
+              <h2 class="welcome-subtitle" style="font-size: 1.05rem; font-weight: 500; color: var(--text-muted); line-height: 1.5; margin-top: 10px; text-align: center;">我可以帮你构思、创作、完善你的故事。</h2>
+            </div>
+
+            <!-- 1. Preference rows matching reference screenshot -->
+            <div class="top-preference-panel" style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; max-width: 780px; width: 100%; margin-left: auto; margin-right: auto; padding: 0 10px;">
+              <!-- Audience row -->
+              <div class="preference-row" style="display: flex; align-items: center; gap: 16px;">
+                <span class="preference-label" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); min-width: 70px;">受众选择</span>
+                <div class="gender-btn-group" id="genderToggleCapsule" data-active="female" style="display: flex; gap: 10px; position: relative;">
+                  <button class="pref-btn gender-btn female-btn active" data-gender="female" style="display: flex; align-items: center; gap: 8px; padding: 8px 18px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); font-size: 0.82rem; font-weight: 700; color: var(--text-main); cursor: pointer; transition: all 0.2s ease;">
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 12v9M9 17h6"/></svg>
+                    女频
+                  </button>
+                  <button class="pref-btn gender-btn male-btn" data-gender="male" style="display: flex; align-items: center; gap: 8px; padding: 8px 18px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); font-size: 0.82rem; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease;">
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    男频
+                  </button>
+                </div>
               </div>
-
-              <div class="format-select-group" id="formatSelectGroup" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 2px; display: flex; gap: 2px; backdrop-filter: blur(10px);">
-                <button class="format-btn active" data-format="long" style="border: none; background: transparent; padding: 8px 16px; border-radius: 18px; font-family: inherit; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: var(--transition-smooth);">长篇小说</button>
-                <button class="format-btn" data-format="short" style="border: none; background: transparent; padding: 8px 16px; border-radius: 18px; font-family: inherit; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: var(--transition-smooth);">短篇小说</button>
-                <button class="format-btn" data-format="script" style="border: none; background: transparent; padding: 8px 16px; border-radius: 18px; font-family: inherit; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: var(--transition-smooth);">短剧剧本</button>
+              
+              <!-- Format row -->
+              <div class="preference-row" style="display: flex; align-items: center; gap: 16px;">
+                <span class="preference-label" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); min-width: 70px;">创作形式</span>
+                <div class="format-btn-group" id="formatSelectGroup" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                  <button class="pref-btn format-btn active" data-format="long" style="padding: 8px 18px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); font-size: 0.82rem; font-weight: 700; color: var(--text-main); cursor: pointer; transition: all 0.2s ease;">长篇小说</button>
+                  <button class="pref-btn format-btn" data-format="short" style="padding: 8px 18px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); font-size: 0.82rem; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease;">短篇小说</button>
+                  <button class="pref-btn format-btn" data-format="script" style="padding: 8px 18px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); font-size: 0.82rem; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease;">短剧剧本</button>
+                  <button class="pref-btn format-btn" data-format="comic" style="padding: 8px 18px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); font-size: 0.82rem; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease;">漫画脚本</button>
+                  <button class="pref-btn format-btn" data-format="interactive" style="padding: 8px 18px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); font-size: 0.82rem; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease;">互动故事</button>
+                </div>
               </div>
             </div>
 
-            <!-- 2. Welcome Section -->
-            <div class="welcome-section" style="margin-bottom: 24px;">
-              <h2 class="welcome-title" style="font-size: 2.1rem; font-weight: 900; color: var(--text-main); line-height: 1.3; letter-spacing: 0.5px;">嘿，今天想写点什么故事呢？</h2>
-              <h2 class="welcome-subtitle" style="font-size: 1.05rem; font-weight: 500; color: var(--text-muted); line-height: 1.5; margin-top: 10px;">我可以帮你构思、创作、完善你的故事。</h2>
+            <!-- 3. Dialogue Input Box (Expanded/Glowing) -->
+            <div class="input-container glowing-input-container" style="border-radius: 24px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; border: 1.5px solid var(--border-color); margin-bottom: 20px; max-width: 780px; width: 100%; margin-left: auto; margin-right: auto; position: relative; background: var(--bg-input); transition: all 0.3s ease;">
+              <textarea class="inspiration-input" id="inspirationInput" placeholder="比如：“如果反派知道自己只是小说角色？”" rows="3" style="flex-grow: 1; border: none; outline: none; font-size: 0.98rem; font-family: inherit; color: var(--text-main); resize: none; min-height: 80px; line-height: 1.6; background: transparent;"></textarea>
+              <div class="input-bottom-bar" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div class="input-tools-left" style="display: flex; align-items: center; gap: 10px;">
+                  <button class="tool-btn" type="button" aria-label="添加附件" style="background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 6px; border-radius: 50%; transition: all 0.2s ease;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+                  <button class="pref-btn ai-mode-btn" type="button" style="background: rgba(139, 94, 60, 0.08); border: 1px solid rgba(139, 94, 60, 0.2); color: var(--primary); cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 0.76rem; font-weight: 700; transition: all 0.2s ease;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    AI 推演模式 v
+                  </button>
+                </div>
+                <button class="btn-send-inspiration" id="btnSendInspiration" aria-label="开始生成" style="width: 38px; height: 38px; border-radius: 50%; border: none; color: #fff; background: var(--grad-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(139, 94, 60, 0.2); transition: var(--transition-bounce); flex-shrink: 0;">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
             </div>
 
-            <!-- 3. Dialogue Input Box (灵感部分往下移动20%) -->
-            <div class="input-container" style="border-radius: 24px; padding: 12px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(139, 94, 60, 0.05); border: 1px solid var(--border-color); margin-bottom: 16px; margin-top: 20%; position: relative; background: var(--bg-input);">
-              <textarea class="inspiration-input" id="inspirationInput" placeholder="输入一句灵感或推演指令，AI 帮你开启故事世界..." rows="2" style="flex-grow: 1; border: none; outline: none; font-size: 0.9rem; font-family: inherit; color: var(--text-main); resize: none; max-height: 160px; min-height: 54px; line-height: 1.5; background: transparent;"></textarea>
-              <button class="btn-send-inspiration" id="btnSendInspiration" aria-label="开始生成" style="width: 36px; height: 36px; border-radius: 50%; background: var(--grad-active); border: none; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(139, 94, 60, 0.15); transition: var(--transition-bounce); flex-shrink: 0;">
-                <svg aria-hidden="true" width="16" height=" 16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-              </button>
-            </div>
-
-            <!-- 4. Sample tags -->
-            <div class="tags-container" style="display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 24px; flex-wrap: wrap;">
-              <div class="tags-list" id="tagsList" style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <!-- 4. Tags List with # Prefix (Center & Reference Layout) -->
+            <div class="tags-container" style="display: flex; align-items: center; gap: 8px; width: 100%; max-width: 780px; margin-left: auto; margin-right: auto; margin-bottom: 24px; flex-wrap: wrap; padding: 0 10px;">
+              <span class="tags-label" style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 4px; margin-right: 4px;">
+                <span class="fire-icon">🔥</span> 热门标签
+              </span>
+              <div class="tags-list" id="tagsList" style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <!-- Dynamically populated in script.js -->
               </div>
               <button class="btn-refresh-tags" id="btnRefreshTags" style="background: none; border: none; color: var(--text-muted); font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; gap: 4px; cursor: pointer; transition: var(--transition-smooth); padding: 4px 8px; border-radius: 6px;">
@@ -80,12 +109,11 @@
               </button>
             </div>
 
-
             <!-- 5. Recommendations cards grid -->
-            <div class="recommendations-section">
+            <div class="recommendations-section" style="max-width: 780px; width: 100%; margin-left: auto; margin-right: auto; padding: 0 10px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <h4 class="section-title-accent" style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 6px; margin-bottom: 0;">
-                  <span class="accent-emoji"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+                  <span class="accent-emoji"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="gold" stroke="#d97706" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
                   今日题材灵感精选
                 </h4>
                 <button class="btn-refresh-recs" id="btnRefreshRecs" style="background: none; border: none; color: var(--text-muted); font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; gap: 4px; cursor: pointer; transition: var(--transition-smooth); padding: 4px 8px; border-radius: 6px;">
@@ -93,7 +121,7 @@
                   换一批
                 </button>
               </div>
-              <div class="recommendations-grid" id="recGrid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;">
+              <div class="recommendations-grid" id="recGrid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;">
                 <!-- Dynamically populated in script.js -->
               </div>
             </div>
@@ -133,7 +161,7 @@
             
             <!-- Message: Agent initial suggestion -->
             <div class="chat-bubble agent-message">
-              <div class="message-avatar agent"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"></rect><circle cx="8.5" cy="16.5" r="1.5"></circle><circle cx="15.5" cy="16.5" r="1.5"></circle><path d="M6 7V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"></path><path d="M12 4v3"></path></svg></div>
+              <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
               <div class="message-body">
                 <p class="message-text">基于当前故事进展，我建议接下来的情节走向可以从以下三个方向发展，您更倾向于哪一个？</p>
                 <span class="message-time">10:24</span>
@@ -218,6 +246,5 @@
                 </button>
               </div>
             </div>
-          </div>
-`);
+          </div>`);
 })(window.StoryStudio);

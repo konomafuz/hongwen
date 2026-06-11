@@ -31,9 +31,8 @@
         </button>
       </div>
 
-
       <!-- Left sidebar Homepage view (screenshot 2 list) -->
-      <div class="sidebar-scroll-content home-only" id="sidebarLeftHome" style="width: 100%;">
+      <div class="sidebar-scroll-content" id="sidebarLeftHome" style="width: 100%;">
         <nav class="nav-menu">
           <button class="nav-menu-item active" data-route="home" aria-label="首页">
             <svg class="nav-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
@@ -64,7 +63,7 @@
             <!-- Project 1 -->
             <button class="story-card active" data-project="romance" style="display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; cursor: pointer; transition: var(--transition-bounce); text-align: left; width: 100%;">
               <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);">
-                <img src="assets/images/rebirth.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
+                <img src="/assets/rebirth-BSrnRgNl.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
               </div>
               <div class="story-info" style="display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;">
                 <span class="story-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">她重生后，决定毁灭最爱她的人</span>
@@ -74,7 +73,7 @@
             <!-- Project 2 -->
             <button class="story-card" data-project="scifi" style="display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; cursor: pointer; transition: var(--transition-bounce); text-align: left; width: 100%;">
               <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);">
-                <img src="assets/images/doomsday.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
+                <img src="/assets/doomsday-pBeWyMAg.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
               </div>
               <div class="story-info" style="display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;">
                 <span class="story-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">废土拾荒：我的属性无限爆</span>
@@ -84,7 +83,7 @@
             <!-- Project 3 -->
             <button class="story-card" data-project="forbidden" style="display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; cursor: pointer; transition: var(--transition-bounce); text-align: left; width: 100%;">
               <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);">
-                <img src="assets/images/forbidden.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
+                <img src="/assets/forbidden-tSsbEIPZ.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
               </div>
               <div class="story-info" style="display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;">
                 <span class="story-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">赛博重装：铁血指挥官的咸鱼日常</span>
@@ -95,12 +94,46 @@
         </div>
       </div>
 
-      <!-- Scrollable Navigation tree -->
-      <div class="sidebar-scroll-content studio-only" id="sidebarLeftStudio">
+      <!-- Removed sidebarLeftStudio - story settings moved to outline sidebar -->
+
+      <!-- Sidebar Footer User Profile & Upgrade (screenshot 3) -->
+      <div class="sidebar-footer">
+        <!-- Upgrade Card -->
+        <div class="upgrade-pro-card">
+          <div class="upgrade-pro-header">
+            <div class="upgrade-pro-crown"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></div>
+            <div class="upgrade-pro-text">
+              <span class="upgrade-pro-title">升级专业版</span>
+              <span class="upgrade-pro-desc">解锁更多宇宙与高级功能</span>
+            </div>
+          </div>
+          <button class="btn-upgrade-action">升级</button>
+        </div>
+
+        <!-- User Profile Card -->
+        <div class="sidebar-user-card">
+          <img src="/assets/avatar-Ds5iO16c.png" alt="User Avatar" class="user-avatar" id="sidebarAvatar">
+          <div class="user-info">
+            <span class="user-name">林深不知处</span>
+            <span class="user-badge">专业版</span>
+          </div>
+          <button class="btn-settings-gear" id="btnFooterSettings" aria-label="设置">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 2. OUTLINE SIDEBAR (左侧第二栏 - 大纲栏) -->
+    <aside class="sidebar-outline studio-only" id="sidebarOutline">
+      <div class="outline-header">
+        <h3 class="outline-title">大纲结构</h3>
+      </div>
+      <div class="outline-scroll-content">
         <!-- Section: Story Settings (故事设定) -->
-        <div class="nav-section">
-          <h4 class="nav-section-title">故事设定</h4>
-          <div class="nav-group">
+        <div class="nav-section outline-settings-section" style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 12px;">
+          <h4 class="nav-section-title" style="margin-left: 10px; margin-bottom: 8px;">故事设定</h4>
+          <div class="nav-group" style="display: flex; flex-direction: column; gap: 4px; padding: 0 8px;">
             <button class="nav-item-btn" data-route="concept" aria-label="核心概念">
               <svg class="nav-item-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path></svg>
               <span class="nav-item-text">核心概念</span>
@@ -120,44 +153,13 @@
               <span class="nav-item-text">冲突与事件</span>
               <span class="nav-item-badge">8</span>
             </button>
+            <button class="nav-item-btn" data-route="emotions" aria-label="情绪基调">
+              <svg class="nav-item-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+              <span class="nav-item-text">情绪基调</span>
+              <span class="nav-item-badge">4</span>
+            </button>
           </div>
         </div>
-      </div><!-- End of sidebar-scroll-content studio-only -->
-
-      <!-- Sidebar Footer User Profile & Upgrade (screenshot 3) -->
-      <div class="sidebar-footer">
-        <!-- Upgrade Card -->
-        <div class="upgrade-pro-card">
-          <div class="upgrade-pro-header">
-            <div class="upgrade-pro-crown"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></div>
-            <div class="upgrade-pro-text">
-              <span class="upgrade-pro-title">升级专业版</span>
-              <span class="upgrade-pro-desc">解锁更多宇宙与高级功能</span>
-            </div>
-          </div>
-          <button class="btn-upgrade-action">升级</button>
-        </div>
-
-        <!-- User Profile Card -->
-        <div class="sidebar-user-card">
-          <img src="assets/images/avatar.png" alt="User Avatar" class="user-avatar" id="sidebarAvatar">
-          <div class="user-info">
-            <span class="user-name">林深不知处</span>
-            <span class="user-badge">专业版</span>
-          </div>
-          <button class="btn-settings-gear" id="btnFooterSettings" aria-label="设置">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- 2. OUTLINE SIDEBAR (左侧第二栏 - 大纲栏) -->
-    <aside class="sidebar-outline studio-only" id="sidebarOutline">
-      <div class="outline-header">
-        <h3 class="outline-title">大纲结构</h3>
-      </div>
-      <div class="outline-scroll-content">
         <div class="outline-tree" role="tree">
           <!-- Vol 1 -->
           <div class="tree-node branch open" role="treeitem" aria-expanded="true">
@@ -208,7 +210,7 @@
         </button>
         <div class="story-title-area">
           <div class="story-title-dropdown">
-            <h2 class="story-title-text" id="storyTitle">她重生后，决定毁灭最爱她的人</h2>
+            <h2 class="story-title-text" id="storyTitle" contenteditable="true" spellcheck="false">她重生后，决定毁灭最爱她的人</h2>
             <svg class="studio-only" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </div>
           <span class="story-save-status studio-only">
@@ -222,5 +224,5 @@
         <div class="editor-header-actions studio-only">
           <button class="text-btn-action" id="btnGoHome" title="返回首页" style="background: rgba(139, 94, 60, 0.08); border-color: rgba(139, 94, 60, 0.2); color: var(--primary); font-weight: 600; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--transition-bounce);">
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            返回首页`);
+            返回首页          `);
 })(window.StoryStudio);

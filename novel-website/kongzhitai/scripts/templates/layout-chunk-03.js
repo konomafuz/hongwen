@@ -1,6 +1,7 @@
 (function(SS){
   SS.layoutChunks = SS.layoutChunks || [];
-  SS.layoutChunks.push(String.raw`        </div>
+  SS.layoutChunks.push(String.raw`
+        </div>
 
         <!-- VIEW B: CHARACTERS LIST VIEW (左侧点击“角色”切换至此) -->
         <div class="workspace-view studio-only" id="viewCharacters">
@@ -62,6 +63,61 @@
           </div>
         </div>
 
+        <!-- VIEW F: WORKFLOWS LIST VIEW -->
+        <div class="workspace-view home-only" id="viewWorkflows">
+          <div class="view-title-section">
+            <h2 class="view-title">官方协同创作工作流</h2>
+            <p class="view-subtitle">内置系统工作流定义的详细节点与配置项（支持自动分步创作）</p>
+          </div>
+          <div class="workflow-details-container" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 30px; box-shadow: var(--shadow-sm); backdrop-filter: var(--hw-blur); display: flex; flex-direction: column; gap: 24px;">
+            <div style="display: flex; align-items: center; gap: 12px; border-bottom: 1.5px dashed var(--border-color); padding-bottom: 16px;">
+              <span style="font-size: 1.8rem;">⚙️</span>
+              <div>
+                <h3 style="margin: 0; font-size: 1.15rem; color: var(--text-main);">官方标准写手工作流 (official_novel_v1)</h3>
+                <span style="font-size: 0.76rem; color: var(--text-muted);">版本: v1.0.0 · 适用类型: 故事/小说/大纲与正文连贯创作</span>
+              </div>
+            </div>
+            <div class="workflow-timeline" style="display: flex; flex-direction: column; gap: 18px; position: relative; padding-left: 20px; border-left: 2px solid var(--border-color);">
+              <div class="workflow-stage" style="position: relative;">
+                <span style="position: absolute; left: -28px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--primary); border: 3px solid var(--bg-neutral);"></span>
+                <h4 style="margin: 0 0 6px; font-size: 0.9rem; color: var(--text-main);">第一步：核心设定 (Concept)</h4>
+                <p style="margin: 0; font-size: 0.78rem; color: var(--text-muted);">设定作品的世界观、故事简介、男女频受众及基础基调，建立故事底盘。</p>
+              </div>
+              <div class="workflow-stage" style="position: relative;">
+                <span style="position: absolute; left: -28px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--primary); border: 3px solid var(--bg-neutral);"></span>
+                <h4 style="margin: 0 0 6px; font-size: 0.9rem; color: var(--text-main);">第二步：角色构建 (Characters)</h4>
+                <p style="margin: 0; font-size: 0.78rem; color: var(--text-muted);">自定义或自动推演主角、反派及配角关系卡片，防止写作中途人设崩坏。</p>
+              </div>
+              <div class="workflow-stage" style="position: relative;">
+                <span style="position: absolute; left: -28px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--primary); border: 3px solid var(--bg-neutral);"></span>
+                <h4 style="margin: 0 0 6px; font-size: 0.9rem; color: var(--text-main);">第三步：卷分大纲 (Outline)</h4>
+                <p style="margin: 0; font-size: 0.78rem; color: var(--text-muted);">构建故事冲突曲线，自动细化黄金三章及全书章节的结构大纲。</p>
+              </div>
+              <div class="workflow-stage" style="position: relative;">
+                <span style="position: absolute; left: -28px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--primary); border: 3px solid var(--bg-neutral);"></span>
+                <h4 style="margin: 0 0 6px; font-size: 0.9rem; color: var(--text-main);">第四步：联想细纲 (Section Outlines)</h4>
+                <p style="margin: 0; font-size: 0.78rem; color: var(--text-muted);">针对每一小节的细节行动、环境烘托、悬念和爆点进行行级细纲拆解。</p>
+              </div>
+              <div class="workflow-stage" style="position: relative;">
+                <span style="position: absolute; left: -28px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--primary); border: 3px solid var(--bg-neutral);"></span>
+                <h4 style="margin: 0 0 6px; font-size: 0.9rem; color: var(--text-main);">第五步：智能续写 (Co-Writing & Review)</h4>
+                <p style="margin: 0; font-size: 0.78rem; color: var(--text-muted);">结合上下文和语感词库，由 AI 推进生成去 AI 痕迹的流畅正文稿件。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW G: RECYCLE BIN VIEW -->
+        <div class="workspace-view home-only" id="viewTrash">
+          <div class="view-title-section">
+            <h2 class="view-title">项目回收站</h2>
+            <p class="view-subtitle">管理您已移入回收站的项目，支持随时恢复或彻底删除</p>
+          </div>
+          <div class="trash-list-container" id="trashListContainer" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-sm); min-height: 240px; display: flex; flex-direction: column; gap: 12px; backdrop-filter: var(--hw-blur);">
+            <!-- 动态加载已删除项目 -->
+          </div>
+        </div>
+
       </div>
     </main>
 
@@ -106,7 +162,9 @@
         </div>
         <div class="sidebar-right-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 4px 0;">
           <h4 class="trending-header-title" style="font-size: 0.88rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 6px;">
-            <span class="trending-fire" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C12 2 8 7 8 11C8 15.42 10.23 17 12 17C13.77 17 16 15.42 16 11C16 7 12 2 12 2Z"></path><path d="M12 22C14 22 16 19 16 17C16 15 14 13 12 13C10 13 8 15 8 17C8 19 10 22 12 22Z"></path></svg></span>
+            <span class="trending-fire" style="color: #f43f5e; display: inline-flex;" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c0 0-4 4.5-4 8.5C8 14.9 10 16.5 12 16.5s4-1.6 4-6c0-4-4-8.5-4-8.5zm0 11.5c-1.1 0-2-1-2-2.5s2-3.5 2-3.5 2 2 2 3.5-1 2.5-2 2.5z"/></svg>
+            </span>
             今日热门创作脑洞
           </h4>
           <div style="display: flex; align-items: center; gap: 6px;">
@@ -114,7 +172,7 @@
               <svg class="refresh-icon" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
               换一批
             </button>
-            <span class="trending-time-badge" style="font-size: 0.65rem; font-weight: 700; color: var(--primary); background-color: rgba(139, 94, 60, 0.08); padding: 2px 6px; border-radius: 4px;">实时更新</span>
+            <span class="trending-time-badge" style="font-size: 0.65rem; font-weight: 700; color: #f43f5e; background-color: rgba(244, 63, 94, 0.08); padding: 2px 6px; border-radius: 4px;">实时更新</span>
           </div>
         </div>
         <div class="trending-list" id="trendingList" style="display: flex; flex-direction: column; gap: 8px;">
@@ -131,11 +189,31 @@
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>
         </div>
-        
-        <div class="body-scroll-content" id="bodyScrollContent">
-          <div class="body-content-container">
-            <h4 class="body-chapter-title" id="bodyChapterTitle">第2章 决意复仇</h4>
-            <div class="body-text-content" id="bodyTextContent" style="font-size: 0.95rem; line-height: 1.8; color: var(--text-main);">
+
+        <!-- Source tabs -->
+        <div class="body-source-tabs" id="bodySourceTabs">
+          <button class="body-source-tab active" data-source-tab="outline">大纲原文</button>
+          <button class="body-source-tab" data-source-tab="body">正文原文</button>
+        </div>
+
+        <!-- Outline source panel -->
+        <div class="body-source-pane active" id="paneOutlineSource">
+          <div class="body-scroll-content">
+            <div class="body-content-container">
+              <h4 class="body-chapter-title" id="outlineSourceTitle">第2章 决意复仇</h4>
+              <div class="body-text-content" id="outlineSourceContent" style="font-size: 0.95rem; line-height: 1.8; color: var(--text-main);">
+<!-- Populated dynamically via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body source panel -->
+        <div class="body-source-pane" id="paneBodySource">
+          <div class="body-scroll-content">
+            <div class="body-content-container">
+              <h4 class="body-chapter-title" id="bodySourceTitle">第2章 决意复仇</h4>
+              <div class="body-text-content" id="bodySourceContent" style="font-size: 0.95rem; line-height: 1.8; color: var(--text-main);">
 <!-- Populated dynamically via JS - 示例内容 -->
 夜色沉沉，城市的霓虹在雨幕中晕染开一片迷离的光。林晚站在酒店房间的落地窗前，手中握着一杯已经微凉的咖啡，眼神却锐利得像一把刀。
 
@@ -158,17 +236,18 @@
 这一世，她不会再让任何人摆布她的人生。顾晏辰，林柔柔，你们欠我的，我会一点一点，全部讨回来！
 
 正当林晚在心中谋划时，顾晏辰突然开口说道："晚晚，关于公司股权的事，我想和你商量一下……"
+              </div>
             </div>
           </div>
         </div>
       </div>
-      
-      <!-- Collapsed state trigger button (only visible when collapsed) -->
-      <button class="body-sidebar-collapsed-trigger studio-only" id="bodySidebarCollapsedTrigger" aria-label="展开正文栏" style="display: none;">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-      </button>
       </aside>
     </div>
+
+  <!-- Left Sidebar floating expand trigger (only visible when collapsed) -->
+  <button class="left-sidebar-collapsed-trigger studio-only" id="leftSidebarCollapsedTrigger" aria-label="展开左侧导航栏" style="display: none;">
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </button>
 
   <!-- Sidebar mobile backdrop overlay -->
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
