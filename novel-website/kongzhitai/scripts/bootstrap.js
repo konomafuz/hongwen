@@ -5,11 +5,5 @@
     mount.innerHTML = SS.layoutChunks.join('\n');
   }
 
-  function runLegacy(){
-    var source = SS.legacyChunks.join('\n');
-    (0, eval)(source);
-  }
-
   mountLayout();
-  runLegacy();
 })(window.StoryStudio);
