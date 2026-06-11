@@ -866,15 +866,17 @@ function initApp() {
     if (!user) {
       authController.setAuthUser(null);
       showToast('请先登录后再开始创作');
-      return;
+    } else {
+      state.currentUser = user;
+      authController.setAuthUser(user);
+      showToast(`欢迎回来，${user.nickname || user.email}`);
     }
-    state.currentUser = user;
-    authController.setAuthUser(user);
-    showToast(`欢迎回来，${user.nickname || user.email}`);
     await loadOrCreateDefaultProject();
-  }).catch(err => {
-    console.warn("FastAPI offline or connection failed. Please login after backend is ready.", err);
-    showToast('后端连接异常，请启动后端后登录');
+  }).catch(async (err) => {
+    console.warn("FastAPI offline or connection failed. Falling back to offline client mode.", err);
+    showToast('后端连接异常，已自动切换为离线/演示模式');
+    authController.setAuthUser(null);
+    await loadOrCreateDefaultProject();
   });
 
   // 3. Bind sidebar settings tabs

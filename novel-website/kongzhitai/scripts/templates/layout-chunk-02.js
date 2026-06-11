@@ -18,10 +18,6 @@
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
             版本管理
           </button>
-          <button class="text-btn-action" id="btnExportWord">
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M16 13H8"></path><path d="M16 17H8"></path><path d="M10 9H8"></path></svg>
-            <span id="btnExportWordText">导出 Word</span>
-          </button>
           <button class="btn-share-project">分享</button>
         </div>
       </header>
@@ -67,7 +63,7 @@
 
             <!-- 3. Dialogue Input Box (灵感部分往下移动20%) -->
             <div class="input-container" style="border-radius: 24px; padding: 12px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(139, 94, 60, 0.05); border: 1px solid var(--border-color); margin-bottom: 16px; margin-top: 20%; position: relative; background: var(--bg-input);">
-              <textarea class="inspiration-input" id="inspirationInput" placeholder="输入一句灵感，AI 帮你开启故事世界..." rows="1" style="flex-grow: 1; border: none; outline: none; font-size: 0.9rem; font-family: inherit; color: var(--text-main); resize: none; max-height: 100px; min-height: 24px; line-height: 1.5; background: transparent;"></textarea>
+              <textarea class="inspiration-input" id="inspirationInput" placeholder="输入一句灵感或推演指令，AI 帮你开启故事世界..." rows="2" style="flex-grow: 1; border: none; outline: none; font-size: 0.9rem; font-family: inherit; color: var(--text-main); resize: none; max-height: 160px; min-height: 54px; line-height: 1.5; background: transparent;"></textarea>
               <button class="btn-send-inspiration" id="btnSendInspiration" aria-label="开始生成" style="width: 36px; height: 36px; border-radius: 50%; background: var(--grad-active); border: none; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(139, 94, 60, 0.15); transition: var(--transition-bounce); flex-shrink: 0;">
                 <svg aria-hidden="true" width="16" height=" 16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
               </button>
@@ -97,7 +93,7 @@
                   换一批
                 </button>
               </div>
-              <div class="recommendations-grid" id="recGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+              <div class="recommendations-grid" id="recGrid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;">
                 <!-- Dynamically populated in script.js -->
               </div>
             </div>

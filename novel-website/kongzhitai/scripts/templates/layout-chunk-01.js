@@ -21,13 +21,16 @@
       </div>
 
       <!-- New Project Action Box (screenshot 2) -->
-      <div class="new-project-box">
-        <button class="btn-new-project">
-          <span class="plus-icon">+</span>
-          新建项目
-          <span class="kbd-shortcut">⌘K</span>
+      <!-- 新书起笔 & 导入 不对称双按钮 -->
+      <div class="new-project-box" style="display: flex; gap: 8px; padding: 0 16px; margin-bottom: 8px; width: 100%; box-sizing: border-box;">
+        <button class="btn-new-project" id="btnNewBook" style="flex: 2.2; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; background: var(--grad-active, var(--primary)); color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: all 0.2s ease; box-shadow: var(--shadow-sm);">
+          <span class="plus-icon" style="font-size: 1.1rem; line-height: 1;">+</span>新书起笔
+        </button>
+        <button class="btn-import-project" id="btnImportBook" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 10px; border: 1px dashed var(--border-color); background: rgba(255, 255, 255, 0.4); border-radius: 10px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease;">
+          <span>📥</span>导入
         </button>
       </div>
+
 
       <!-- Left sidebar Homepage view (screenshot 2 list) -->
       <div class="sidebar-scroll-content home-only" id="sidebarLeftHome" style="width: 100%;">

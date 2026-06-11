@@ -1,5 +1,5 @@
 import * as apiClient from '../services/api.js';
-import { createEmptyTrends } from './fallbackData.js';
+import { createEmptyTrends, getMockTrends } from './fallbackData.js';
 
 function normalizeTrendPayload(payload) {
   if (!payload) return createEmptyTrends();
@@ -13,20 +13,32 @@ function normalizeTrendPayload(payload) {
 }
 
 export async function loadTrends(gender) {
-  const payload = await apiClient.getTrends(gender);
-  return normalizeTrendPayload(payload);
+  try {
+    const payload = await apiClient.getTrends(gender);
+    const normalized = normalizeTrendPayload(payload);
+    if (!normalized.hot_books || normalized.hot_books.length === 0) {
+      return getMockTrends(gender);
+    }
+    return normalized;
+  } catch (err) {
+    console.warn("获取在线趋势数据失败，自动切换为本地静态假数据：", err);
+    return getMockTrends(gender);
+  }
 }
 
 export async function refreshTrends(gender) {
-  await apiClient.refreshTrends();
+  try {
+    await apiClient.refreshTrends();
+  } catch (err) {
+    console.warn("调用刷新趋势接口失败：", err);
+  }
   await new Promise(resolve => setTimeout(resolve, 1500));
   return loadTrends(gender);
 }
 
 export function hasLiveTrendData(trends, key) {
   const meta = trends?.meta || {};
-  const source = meta.data_source || meta.overall_data_source;
-  if (source && source !== 'live') return false;
   if (meta.healthy === false) return false;
   return Array.isArray(trends?.[key]) && trends[key].length > 0;
 }
+

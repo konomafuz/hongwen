@@ -34,28 +34,33 @@ function ensureAuthPopover(showToast, onLoginSuccess) {
   ].join(';');
 
   backdrop.innerHTML = `
-    <div id="authPopoverCard" style="width:min(420px, 94vw); background:#fff; border-radius:16px; border:1px solid rgba(148,163,184,.28); box-shadow:0 16px 50px rgba(2,6,23,.22); padding:18px;">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-        <h3 id="authPopoverTitle" style="margin:0; font-size:18px; color:#0f172a;">登录账号</h3>
-        <button id="authPopoverCloseBtn" type="button" style="border:none; background:transparent; font-size:20px; line-height:1; cursor:pointer; color:#64748b;">×</button>
+    <div id="authPopoverCard" style="width:min(400px, 94vw); background:rgba(255, 255, 255, 0.96); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-radius:20px; border:1px solid var(--border-color); box-shadow:0 20px 60px rgba(0,0,0,0.12); padding:24px; display:flex; flex-direction:column; gap:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 id="authPopoverTitle" style="margin:0; font-size:1.15rem; font-weight:800; color:var(--text-main);">登录账号</h3>
+        <button id="authPopoverCloseBtn" type="button" style="border:none; background:transparent; font-size:24px; line-height:1; cursor:pointer; color:var(--text-muted); padding:0; display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; transition:var(--transition-smooth);">&times;</button>
       </div>
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <button id="authModeLoginBtn" type="button" data-mode="login" style="flex:1; border:1px solid #cbd5e1; background:#eef2ff; color:#1e293b; border-radius:10px; padding:8px 10px; cursor:pointer; font-weight:700;">登录</button>
-        <button id="authModeRegisterBtn" type="button" data-mode="register" style="flex:1; border:1px solid #cbd5e1; background:#fff; color:#1e293b; border-radius:10px; padding:8px 10px; cursor:pointer; font-weight:700;">注册</button>
+      
+      <!-- 极简模式切换 Tabs -->
+      <div style="display:flex; border-bottom:1px solid var(--border-color); padding-bottom:2px; gap:16px;">
+        <button id="authModeLoginBtn" type="button" data-mode="login" style="border:none; background:transparent; color:var(--primary); font-size:0.9rem; font-weight:700; padding:6px 0; cursor:pointer; transition:var(--transition-smooth); outline:none; border-bottom:2px solid var(--primary);">登录</button>
+        <button id="authModeRegisterBtn" type="button" data-mode="register" style="border:none; background:transparent; color:var(--text-muted); font-size:0.9rem; font-weight:700; padding:6px 0; cursor:pointer; transition:var(--transition-smooth); outline:none; border-bottom:2px solid transparent;">注册</button>
       </div>
-      <form id="authPopoverForm" style="display:flex; flex-direction:column; gap:10px;">
-        <input id="authEmailInput" type="email" required placeholder="邮箱" style="border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:14px;">
-        <input id="authPasswordInput" type="password" required minlength="6" placeholder="密码（至少6位）" style="border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:14px;">
-        <input id="authNicknameInput" type="text" placeholder="昵称（注册时可填）" style="display:none; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:14px;">
-        <button id="authSubmitBtn" type="submit" style="margin-top:2px; border:none; background:#2563eb; color:#fff; border-radius:10px; padding:10px 12px; cursor:pointer; font-weight:700;">立即登录</button>
+
+      <form id="authPopoverForm" style="display:flex; flex-direction:column; gap:12px;">
+        <input id="authEmailInput" type="email" required placeholder="邮箱" style="border:1px solid var(--border-color); background:rgba(139, 94, 60, 0.02); border-radius:12px; padding:11px 14px; font-size:0.85rem; color:var(--text-main); outline:none; transition:var(--transition-smooth);">
+        <input id="authPasswordInput" type="password" required minlength="6" placeholder="密码（至少6位）" style="border:1px solid var(--border-color); background:rgba(139, 94, 60, 0.02); border-radius:12px; padding:11px 14px; font-size:0.85rem; color:var(--text-main); outline:none; transition:var(--transition-smooth);">
+        <input id="authNicknameInput" type="text" placeholder="昵称（注册时可填）" style="display:none; border:1px solid var(--border-color); background:rgba(139, 94, 60, 0.02); border-radius:12px; padding:11px 14px; font-size:0.85rem; color:var(--text-main); outline:none; transition:var(--transition-smooth);">
+        <button id="authSubmitBtn" type="submit" style="margin-top:4px; border:none; background:var(--grad-active); color:#fff; border-radius:12px; padding:12px; cursor:pointer; font-weight:700; font-size:0.88rem; box-shadow:var(--shadow-sm); transition:var(--transition-bounce);">立即登录</button>
       </form>
-      <div style="display:flex; align-items:center; text-align:center; color:#94a3b8; font-size:12px; margin:10px 0;">
-        <span style="flex:1; border-bottom:1px dashed #cbd5e1; margin-right:8px;"></span>或<span style="flex:1; border-bottom:1px dashed #cbd5e1; margin-left:8px;"></span>
+
+      <div style="display:flex; align-items:center; text-align:center; color:var(--text-muted); font-size:0.75rem; margin:4px 0;">
+        <span style="flex:1; border-bottom:1px solid var(--border-color); margin-right:12px;"></span>或<span style="flex:1; border-bottom:1px solid var(--border-color); margin-left:12px;"></span>
       </div>
-      <button id="authDevLoginBtn" type="button" style="width:100%; border:1px dashed #2563eb; background:#f0f7ff; color:#2563eb; border-radius:10px; padding:10px 12px; cursor:pointer; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; gap:8px;">
-        <span>🪙</span> 一键测试登录
+
+      <button id="authDevLoginBtn" type="button" style="width:100%; border:1px solid var(--primary); background:transparent; color:var(--primary); border-radius:12px; padding:11px; cursor:pointer; font-weight:700; font-size:0.85rem; display:flex; align-items:center; justify-content:center; transition:var(--transition-smooth);">
+        一键测试登录 (开发通道)
       </button>
-      <p id="authPopoverHint" style="margin:10px 0 0; font-size:12px; color:#64748b;">还没有账号？切换到注册即可创建。</p>
+      <p id="authPopoverHint" style="margin:0; font-size:0.75rem; color:var(--text-muted);">还没有账号？切换到注册即可创建。</p>
     </div>
   `;
 
@@ -164,8 +169,15 @@ function syncAuthPopoverMode(backdrop, mode) {
   if (hint) hint.textContent = isRegister ? '已有账号？切换到登录即可。' : '还没有账号？切换到注册即可创建。';
   if (nicknameInput) nicknameInput.style.display = isRegister ? 'block' : 'none';
   if (submitBtn) submitBtn.textContent = isRegister ? '立即注册' : '立即登录';
-  if (loginBtn) loginBtn.style.background = isRegister ? '#fff' : '#eef2ff';
-  if (registerBtn) registerBtn.style.background = isRegister ? '#eef2ff' : '#fff';
+  
+  if (loginBtn) {
+    loginBtn.style.color = isRegister ? 'var(--text-muted)' : 'var(--primary)';
+    loginBtn.style.borderBottom = isRegister ? '2px solid transparent' : '2px solid var(--primary)';
+  }
+  if (registerBtn) {
+    registerBtn.style.color = isRegister ? 'var(--primary)' : 'var(--text-muted)';
+    registerBtn.style.borderBottom = isRegister ? '2px solid var(--primary)' : '2px solid transparent';
+  }
 }
 
 function normalizeDisplayName(user) {

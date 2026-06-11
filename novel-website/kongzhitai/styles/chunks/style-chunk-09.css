@@ -290,14 +290,14 @@ body.theme-dark .skeleton {
   color: #0d6efd !important;
 }
 
-/* 女频激活时的滑块颜色 - 粉色渐变 */
+/* 女频激活时的滑块颜色 - 粉色渐变 (加深以保证白色文字可读) */
 #genderToggleCapsule[data-active="female"] .capsule-slider {
-  background: linear-gradient(135deg, #ff6b9d, #ff85a2) !important;
+  background: linear-gradient(135deg, #d63384, #f43f5e) !important;
 }
 
-/* 男频激活时的滑块颜色 - 蓝色渐变 */
+/* 男频激活时的滑块颜色 - 蓝色渐变 (加深以保证白色文字可读) */
 #genderToggleCapsule[data-active="male"] .capsule-slider {
-  background: linear-gradient(135deg, #4dabf7, #74c0fc) !important;
+  background: linear-gradient(135deg, #1c7ed6, #3b82f6) !important;
   left: 66px !important;
 }
 
@@ -311,11 +311,12 @@ body.theme-purewhite #genderToggleCapsule .gender-btn.male-btn:not(.active) {
 }
 
 body.theme-purewhite #genderToggleCapsule[data-active="female"] .capsule-slider {
-  background: linear-gradient(135deg, #f06595, #e64980) !important;
+  background: linear-gradient(135deg, #f06595, #d63384) !important;
 }
 
 body.theme-purewhite #genderToggleCapsule[data-active="male"] .capsule-slider {
-  background: linear-gradient(135deg, #339af0, #228be6) !important;
+  background: linear-gradient(135deg, #339af0, #1c7ed6) !important;
 }
+
 
 
