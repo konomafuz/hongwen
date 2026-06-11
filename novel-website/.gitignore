@@ -28,3 +28,11 @@ Thumbs.db
 # Project
 backend/exports/
 *.log
+
+# Local Development Temp Files
+.env.development
+.env.production
+scratch/
+backend/frontend_closure_e2e_shell.db
+backend/frontend_closure_write_test.tmp
+backend/verify_flows.db

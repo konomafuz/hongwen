@@ -112,6 +112,9 @@ body::before {
   padding-bottom: 60px;
   position: relative;
   overflow: visible; /* 改变为 visible，允许光晕穿过边界向下直射 */
+  display: flex;
+  align-items: center;
+  justify-content: center; /* 确保在大屏幕下居中 */
 }
 
 /* 绿色主题（白天模式）氛围灯光系统 - 照射偏绿的光 */
@@ -135,6 +138,7 @@ body::before {
   max-width: var(--container-width);
   margin: 0 auto;
   padding: 0 24px;
+  width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 60px;

@@ -62,8 +62,8 @@
           <div class="stories-list-sidebar" id="sidebarStoriesList" style="display: flex; flex-direction: column; gap: 8px;">
             <!-- Project 1 -->
             <button class="story-card active" data-project="romance" style="display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; cursor: pointer; transition: var(--transition-bounce); text-align: left; width: 100%;">
-              <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);">
-                <img src="/assets/rebirth-BSrnRgNl.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
+              <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; border: 1px solid var(--border-color);">
+                <img src="assets/images/rebirth.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
               </div>
               <div class="story-info" style="display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;">
                 <span class="story-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">她重生后，决定毁灭最爱她的人</span>
@@ -72,8 +72,8 @@
             </button>
             <!-- Project 2 -->
             <button class="story-card" data-project="scifi" style="display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; cursor: pointer; transition: var(--transition-bounce); text-align: left; width: 100%;">
-              <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);">
-                <img src="/assets/doomsday-pBeWyMAg.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
+              <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; border: 1px solid var(--border-color);">
+                <img src="assets/images/doomsday.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
               </div>
               <div class="story-info" style="display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;">
                 <span class="story-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">废土拾荒：我的属性无限爆</span>
@@ -82,8 +82,8 @@
             </button>
             <!-- Project 3 -->
             <button class="story-card" data-project="forbidden" style="display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; cursor: pointer; transition: var(--transition-bounce); text-align: left; width: 100%;">
-              <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);">
-                <img src="/assets/forbidden-tSsbEIPZ.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
+              <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; border: 1px solid var(--border-color);">
+                <img src="assets/images/forbidden.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
               </div>
               <div class="story-info" style="display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;">
                 <span class="story-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">赛博重装：铁血指挥官的咸鱼日常</span>
@@ -112,7 +112,7 @@
 
         <!-- User Profile Card -->
         <div class="sidebar-user-card">
-          <img src="/assets/avatar-Ds5iO16c.png" alt="User Avatar" class="user-avatar" id="sidebarAvatar">
+          <img src="assets/images/avatar.png" alt="User Avatar" class="user-avatar" id="sidebarAvatar">
           <div class="user-info">
             <span class="user-name">林深不知处</span>
             <span class="user-badge">专业版</span>

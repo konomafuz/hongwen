@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    钀ょ伀鍐欎綔 路 Editor & AI Co-Writing Service (ES Module)
    ========================================================================== */
 
@@ -41,6 +41,25 @@ function renderEmpty(container, text) {
       ${text}
     </div>
   `;
+}
+
+export function renderReaderParagraphs(container, text) {
+  if (!container) return;
+  if (!text) {
+    container.innerHTML = '';
+    return;
+  }
+  const paragraphs = text.split(/\n+/);
+  container.innerHTML = paragraphs
+    .map(p => {
+      const trimmed = p.trim();
+      if (!trimmed) return '';
+      const isFallbackText = trimmed.includes('尚未生成') || trimmed.includes('暂无内容') || trimmed.includes('暂无大纲') || trimmed.includes('大纲尚未生成') || trimmed.includes('正文尚无内容');
+      const extraClass = isFallbackText ? ' fallback-text' : '';
+      return `<p class="reader-paragraph${extraClass}">${trimmed}</p>`;
+    })
+    .filter(Boolean)
+    .join('');
 }
 
 // ==========================================================================
@@ -329,9 +348,9 @@ export function updateChapterContent(chapterNum, title) {
   if (moodBadge) moodBadge.textContent = view.mood;
   if (conflictBadge) conflictBadge.textContent = view.conflict;
   if (outlineTitle) outlineTitle.textContent = `${view.name} · 大纲原文`;
-  if (outlineContent) outlineContent.textContent = view.outline;
+  if (outlineContent) renderReaderParagraphs(outlineContent, view.outline);
   if (bodyTitle) bodyTitle.textContent = `${view.name} · 正文原文`;
-  if (bodyContent) bodyContent.textContent = view.body;
+  if (bodyContent) renderReaderParagraphs(bodyContent, view.body);
 }
 
 export function updateSectionContent(sectionNum, title) {
@@ -355,9 +374,9 @@ export function updateSectionContent(sectionNum, title) {
     moodBadge.textContent = chapter.status || '已加载';
     conflictBadge.textContent = '0%';
     if (outlineTitle) outlineTitle.textContent = `第${chapterNum}章：${chapter.title} · 大纲原文`;
-    if (outlineContent) outlineContent.textContent = chapter.outline || emptyWorkbenchText.noOutline;
+    if (outlineContent) renderReaderParagraphs(outlineContent, chapter.outline || emptyWorkbenchText.noOutline);
     if (bodyTitle) bodyTitle.textContent = `${title} · 正文原文`;
-    if (bodyContent) bodyContent.textContent = sectionText || emptyWorkbenchText.noBody;
+    if (bodyContent) renderReaderParagraphs(bodyContent, sectionText || emptyWorkbenchText.noBody);
     return;
   }
 
@@ -1615,8 +1634,8 @@ export function initEditor(globalState, uiHelpers) {
   // Set default text contents in reader pane
   const initialOutlineContent = document.getElementById('outlineSourceContent');
   const initialBodyContent = document.getElementById('bodySourceContent');
-  if (initialOutlineContent) initialOutlineContent.textContent = emptyWorkbenchText.noOutline;
-  if (initialBodyContent) initialBodyContent.textContent = emptyWorkbenchText.noBody;
+  if (initialOutlineContent) renderReaderParagraphs(initialOutlineContent, emptyWorkbenchText.noOutline);
+  if (initialBodyContent) renderReaderParagraphs(initialBodyContent, emptyWorkbenchText.noBody);
 
   ensureApprovalHistoryPanel();
   refreshApprovalHistoryPanel();

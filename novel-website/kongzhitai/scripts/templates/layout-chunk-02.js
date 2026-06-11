@@ -44,8 +44,8 @@
           <section class="creation-hub" style="max-width: 820px; width: 100%; margin: 0 auto; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; min-height: 420px; padding: 80px 0 20px 0;">
             <!-- 2. Welcome Section (Centered) -->
             <div class="welcome-section" style="margin-bottom: 28px; text-align: center;">
-              <h2 class="welcome-title" style="font-size: 2.1rem; font-weight: 900; line-height: 1.3; letter-spacing: 0.5px; text-align: center;">嘿，今天想写点什么故事呢？</h2>
-              <h2 class="welcome-subtitle" style="font-size: 1.05rem; font-weight: 500; color: var(--text-muted); line-height: 1.5; margin-top: 10px; text-align: center;">我可以帮你构思、创作、完善你的故事。</h2>
+              <h2 class="welcome-title" style="font-size: 2.1rem; font-weight: 900; line-height: 1.3; letter-spacing: 0.5px; text-align: center; text-wrap: balance;">嘿，今天想写点什么故事呢？</h2>
+              <h2 class="welcome-subtitle" style="font-size: 1.05rem; font-weight: 500; color: var(--text-muted); line-height: 1.5; margin-top: 10px; text-align: center; text-wrap: balance;">我可以帮你构思、创作、完善你的故事。</h2>
             </div>
 
             <!-- 1. Preference rows matching reference screenshot -->
@@ -80,7 +80,7 @@
 
             <!-- 3. Dialogue Input Box (Expanded/Glowing) -->
             <div class="input-container glowing-input-container" style="border-radius: 24px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; border: 1.5px solid var(--border-color); margin-bottom: 20px; max-width: 780px; width: 100%; margin-left: auto; margin-right: auto; position: relative; background: var(--bg-input); transition: all 0.3s ease;">
-              <textarea class="inspiration-input" id="inspirationInput" placeholder="比如：“如果反派知道自己只是小说角色？”" rows="3" style="flex-grow: 1; border: none; outline: none; font-size: 0.98rem; font-family: inherit; color: var(--text-main); resize: none; min-height: 80px; line-height: 1.6; background: transparent;"></textarea>
+              <textarea class="inspiration-input" id="inspirationInput" aria-label="输入您的创作灵感或故事脑洞" placeholder="比如：“如果反派知道自己只是小说角色？”" rows="3" style="flex-grow: 1; border: none; outline: none; font-size: 0.98rem; font-family: inherit; color: var(--text-main); resize: none; min-height: 80px; line-height: 1.6; background: transparent;"></textarea>
               <div class="input-bottom-bar" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <div class="input-tools-left" style="display: flex; align-items: center; gap: 10px;">
                   <button class="tool-btn" type="button" aria-label="添加附件" style="background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 6px; border-radius: 50%; transition: all 0.2s ease;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
@@ -121,7 +121,7 @@
                   换一批
                 </button>
               </div>
-              <div class="recommendations-grid" id="recGrid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;">
+              <div class="recommendations-grid" id="recGrid">
                 <!-- Dynamically populated in script.js -->
               </div>
             </div>
@@ -223,7 +223,7 @@
           <!-- Bottom Floating Input Area -->
           <div class="editor-input-area">
             <div class="input-panel-container">
-              <textarea class="chat-textarea" id="chatInput" placeholder="输入您的指令，或直接描述您想要的情节发展..." rows="1"></textarea>
+              <textarea class="chat-textarea" id="chatInput" aria-label="输入协同创作指令或情节描述" placeholder="输入您的指令，或直接描述您想要的情节发展..." rows="1"></textarea>
               <div class="input-panel-footer">
                 <div class="input-actions-left">
                   <button class="input-action-btn" title="查看剧情历史">

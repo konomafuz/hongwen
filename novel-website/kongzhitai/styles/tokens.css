@@ -2,6 +2,17 @@
    萤火写作 · Custom Vanilla CSS Core Styling System
    ========================================================================== */
 
+button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
 :root {
   /* Default Light Theme - 暖米棕复古书写风 */
   --bg-primary: #f5f0e8;
@@ -22,6 +33,9 @@
 
   --grad-primary: linear-gradient(135deg, #8b5e3c, #c87a3e);
   --grad-active: linear-gradient(135deg, #8b5e3c, #c87a3e);
+  --grad-slide1: linear-gradient(135deg, #8b5e3c, #c87a3e);
+  --grad-slide2: linear-gradient(135deg, #6b4a3a, #8b6b4a);
+  --grad-slide3: linear-gradient(135deg, #c87a3e, #d4a04a);
   --grad-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(245, 240, 232, 0.9));
   --grad-bg-glow1: radial-gradient(circle, rgba(200, 122, 62, 0.10) 0%, rgba(255, 255, 255, 0) 70%);
   --grad-bg-glow2: radial-gradient(circle, rgba(139, 94, 60, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
@@ -36,10 +50,10 @@
   /* Layout Dimensions */
   --sidebar-left-width: 290px;
   --sidebar-outline-width: 260px;
-  --sidebar-right-width: 340px;
+  --sidebar-right-width: 410px;
 
   --transition-smooth: background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  --transition-bounce: background-color 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --transition-bounce: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Elevation hierarchy */
   --elevation-low: 0 2px 8px rgba(139, 94, 60, 0.04);
@@ -49,7 +63,7 @@
   --glow-primary: 0 0 20px rgba(139, 94, 60, 0.12);
 
   /* Transition presets */
-  --transition-spring: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-spring: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-flicker: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Interaction colors */
@@ -103,6 +117,9 @@ body.theme-dark {
 
   --grad-primary: linear-gradient(135deg, #8b6b4a, #c8905a);
   --grad-active: linear-gradient(135deg, #a87a58, #d4a04a);
+  --grad-slide1: linear-gradient(135deg, #8b6b4a, #c8905a);
+  --grad-slide2: linear-gradient(135deg, #5c4331, #8b6b4a);
+  --grad-slide3: linear-gradient(135deg, #c8905a, #d4a04a);
   --grad-card-hover: linear-gradient(135deg, rgba(42, 38, 32, 0.85), rgba(30, 27, 22, 0.85));
   --grad-bg-glow1: radial-gradient(circle, rgba(200, 122, 62, 0.18) 0%, rgba(255, 255, 255, 0) 75%);
   --grad-bg-glow2: radial-gradient(circle, rgba(139, 94, 60, 0.12) 0%, rgba(255, 255, 255, 0) 75%);
@@ -159,6 +176,9 @@ body.theme-purewhite {
   --border-glass: rgba(255, 255, 255, 0.5);
   --grad-primary: linear-gradient(135deg, #0d9488, #14b8a6);
   --grad-active: linear-gradient(135deg, #0d9488, #14b8a6);
+  --grad-slide1: linear-gradient(135deg, #0d9488, #14b8a6);
+  --grad-slide2: linear-gradient(135deg, #0f766e, #0d9488);
+  --grad-slide3: linear-gradient(135deg, #14b8a6, #2dd4bf);
   --grad-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(240, 253, 250, 0.9));
   --grad-bg-glow1: radial-gradient(circle, rgba(20, 184, 166, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
   --grad-bg-glow2: radial-gradient(circle, rgba(13, 148, 136, 0.06) 0%, rgba(255, 255, 255, 0) 70%);
@@ -210,6 +230,9 @@ body.theme-nightblue {
   --border-glass: rgba(107, 158, 255, 0.08);
   --grad-primary: linear-gradient(135deg, #2a4a8a, #4a7cf7);
   --grad-active: linear-gradient(135deg, #4a7cf7, #6b9eff);
+  --grad-slide1: linear-gradient(135deg, #2a4a8a, #4a7cf7);
+  --grad-slide2: linear-gradient(135deg, #1a2c56, #2a4a8a);
+  --grad-slide3: linear-gradient(135deg, #4a7cf7, #6b9eff);
   --grad-card-hover: linear-gradient(135deg, rgba(20, 26, 56, 0.85), rgba(10, 14, 39, 0.85));
   --grad-bg-glow1: radial-gradient(circle, rgba(74, 124, 247, 0.20) 0%, rgba(10, 14, 39, 0) 75%);
   --grad-bg-glow2: radial-gradient(circle, rgba(107, 158, 255, 0.12) 0%, rgba(10, 14, 39, 0) 75%);
@@ -261,6 +284,9 @@ body.theme-eyecare {
   --border-glass: rgba(255, 255, 255, 0.45);
   --grad-primary: linear-gradient(135deg, #2d8a4e, #4caf50);
   --grad-active: linear-gradient(135deg, #2d8a4e, #4caf50);
+  --grad-slide1: linear-gradient(135deg, #2d8a4e, #4caf50);
+  --grad-slide2: linear-gradient(135deg, #1e5a33, #2d8a4e);
+  --grad-slide3: linear-gradient(135deg, #4caf50, #81c784);
   --grad-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(215, 242, 220, 0.85));
   --grad-bg-glow1: radial-gradient(circle, rgba(76, 175, 80, 0.10) 0%, rgba(255, 255, 255, 0) 70%);
   --grad-bg-glow2: radial-gradient(circle, rgba(45, 138, 78, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
@@ -458,11 +484,8 @@ body.theme-eyecare ::-webkit-scrollbar-thumb:hover {
   transition: var(--transition-smooth);
 }
 
-/* Collapsed sidebar styles for writing mode */
+/* Sidebar styles (Always expanded per user request) */
 body.layout-mode-writing .sidebar-left {
-  width: 72px;
-}
-body.layout-mode-writing .sidebar-left:hover {
   width: var(--sidebar-left-width);
 }
 
@@ -474,76 +497,24 @@ body.layout-mode-writing .sidebar-left:hover {
   border-bottom: 1px solid var(--border-color);
   transition: padding 0.3s ease;
 }
-body.layout-mode-writing .sidebar-header {
-  padding: 20px 8px;
-  flex-direction: column;
-  gap: 12px;
+
+/* Sidebar toggle buttons & collapsed indicators (hidden per user request) */
+.sidebar-toggle,
+.left-sidebar-collapsed-trigger,
+.body-sidebar-collapsed-trigger,
+#leftSidebarCollapsedTrigger,
+#bodySidebarCollapsedTrigger {
+  display: none !important;
 }
 
-/* Sidebar toggle button */
-.sidebar-toggle {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--text-muted);
-  transition: var(--transition-smooth);
-}
-.sidebar-toggle:hover {
-  background: var(--hover-bg-medium);
-  border-color: var(--primary);
-  color: var(--primary);
-  transform: rotate(180deg);
-}
-.sidebar-toggle svg {
-  transition: transform 0.2s ease;
-}
-body.layout-mode-writing .sidebar-toggle svg {
-  transform: rotate(180deg);
-}
-body.layout-mode-writing .sidebar-toggle:hover svg {
-  transform: rotate(0deg);
-}
-
-/* Hide text in collapsed sidebar */
-body.layout-mode-writing .brand-text-group,
-body.layout-mode-writing .new-project-box,
-body.layout-mode-writing .nav-menu-item .nav-text,
-body.layout-mode-writing .nav-item-btn .nav-item-text,
-body.layout-mode-writing .nav-item-btn .nav-item-badge,
-body.layout-mode-writing .sidebar-footer {
-  display: none;
-}
-
-/* Adjust for collapsed sidebar */
+/* Adjust layout grid for expanded sidebar in writing mode */
 body.layout-mode-writing .studio-layout {
-  grid-template-columns: 72px var(--sidebar-outline-width) 1fr var(--sidebar-right-width);
-}
-body.layout-mode-writing .studio-layout:has(.sidebar-left:hover) {
   grid-template-columns: var(--sidebar-left-width) var(--sidebar-outline-width) 1fr var(--sidebar-right-width);
 }
 
 /* Adjust layout for home mode (3 columns) */
 body.layout-mode-home .studio-layout {
   grid-template-columns: var(--sidebar-left-width) 1fr var(--sidebar-right-width);
-}
-
-/* Adjust brand area for collapsed sidebar */
-body.layout-mode-writing .brand-logo-area {
-  flex-direction: column;
-}
-body.layout-mode-writing .nav-menu-item {
-  justify-content: center;
-  padding: 12px;
-}
-body.layout-mode-writing .nav-item-btn {
-  justify-content: center;
-  padding: 12px;
 }
 
 .project-dropdown {
@@ -651,6 +622,8 @@ body.theme-eyecare .project-dropdown:hover {
   cursor: pointer;
   transition: var(--transition-smooth);
   position: relative;
+  border: none;
+  background: transparent;
 }
 .nav-item-btn:hover {
   background: rgba(139, 94, 60, 0.04);
@@ -722,6 +695,8 @@ body.theme-eyecare .nav-item-badge {
   border-radius: 8px;
   transition: var(--transition-smooth);
   transform: translateY(0);
+  border: none;
+  background: transparent;
 }
 .tree-node-header:hover {
   background: rgba(139, 94, 60, 0.03);
@@ -764,6 +739,8 @@ body.theme-eyecare .nav-item-badge {
   border-radius: 8px;
   cursor: pointer;
   transition: var(--transition-smooth);
+  border: none;
+  background: transparent;
 }
 .tree-node.leaf:hover {
   background: rgba(139, 94, 60, 0.03);
@@ -1174,7 +1151,7 @@ body.theme-eyecare .text-btn-action:hover {
 }
 .workspace-view.active {
   display: flex;
-  animation: viewEnter 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  animation: viewEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes viewEnter {
@@ -1208,7 +1185,7 @@ body.theme-eyecare .text-btn-action:hover {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--shadow-sm);
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.4s ease,
               border-color 0.3s ease;
   transform: translateY(0);
@@ -1469,7 +1446,7 @@ body.theme-eyecare .text-btn-action:hover {
 }
 
 .branch-choices-grid > * {
-  animation: cardEnter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  animation: cardEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .branch-choices-grid > *:nth-child(1) { animation-delay: 0.04s; }
 .branch-choices-grid > *:nth-child(2) { animation-delay: 0.08s; }
@@ -1485,7 +1462,7 @@ body.theme-eyecare .text-btn-action:hover {
   flex-direction: column;
   gap: 8px;
   position: relative;
-  transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.45s ease,
               border-color 0.3s ease,
               background 0.3s ease;
@@ -1506,7 +1483,7 @@ body.theme-eyecare .text-btn-action:hover {
 .branch-choice-card:hover {
   transform: translateY(-4px) scale(1.01);
   box-shadow: var(--shadow-md);
-  border-color: rgba(139, 94, 60, 0.20);
+  border-color: var(--border-hover);
   background: var(--grad-card-hover);
 }
 .branch-choice-card:active {
@@ -1765,7 +1742,7 @@ body.theme-dark .model-selector {
 }
 
 .characters-grid > * {
-  animation: cardEnter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  animation: cardEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .characters-grid > *:nth-child(1)  { animation-delay: 0.02s; }
 .characters-grid > *:nth-child(2)  { animation-delay: 0.04s; }
@@ -1785,7 +1762,7 @@ body.theme-dark .model-selector {
   flex-direction: column;
   gap: 12px;
   backdrop-filter: blur(10px);
-  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.35s ease,
               border-color 0.3s ease,
               background 0.3s ease;
@@ -1856,7 +1833,7 @@ body.theme-eyecare .character-avatar {
   padding: 20px;
   backdrop-filter: blur(10px);
   transform: translateY(0);
-  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.35s ease,
               border-color 0.3s ease;
 }
@@ -1879,7 +1856,7 @@ body.theme-eyecare .character-avatar {
 }
 
 .factions-list-container > * {
-  animation: cardEnter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  animation: cardEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .factions-list-container > *:nth-child(1) { animation-delay: 0.02s; }
 .factions-list-container > *:nth-child(2) { animation-delay: 0.04s; }
@@ -1952,7 +1929,7 @@ body.theme-dark .faction-card {
 }
 
 .conflicts-list > * {
-  animation: cardEnter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  animation: cardEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .conflicts-list > *:nth-child(1) { animation-delay: 0.03s; }
 .conflicts-list > *:nth-child(2) { animation-delay: 0.06s; }
@@ -1968,7 +1945,7 @@ body.theme-dark .faction-card {
   flex-direction: column;
   gap: 8px;
   backdrop-filter: blur(10px);
-  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.35s ease,
               border-color 0.3s ease;
   transform: translateY(0);
@@ -2038,7 +2015,7 @@ body.theme-dark .faction-card {
   flex-direction: column;
   gap: 20px;
   transform: translateY(0);
-  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.35s ease,
               border-color 0.3s ease;
 }
@@ -2472,7 +2449,7 @@ body.theme-eyecare .notes-textarea:focus {
   transform: translateY(0);
 }
 .keyword-tag:hover {
-  border-color: rgba(139, 94, 60, 0.20);
+  border-color: var(--border-hover);
   transform: translateY(-1px);
   box-shadow: var(--elevation-low);
 }
@@ -3214,16 +3191,16 @@ body.theme-dark .nav-menu-item:focus-visible {
 
 /* Upgrade Card (screenshot 3) */
 .upgrade-pro-card {
-  background: linear-gradient(135deg, rgba(243, 232, 255, 0.85), rgba(253, 244, 255, 0.95));
-  border: 1px solid rgba(139, 94, 60, 0.18);
+  background: var(--upgrade-card-bg);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 14px;
   margin-bottom: 12px;
-  box-shadow: 0 4px 12px rgba(139, 94, 60, 0.04);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.35s ease,
               border-color 0.3s ease;
   transform: translateY(0);
@@ -3286,13 +3263,13 @@ body.theme-dark .upgrade-pro-desc {
   width: 100%;
   height: 32px;
   background: #ffffff;
-  border: 1px solid rgba(139, 94, 60, 0.25);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--primary);
   cursor: pointer;
-  box-shadow: 0 2px 5px rgba(139, 94, 60, 0.05);
+  box-shadow: var(--shadow-sm);
   transition: var(--transition-bounce);
   position: relative;
   overflow: hidden;
@@ -3302,7 +3279,7 @@ body.theme-dark .upgrade-pro-desc {
   background: var(--grad-active);
   color: #fff;
   border-color: transparent;
-  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 .btn-upgrade-action:active {
@@ -3477,7 +3454,7 @@ body.theme-dark .modal-backdrop {
   flex-direction: column;
   overflow: hidden;
   transform: scale(0.92) translateY(8px);
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.3s ease;
   opacity: 0;
 }
@@ -3671,7 +3648,7 @@ body.theme-dark .keyword-tag {
 
 /* Horizontal story card list for homepage grid */
 .stories-list-grid .story-card {
-  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.35s ease,
               border-color 0.3s ease;
   transform: translateY(0);
@@ -3696,7 +3673,7 @@ body.theme-dark .keyword-tag {
   border-radius: 12px;
   padding: 10px;
   cursor: pointer;
-  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.35s ease,
               border-color 0.3s ease;
   transform: translateY(0);
@@ -3931,78 +3908,35 @@ body.theme-purewhite #genderToggleCapsule[data-active="male"] .capsule-slider {
   background: linear-gradient(135deg, #339af0, #228be6) !important;
 }
 
-/* ==========================================================================
-   Left Sidebar Purple Highlighting Customizations (Replicating Image)
-   ========================================================================== */
+/* Removed legacy purple overrides to align with theme system */
 
-/* 新书起笔按钮紫色 */
-.sidebar-left #btnNewBook,
-.sidebar-left [id="btnNewBook"] {
-  background: #7c3aed !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15) !important;
-  border: none !important;
-}
-.sidebar-left #btnNewBook:hover,
-.sidebar-left [id="btnNewBook"]:hover {
-  background: #6d28d9 !important;
-  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25) !important;
+/* recommendations-grid 响应式自适应网格优化 */
+.recommendations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
 }
 
-/* 导航项激活态紫色 */
-.sidebar-left .nav-item-btn.active,
-.sidebar-left .nav-menu-item.active {
-  background: rgba(124, 58, 237, 0.08) !important;
-  color: #7c3aed !important;
-}
-.sidebar-left .nav-item-btn.active .nav-item-icon,
-.sidebar-left .nav-item-btn.active .nav-icon,
-.sidebar-left .nav-menu-item.active .nav-item-icon,
-.sidebar-left .nav-menu-item.active .nav-icon {
-  color: #7c3aed !important;
-}
-.sidebar-left .nav-item-btn.active .nav-item-badge {
-  background: rgba(124, 58, 237, 0.12) !important;
-  color: #7c3aed !important;
+/* 高级文章阅读器排版系统 (Word/Kindle风格) */
+.reader-paragraph {
+  font-family: Georgia, "Nimbus Roman No9 L", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN", "STSong", "AR PL New Sung", "SimSun", serif;
+  font-size: 1.05rem; /* 更舒适的可读字号 */
+  line-height: 1.95; /* 精准调优的中文阅读行高 */
+  color: var(--text-main);
+  margin-top: 0;
+  margin-bottom: 1.35rem; /* 呼吸感优美的段后距 */
+  text-align: justify; /* 两端对齐保证行边缘整齐 */
+  text-justify: inter-word;
+  text-indent: 2em; /* 经典文学首行双字符缩进 */
+  letter-spacing: 0.3px; /* 舒适的字间距 */
 }
 
-/* 最近卡片激活态紫色 */
-.sidebar-left .story-card.active,
-.sidebar-left .project-card.active {
-  border-color: #7c3aed !important;
-  background: rgba(124, 58, 237, 0.04) !important;
+/* 提示与空数据状态下取消首行缩进，并以斜体静默呈现 */
+.reader-paragraph.fallback-text {
+  text-indent: 0;
+  font-style: italic;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.88rem;
+  margin-bottom: 0.8rem;
 }
-.sidebar-left .story-card.active .story-name,
-.sidebar-left .project-card.active .project-name {
-  color: #7c3aed !important;
-}
-
-/* 升级卡片与按钮紫色 */
-.sidebar-left .upgrade-pro-card,
-.sidebar-left .upgrade-card {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.03), rgba(124, 58, 237, 0.06)) !important;
-  border: 1px solid rgba(124, 58, 237, 0.15) !important;
-}
-.sidebar-left .upgrade-pro-card .upgrade-pro-crown,
-.sidebar-left .upgrade-card .upgrade-crown {
-  color: #7c3aed !important;
-}
-.sidebar-left .btn-upgrade-action,
-.sidebar-left .upgrade-btn {
-  background: #7c3aed !important;
-  color: #ffffff !important;
-  border: none !important;
-}
-.sidebar-left .btn-upgrade-action:hover,
-.sidebar-left .upgrade-btn:hover {
-  background: #6d28d9 !important;
-}
-
-/* 专业版标签紫色 */
-.sidebar-left .user-badge {
-  background: rgba(124, 58, 237, 0.12) !important;
-  color: #7c3aed !important;
-}
-
-
-

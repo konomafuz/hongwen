@@ -129,7 +129,7 @@
         <div class="square-carousel" style="width: 100%; aspect-ratio: 1/1; border-radius: 16px; overflow: hidden; position: relative; border: 1px solid var(--border-color); box-shadow: var(--shadow-md); margin-bottom: 20px;">
           <div class="carousel-track" style="display: flex; width: 300%; height: 100%; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);">
             <!-- Slide 1 -->
-            <div class="carousel-slide" style="width: 33.333%; height: 100%; background: linear-gradient(135deg, #8b5e3c, #c87a3e); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; position: relative; box-sizing: border-box;">
+            <div class="carousel-slide" style="width: 33.333%; height: 100%; background: var(--grad-slide1); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; position: relative; box-sizing: border-box;">
               <div style="font-size: 0.65rem; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 12px; align-self: flex-start; font-weight: 700; backdrop-filter: blur(5px); display: flex; align-items: center; gap: 4px;"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C12 2 8 7 8 11C8 15.42 10.23 17 12 17C13.77 17 16 15.42 16 11C16 7 12 2 12 2Z"></path><path d="M12 22C14 22 16 19 16 17C16 15 14 13 12 13C10 13 8 15 8 17C8 19 10 22 12 22Z"></path></svg> 热门活动</div>
               <div style="display: flex; flex-direction: column; gap: 8px;">
                 <h4 style="font-size: 1.05rem; font-weight: 900; line-height: 1.3; margin: 0;">AI 写作训练营 · 第一期</h4>
@@ -137,7 +137,7 @@
               </div>
             </div>
             <!-- Slide 2 -->
-            <div class="carousel-slide" style="width: 33.333%; height: 100%; background: linear-gradient(135deg, #6b4a3a, #8b6b4a); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; position: relative; box-sizing: border-box;">
+            <div class="carousel-slide" style="width: 33.333%; height: 100%; background: var(--grad-slide2); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; position: relative; box-sizing: border-box;">
               <div style="font-size: 0.65rem; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 12px; align-self: flex-start; font-weight: 700; backdrop-filter: blur(5px); display: flex; align-items: center; gap: 4px;"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"></path><path d="M22 2L15 22L11 13L2 9L22 2Z"></path></svg> 功能上新</div>
               <div style="display: flex; flex-direction: column; gap: 8px;">
                 <h4 style="font-size: 1.05rem; font-weight: 900; line-height: 1.3; margin: 0;">全新自动化工作流上线</h4>
@@ -145,7 +145,7 @@
               </div>
             </div>
             <!-- Slide 3 -->
-            <div class="carousel-slide" style="width: 33.333%; height: 100%; background: linear-gradient(135deg, #c87a3e, #d4a04a); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; position: relative; box-sizing: border-box;">
+            <div class="carousel-slide" style="width: 33.333%; height: 100%; background: var(--grad-slide3); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; position: relative; box-sizing: border-box;">
               <div style="font-size: 0.65rem; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 12px; align-self: flex-start; font-weight: 700; backdrop-filter: blur(5px); display: flex; align-items: center; gap: 4px;"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5C3.95 9 3.475 9.196 3.148 9.525C2.821 9.854 2.625 10.329 2.625 10.875V13.5H5.25H6V9Z"></path><path d="M18 9H19.5C20.05 9 20.525 9.196 20.852 9.525C21.179 9.854 21.375 10.329 21.375 10.875V13.5H18.75H18V9Z"></path><path d="M18 13.5H18.75V16.5C18.75 17.05 18.554 17.525 18.225 17.852C17.896 18.179 17.421 18.375 16.875 18.375H15.75L15 21H9L8.25 18.375H7.125C6.575 18.375 6.1 18.179 5.772 17.852C5.443 17.525 5.25 17.05 5.25 16.5V13.5H6V16.5H8.25L9 19H15L15.75 16.5H18V13.5Z"></path><path d="M12 3L8.25 5.625V9.75H15.75V5.625L12 3Z"></path></svg> 征文大赛</div>
               <div style="display: flex; flex-direction: column; gap: 8px;">
                 <h4 style="font-size: 1.05rem; font-weight: 900; line-height: 1.3; margin: 0;">“墨语杯”科幻征文开启</h4>
@@ -213,29 +213,19 @@
           <div class="body-scroll-content">
             <div class="body-content-container">
               <h4 class="body-chapter-title" id="bodySourceTitle">第2章 决意复仇</h4>
-              <div class="body-text-content" id="bodySourceContent" style="font-size: 0.95rem; line-height: 1.8; color: var(--text-main);">
+              <div class="body-text-content" id="bodySourceContent">
 <!-- Populated dynamically via JS - 示例内容 -->
-夜色沉沉，城市的霓虹在雨幕中晕染开一片迷离的光。林晚站在酒店房间的落地窗前，手中握着一杯已经微凉的咖啡，眼神却锐利得像一把刀。
-
-重生回来已经三天了。三天前，她还是那个被丈夫和继妹联手背叛，最终惨死在车祸中的可怜虫。而现在，她回来了，回到了一切悲剧开始之前。
-
-"咚咚咚——"敲门声响起。
-
-林晚深吸一口气，调整好表情，转身开门。门外站着的是她的丈夫顾晏辰，以及她的继妹林柔柔。
-
-"姐姐，你怎么一个人站在窗前发呆呀？"林柔柔故作天真地问道，眼神却在房间里四处打量。
-
-顾晏辰的目光落在林晚脸上，带着几分不易察觉的探究："晚晚，你这几天看起来有些不一样。"
-
-林晚在心中冷笑。不一样？当然不一样了。经历过那样的背叛和死亡，她怎么可能还是原来那个愚蠢又天真的林晚？
-
-"没什么，"林晚淡淡一笑，侧身让他们进来，"只是在想一些事情。"
-
-顾晏辰和林柔柔走进房间，林柔柔立刻故作亲昵地挽住顾晏辰的胳膊，那副姿态看得林晚心中作呕。
-
-这一世，她不会再让任何人摆布她的人生。顾晏辰，林柔柔，你们欠我的，我会一点一点，全部讨回来！
-
-正当林晚在心中谋划时，顾晏辰突然开口说道："晚晚，关于公司股权的事，我想和你商量一下……"
+<p class="reader-paragraph">夜色沉沉，城市的霓虹在雨幕中晕染开一片迷离的光。林晚站在酒店房间的落地窗前，手中握着一杯已经微凉的咖啡，眼神却锐利得像一把刀。</p>
+<p class="reader-paragraph">重生回来已经三天了。三天前，她还是那个被丈夫和继妹联手背叛，最终惨死在车祸中的可怜虫。而现在，她回来了，回到了一切悲剧开始之前。</p>
+<p class="reader-paragraph">"咚咚咚——"敲门声响起。</p>
+<p class="reader-paragraph">林晚深吸一口气，调整好表情，转身开门。门外站着的是她的丈夫顾晏辰，以及她的继妹林柔柔。</p>
+<p class="reader-paragraph">"姐姐，你怎么一个人站在窗前发呆呀？"林柔柔故作天真地问道，眼神却在房间里四处打量。</p>
+<p class="reader-paragraph">顾晏辰的目光落在林晚脸上，带着几分不易察觉的探究："晚晚，你这几天看起来有些不一样。"</p>
+<p class="reader-paragraph">林晚在心中冷笑。不一样？当然不一样了。经历过那样的背叛和死亡，她怎么可能还是原来那个愚蠢又天真的林晚？</p>
+<p class="reader-paragraph">"没什么，"林晚淡淡一笑，侧身让他们进来，"只是在想一些事情。"</p>
+<p class="reader-paragraph">顾晏辰和林柔柔走进房间，林柔柔立刻故作亲昵地挽住顾晏辰的胳膊，那副姿态看得林晚心中作呕。</p>
+<p class="reader-paragraph">这一世，她不会再让任何人摆布她的人生。顾晏辰，林柔柔，你们欠我的，我会一点一点，全部讨回来！</p>
+<p class="reader-paragraph">正当林晚在心中谋划时，顾晏辰突然开口说道："晚晚，关于公司股权的事，我想和你商量一下……"</p>
               </div>
             </div>
           </div>

@@ -92,7 +92,7 @@
 
             <h4 class="settings-section-title" style="margin-top:20px;">核心主题</h4>
             <div class="theme-textarea-wrapper">
-              <textarea class="theme-textarea" id="coreThemeText" rows="2">爱与恨的交织，复仇与救赎的抉择，人性的复杂与挣扎。</textarea>
+              <textarea class="theme-textarea" id="coreThemeText" aria-label="输入核心主题" rows="2">爱与恨的交织，复仇与救赎的抉择，人性的复杂与挣扎。</textarea>
             </div>
 
             <h4 class="settings-section-title" style="margin-top:15px;">关键词</h4>
@@ -105,7 +105,7 @@
 
             <h4 class="settings-section-title" style="margin-top:15px;">全局备注</h4>
             <div class="notes-textarea-wrapper">
-              <textarea class="notes-textarea" id="globalNotesText" placeholder="记录一些全局性的想法或设定..." rows="2"></textarea>
+              <textarea class="notes-textarea" id="globalNotesText" aria-label="输入全局备注" placeholder="记录一些全局性的想法或设定..." rows="2"></textarea>
             </div>
           </div>
         </div>

@@ -22,7 +22,8 @@ import * as apiClient from './services/api.js';
 import { createEmptyProjectSettings, createEmptyTrends, emptyWorkbenchText } from './data/fallbackData.js';
 import { hasLiveTrendData, loadTrends, refreshTrends } from './data/trendsStore.js';
 
-const ENABLE_MOCK_FALLBACK = String(import.meta.env.VITE_ENABLE_MOCK_FALLBACK || '').toLowerCase() === 'true';
+const ENV = import.meta.env || {};
+const ENABLE_MOCK_FALLBACK = String(ENV.VITE_ENABLE_MOCK_FALLBACK || '').toLowerCase() === 'true';
 
 // ==========================================================================
 // 1. Global State Management
@@ -76,6 +77,79 @@ export function showToast(message) {
       toast.remove();
     });
   }, 3000);
+}
+
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+function renderCleanChoiceCards(cards) {
+  return cards.map((card, index) => `
+    <div class="branch-choice-card" data-choice="${String.fromCharCode(65 + index)}">
+      <div class="choice-letter">${String.fromCharCode(65 + index)}</div>
+      <h4 class="choice-title">${card.title}</h4>
+      <p class="choice-desc">${card.desc}</p>
+      <div class="choice-effects">
+        <span class="effect-header">可能影响:</span>
+        <ul>${card.effects.map(effect => `<li>${effect}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `).join('');
+}
+
+function repairStudioCopy({ inspirationText = '', projectType = 'romance' } = {}) {
+  const isScifi = projectType === 'scifi' || state.gender === 'male';
+  const title = isScifi ? '废土拾荒：我的属性无限爆' : '她重生后，决定毁灭最爱她的人';
+  const chapter = inspirationText
+    ? '新章节 · 创作灵感导入'
+    : (isScifi ? '卷一 · 废土重整 · 1.1 属性拾荒者' : '第2章 决意复仇 · 2.1 夜色中的对话');
+  const focus = inspirationText
+    ? `林晚决定开启全新篇章：${inspirationText}。在这场较量中，她的计划开始发芽。`
+    : (isScifi
+        ? '林凡在废墟中翻找旧文明遗物，突然看见一道白色光团，面板提示属性加成。'
+        : '林晚在雨夜与顾沉再次相遇，她的眼神里藏着恨意，却仍无法掩饰那一丝动摇。');
+  const cards = isScifi ? [
+    { title: '吸收光团', desc: '林凡上前触碰光团，完成属性觉醒，同时暴露自己拥有异常能力的风险。', effects: ['能力觉醒 +15%', '危险指数 +10%'] },
+    { title: '潜伏观察', desc: '林凡先躲在残墙后观察光团变化，确认是否存在辐射陷阱或猎手埋伏。', effects: ['稳健程度 +20%', '节奏速度 -10%'] },
+    { title: '诱饵试探', desc: '他引来一只荒原生物靠近光团，用最小代价验证光团是否会触发危险。', effects: ['情报获取 +25%', '战斗风险 +30%'] }
+  ] : [
+    { title: '情感试探', desc: '林晚试图探底顾沉的态度，从他的反应里寻找复仇计划的突破口。', effects: ['关系张力 +20%', '情感动摇风险 +15%'] },
+    { title: '直接施压', desc: '她借公司股权问题抛出试探，让顾沉和继妹同时陷入被动。', effects: ['冲突强度 +30%', '复仇推进 +35%'] },
+    { title: '暂时退让', desc: '林晚选择隐藏真实意图，以退为进，等待更好的反击时机。', effects: ['计划隐蔽 +20%', '节奏放缓 -10%'] }
+  ];
+
+  setText('storyTitle', title);
+  setText('focusChapterName', chapter);
+  setText('focusTextContent', focus);
+  setText('focusMoodBadge', isScifi ? '冷峻、探索' : '压抑、挣扎');
+  setText('focusConflictBadge', isScifi ? '65%' : '72%');
+  setText('outlineSourceTitle', chapter.split(' · ')[0]);
+  setText('bodySourceTitle', chapter.split(' · ')[0]);
+
+  const bodySidebarTitle = document.querySelector('.body-sidebar-title');
+  if (bodySidebarTitle) bodySidebarTitle.textContent = '正文内容';
+  document.querySelectorAll('.body-source-tab').forEach((tab) => {
+    const tabName = tab.getAttribute('data-source-tab');
+    tab.textContent = tabName === 'body' ? '正文原文' : '大纲原文';
+  });
+
+  const chatThread = document.getElementById('chatThread');
+  if (chatThread) {
+    const intro = inspirationText
+      ? `基于您的核心灵感「${inspirationText}」，AI 已自动生成这一章的基础情节规划。`
+      : '基于当前故事进展，我建议接下来的情节走向可以从以下三个方向发展。';
+    chatThread.innerHTML = `
+      <div class="chat-bubble agent-message">
+        <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
+        <div class="message-body">
+          <p class="message-text">${intro}</p>
+          <span class="message-time">刚刚</span>
+          <div class="branch-choices-grid">${renderCleanChoiceCards(cards)}</div>
+        </div>
+      </div>
+    `;
+  }
 }
 
 export function switchView(viewId) {
@@ -270,7 +344,7 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
     if (cinematicLoader) {
       cinematicLoader.classList.add('active');
       if (isDemoProject) {
-        morphLoaderText.textContent = 'AI 姝ｅ湪杞藉叆鍘嗗彶鎵嬬...';
+        morphLoaderText.textContent = 'AI 正在载入历史手稿...';
       } else {
         morphLoaderText.textContent = 'AI 正在深度解析故事脑洞...';
       }
@@ -317,7 +391,6 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
       body.classList.remove('layout-mode-home');
       body.classList.add('layout-mode-studio');
       body.classList.add('layout-mode-writing');
-      body.classList.add('body-sidebar-collapsed');
       body.classList.add('left-sidebar-collapsed');
 
       // 6. Activate Studio default Workspace View
@@ -367,7 +440,7 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
                   <div class="branch-choice-card" data-choice="B">
                     <div class="choice-letter">B</div>
                     <h4 class="choice-title">潜伏观察</h4>
-                    <p class="choice-desc">鎬€鐤戞槸楂樿緪灏勫彉寮傞櫡闃憋紝鏋楀嚒閫夋嫨娼滀紡鍦ㄤ竴鍧楅挍鍚堥噾鏉垮悗杩涜瑙傚療銆?/p>
+                    <p class="choice-desc">怀疑是高辐射变异陷阱，林凡选择潜伏在一块钛合金板后进行观察。/p>
                     <div class="choice-effects">
                       <span class="effect-header">可能影响:</span>
                       <ul>
@@ -383,7 +456,7 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
                     <div class="choice-effects">
                       <span class="effect-header">可能影响:</span>
                       <ul>
-                        <li>鏅烘枟鍊?+25%</li>
+                        <li>智斗值 +25%</li>
                         <li>遭遇战爆发率 +30%</li>
                       </ul>
                     </div>
@@ -412,17 +485,17 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
             <div class="chat-bubble agent-message">
               <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
               <div class="message-body">
-                <p class="message-text">鍩轰簬褰撳墠鏁呬簨杩涘睍锛屾垜寤鸿鎺ヤ笅鏉ョ殑鎯呰妭璧板悜鍙互浠庝互涓嬩笁涓柟鍚戝彂灞曪紝鎮ㄦ洿鍊惧悜浜庡摢涓€涓紵</p>
+                <p class="message-text">基于当前故事进展，我建议接下来的情节走向可以从以下三个方向发展，您更倾向于哪一个？</p>
                 <span class="message-time">10:24</span>
                 <div class="branch-choices-grid">
                   <div class="branch-choice-card" data-choice="A">
                     <div class="choice-letter">A</div>
                     <h4 class="choice-title">情感试探</h4>
-                    <p class="choice-desc">鏋楁櫄璇曞浘鎺㈠簳杩囧幓鐨勬€佸害锛岃瘯鍥句粠浠栫殑鍙嶅簲涓壘鍒板浠囩殑绐佺牬鍙ｃ€?/p>
+                    <p class="choice-desc">林晚试图探底过去的态度，试图从他的反应中找到复仇的突破口。/p>
                     <div class="choice-effects">
                       <span class="effect-header">可能影响:</span>
                       <ul>
-                        <li>鍏崇郴寮犲姏 鈫?/li>
+                        <li>关系张力 ↑/li>
                         <li>复仇计划推进 +20%</li>
                         <li>情感动摇风险 +15%</li>
                       </ul>
@@ -431,7 +504,7 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
                   <div class="branch-choice-card" data-choice="B">
                     <div class="choice-letter">B</div>
                     <h4 class="choice-title">直接施压</h4>
-                    <p class="choice-desc">鏋楁櫄鐩存帴鎻湶杩囧幓鐨勭湡鐩革紝缁欓【娌夐€犳垚寮虹儓鐨勫績鐞嗗啿鍑汇€?/p>
+                    <p class="choice-desc">林晚直接揭露过去的真相，给顾沉造成强烈的心理冲击。/p>
                     <div class="choice-effects">
                       <span class="effect-header">可能影响:</span>
                       <ul>
@@ -450,7 +523,7 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
                       <ul>
                         <li>复仇计划推进 +10%</li>
                         <li>情感动摇风险 -10%</li>
-                        <li>鍚庣画鐖嗗彂鍔?鈫?/li>
+                        <li>后续爆发力 ↑/li>
                       </ul>
                     </div>
                   </div>
@@ -473,13 +546,13 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
           <div class="chat-bubble agent-message">
             <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
             <div class="message-body">
-              <p class="message-text">${generatedIntro}<br><br>涓烘偍鎺ㄨ崘鎺ヤ笅鏉ョ殑婕旂粠鏀偣鍗＄墖锛?/p>
+              <p class="message-text">${generatedIntro}<br><br>为您推荐接下来的演绎支点卡片：/p>
               <span class="message-time">刚刚</span>
               <div class="branch-choices-grid">
                 <div class="branch-choice-card" data-choice="A">
                   <div class="choice-letter">A</div>
                   <h4 class="choice-title">商战交锋</h4>
-                  <p class="choice-desc">鍥寸粫杩欎竴涓炬帾鐩存帴灞曞紑闆嗗洟浼氳瀹ゅ崥寮堬紝寮虹‖鍘嬪埗鍙嶅鍏冭€併€?/p>
+                  <p class="choice-desc">围绕这一举措直接展开集团会议室博弈，强硬压制反对元老。/p>
                   <div class="choice-effects">
                     <span class="effect-header">可能影响:</span>
                     <ul>
@@ -503,7 +576,7 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
                 <div class="branch-choice-card" data-choice="C">
                   <div class="choice-letter">C</div>
                   <h4 class="choice-title">情感突破</h4>
-                  <p class="choice-desc">閫氳繃椤炬矇瀵逛綘鐨勫亸鎵э紝浣夸粬鍦ㄨ鎸囦护涓婁笉寰椾笉绛惧瓧鏀捐銆?/p>
+                  <p class="choice-desc">通过顾沉对你的偏执，使他在该指令上不得不签字放行。/p>
                   <div class="choice-effects">
                     <span class="effect-header">可能影响:</span>
                     <ul>
@@ -520,6 +593,9 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
       }
       
       showToast('已成功进入 Agent 智能创作协同空间。');
+      repairStudioCopy({ inspirationText, projectType });
+      import('./editor.js').then(mod => mod.bindChoiceCards());
+      showToast('已进入 Agent 智能创作协同空间。');
       state.stateStack = []; // Clear stack for new session
       const btnUndo = document.getElementById('btnUndo');
       if (btnUndo) btnUndo.disabled = true;
