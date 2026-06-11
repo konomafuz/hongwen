@@ -11,7 +11,7 @@ class ProjectCreate(BaseModel):
 
 class ProjectUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=200)
-    status: Optional[str] = Field(None, pattern="^(drafting|completed)$")
+    status: Optional[str] = Field(None, pattern="^(drafting|completed|archived)$")
 
 
 class ProjectResponse(BaseModel):

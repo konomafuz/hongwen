@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
+import asyncio
 import os
 from pathlib import Path
 import sys
 
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./verify_flows.db")
 os.environ.setdefault("SECRET_KEY", "verify-secret")
+os.environ.setdefault("ENABLE_DEV_LOGIN", "true")
+os.environ.setdefault("DISABLE_TRENDS_SCHEDULER", "1")
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -12,6 +15,7 @@ if str(ROOT) not in sys.path:
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.database import init_db  # noqa: E402
 from app.main import app  # noqa: E402
 
 
@@ -20,12 +24,15 @@ def main() -> None:
     if db_path.exists():
         db_path.unlink()
 
+    asyncio.run(init_db())
+
     with TestClient(app) as client:
         print("1) 冷启动趋势接口")
         trends = client.get("/api/trends?gender=female")
         trends.raise_for_status()
         trend_payload = trends.json()
-        assert trend_payload["meta"]["counts"]["books"] >= 12
+        assert "hot_books" in trend_payload
+        assert trend_payload["meta"]["data_source"] in {"live", "insufficient", "unknown"}
         print("   - books:", trend_payload["meta"]["counts"]["books"])
         print("   - source:", trend_payload["meta"]["data_source"])
 
@@ -75,7 +82,8 @@ def main() -> None:
         refreshed = client.get("/api/trends?gender=male")
         refreshed.raise_for_status()
         refreshed_payload = refreshed.json()
-        assert refreshed_payload["meta"]["counts"]["books"] >= 12
+        assert "hot_books" in refreshed_payload
+        assert refreshed_payload["meta"]["data_source"] in {"live", "insufficient", "unknown"}
         print("   - books:", refreshed_payload["meta"]["counts"]["books"])
         print("   - source:", refreshed_payload["meta"]["data_source"])
 

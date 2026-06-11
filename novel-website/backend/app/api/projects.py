@@ -91,7 +91,7 @@ async def update_project(
     return ProjectResponse.model_validate(project)
 
 
-@router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{project_id}", response_model=ProjectResponse)
 async def delete_project(
     project_id: int,
     current_user: User = Depends(get_current_active_user),
@@ -101,6 +101,43 @@ async def delete_project(
     project = result.scalar_one_or_none()
     if not project or project.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    
+    project.status = ProjectStatus.ARCHIVED
+    db.add(project)
+    await db.flush()
+    await db.refresh(project)
+    return ProjectResponse.model_validate(project)
+
+
+@router.post("/{project_id}/restore", response_model=ProjectResponse)
+async def restore_project(
+    project_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Project).where(Project.id == project_id))
+    project = result.scalar_one_or_none()
+    if not project or project.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    
+    project.status = ProjectStatus.DRAFTING
+    db.add(project)
+    await db.flush()
+    await db.refresh(project)
+    return ProjectResponse.model_validate(project)
+
+
+@router.delete("/{project_id}/hard")
+async def hard_delete_project(
+    project_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Project).where(Project.id == project_id))
+    project = result.scalar_one_or_none()
+    if not project or project.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    
     await db.delete(project)
 
 

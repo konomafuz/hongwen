@@ -177,8 +177,37 @@ function normalizeDisplayName(user) {
   return email.split('@')[0] || email;
 }
 
+function collectSettingsPayload() {
+  const genre = document.getElementById('storyGenreSelect')?.value || null;
+  const pov = document.getElementById('storyPOVSelect')?.value || '';
+  const time = document.getElementById('storyTimeSelect')?.value || '';
+  const space = document.getElementById('storySpaceSelect')?.value || '';
+  const style = document.getElementById('storyStyleSelect')?.value || '';
+  const audience = document.getElementById('storyAudienceSelect')?.value || '';
+  const coreTheme = document.getElementById('coreThemeText')?.value.trim() || '';
+  const globalNotes = document.getElementById('globalNotesText')?.value.trim() || '';
+  const keywords = Array.from(document.querySelectorAll('#modalKeywordsList .keyword-tag'))
+    .map(tag => tag.textContent.replace('×', '').trim())
+    .filter(Boolean);
+
+  const rawContent = [
+    coreTheme ? `## 核心主题\n${coreTheme}` : '',
+    keywords.length > 0 ? `## 关键词\n${keywords.join('、')}` : '',
+    globalNotes ? `## 全局备注\n${globalNotes}` : ''
+  ].filter(Boolean).join('\n\n');
+
+  return {
+    genre,
+    world_view: JSON.stringify({ pov, time, space, style, audience }),
+    raw_content: rawContent
+  };
+}
+
 export function initAuthAndSettings(showToast, options = {}) {
   const onLoginSuccess = options.onLoginSuccess || (async () => {});
+  const getActiveProjectId = options.getActiveProjectId || (() => null);
+  const getProjectSettings = options.getProjectSettings || (() => null);
+  const onSettingsSaved = options.onSettingsSaved || (() => {});
   let currentUser = options.initialUser || null;
 
   const sidebarUserCard = document.querySelector('.sidebar-user-card');
@@ -249,9 +278,37 @@ export function initAuthAndSettings(showToast, options = {}) {
       }
       workspaceSettingsModal.classList.add('active');
     };
-    const closeSettings = () => {
-      workspaceSettingsModal.classList.remove('active');
-      showToast('设置已保存并应用');
+    const saveSettings = async () => {
+      const projectId = getActiveProjectId();
+      if (!projectId) {
+        showToast('请先创建或打开项目后再保存设定');
+        return;
+      }
+
+      const originalText = btnSaveSettings ? btnSaveSettings.textContent : '';
+      if (btnSaveSettings) {
+        btnSaveSettings.disabled = true;
+        btnSaveSettings.textContent = '保存中...';
+      }
+
+      try {
+        const existingSettings = getProjectSettings();
+        const payload = collectSettingsPayload();
+        const saved = existingSettings?.id
+          ? await apiClient.updateSettings(projectId, payload)
+          : await apiClient.createSettings(projectId, payload);
+        onSettingsSaved(saved);
+        workspaceSettingsModal.classList.remove('active');
+        showToast('设置已保存并同步到后台');
+      } catch (err) {
+        console.error('Failed to save project settings:', err);
+        showToast(err?.message || '设定保存失败，请稍后重试');
+      } finally {
+        if (btnSaveSettings) {
+          btnSaveSettings.disabled = false;
+          btnSaveSettings.textContent = originalText;
+        }
+      }
     };
 
     if (btnWorkspaceSettings) btnWorkspaceSettings.addEventListener('click', openSettings);
@@ -261,7 +318,7 @@ export function initAuthAndSettings(showToast, options = {}) {
         workspaceSettingsModal.classList.remove('active');
       });
     }
-    if (btnSaveSettings) btnSaveSettings.addEventListener('click', closeSettings);
+    if (btnSaveSettings) btnSaveSettings.addEventListener('click', saveSettings);
 
     // Close modal on click outside card
     workspaceSettingsModal.addEventListener('click', (e) => {

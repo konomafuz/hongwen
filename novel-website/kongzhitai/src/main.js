@@ -786,7 +786,9 @@ const animateRefreshButton = (button) => {
 // 4. Document Bootstrapper Loader (椤甸潰DOM鍒濆鍖栫粦瀹?
 // ==========================================================================
 
-document.addEventListener('DOMContentLoaded', () => {
+function initApp() {
+  if (window.__storyStudioInitialized) return;
+  window.__storyStudioInitialized = true;
   const body = document.body;
   const inspirationInput = document.getElementById('inspirationInput');
   const btnSendInspiration = document.getElementById('btnSendInspiration');
@@ -1228,6 +1230,18 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   console.log("萤火写作 workbench successfully bootstrapped under ES Modules.");
-});
+}
+
+// 双轨机制安全初始化
+if (window.StoryStudio && window.StoryStudio.layoutReady) {
+  initApp();
+} else {
+  document.addEventListener('studio-layout-ready', initApp);
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.StoryStudio && window.StoryStudio.layoutReady) {
+      initApp();
+    }
+  });
+}
 
 

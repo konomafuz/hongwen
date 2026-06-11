@@ -11,7 +11,8 @@ import {
   getWorkbenchViewModel
 } from './data/workbenchAdapter.js';
 
-const ENABLE_MOCK_FALLBACK = String(import.meta.env.VITE_ENABLE_MOCK_FALLBACK || '').toLowerCase() === 'true';
+const ENV = import.meta.env || {};
+const ENABLE_MOCK_FALLBACK = String(ENV.VITE_ENABLE_MOCK_FALLBACK || '').toLowerCase() === 'true';
 
 let state = null;
 let helpers = null;
@@ -1336,12 +1337,29 @@ export function sendCustomInstruction() {
   const activeBody = document.querySelector('.body-list .body-node.active');
   const sectionNum = activeBody ? activeBody.getAttribute('data-section') : '1.1';
 
-  const prompt = `根据用户输入继续创作：${text}`;
-  const context = chapter ? `大纲：\n${chapter.outline}\n\n已写正文：\n${chapter.content}` : '';
+  const prompt = chapter
+    ? `根据用户输入继续创作：${text}\n\n当前大纲：\n${chapter.outline || ''}\n\n当前正文：\n${chapter.content || ''}`
+    : `根据用户输入继续创作：${text}`;
 
-  apiClient.generateAI(prompt, 'continue', context)
+  apiClient.agentChat({
+    projectId: state.activeProjectId,
+    message: prompt,
+    conversationId: state.activeConversationId || null
+  })
     .then(res => {
       removeAiTypingLoader();
+      if (res && res.conversation && res.conversation.id) {
+        state.activeConversationId = res.conversation.id;
+      }
+      if (res && res.artifact) {
+        renderArtifactMessage(res.artifact);
+        refreshApprovalHistoryPanel();
+        return;
+      }
+      if (res && res.assistant_message && res.assistant_message.content) {
+        appendAgentMessage(res.assistant_message.content);
+        return;
+      }
       if (!res || !res.content) throw new Error('Empty AI response');
 
       const generatedText = res.content;

@@ -1,9 +1,10 @@
+const ENV = import.meta.env || {};
 const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
+  ENV.VITE_API_BASE_URL ||
   window.localStorage?.getItem('hongwen-api-base-url') ||
   'http://localhost:8000/api'
 ).replace(/\/$/, '');
-const ENABLE_MOCK_FALLBACK = String(import.meta.env.VITE_ENABLE_MOCK_FALLBACK || '').toLowerCase() === 'true';
+const ENABLE_MOCK_FALLBACK = String(ENV.VITE_ENABLE_MOCK_FALLBACK || '').toLowerCase() === 'true';
 const MOCK_AUTH_MODE = 'mock';
 const MOCK_ACCESS_TOKEN = '__hongwen_mock_access_token__';
 const MOCK_DEV_USER = {
@@ -63,7 +64,6 @@ async function request(path, options = {}) {
 }
 
 export async function initAuth() {
-  if (!accessToken) return null;
   try {
     return await getCurrentUser();
   } catch (error) {

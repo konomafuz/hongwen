@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     PORT: int = 8000
 
     # CORS
-    CORS_ORIGINS: str = "http://localhost:3000"
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173"
 
     # Database (开发环境用 SQLite，部署时改为 PostgreSQL)
     DATABASE_URL: str = "sqlite+aiosqlite:///./novel.db"

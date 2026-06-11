@@ -31,9 +31,9 @@ async def generate_text(
     context: str | None = None,
     provider: str = "deepseek",
     model: str = "deepseek-chat",
-) -> tuple[str, bool]:
+ ) -> tuple[str, bool]:
     settings = get_settings()
-    if provider != "deepseek" or not settings.deepseek_api_key:
+    if provider != "deepseek" or not settings.DEEPSEEK_API_KEY:
         return _fallback_content(prompt, mode, context), True
 
     messages = [
@@ -49,9 +49,9 @@ async def generate_text(
     try:
         async with httpx.AsyncClient(timeout=120) as client:
             response = await client.post(
-                f"{settings.deepseek_api_base.rstrip('/')}/chat/completions",
+                f"{settings.DEEPSEEK_API_BASE.rstrip('/')}/chat/completions",
                 headers={
-                    "Authorization": f"Bearer {settings.deepseek_api_key}",
+                    "Authorization": f"Bearer {settings.DEEPSEEK_API_KEY}",
                     "Content-Type": "application/json",
                 },
                 json={"model": model, "messages": messages, "temperature": 0.8, "max_tokens": 4000},

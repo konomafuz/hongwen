@@ -9,6 +9,7 @@ from app.database import Base
 class ProjectStatus(str, enum.Enum):
     DRAFTING = "drafting"
     COMPLETED = "completed"
+    ARCHIVED = "archived"
 
 
 class ProjectMode(str, enum.Enum):

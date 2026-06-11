@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 from pathlib import Path
+from uuid import uuid4
 
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test_export.db")
 os.environ.setdefault("SECRET_KEY", "test-secret")
@@ -28,14 +29,14 @@ def test_export_word_success_with_optional_outline():
     with TestClient(app) as client:
         register = client.post(
             "/api/auth/register",
-            json={"email": "writer@example.com", "password": "secret123", "nickname": "Writer"},
+            json={"email": f"writer-{uuid4().hex}@example.com", "password": "secret123", "nickname": "Writer"},
         )
-        assert register.status_code == 200
+        assert register.status_code == 201
         token = register.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
 
         project = client.post("/api/projects", json={"title": "导出测试项目", "mode": "guide"}, headers=headers)
-        assert project.status_code == 200
+        assert project.status_code == 201
         project_id = project.json()["id"]
 
         chapter = client.post(
@@ -48,7 +49,7 @@ def test_export_word_success_with_optional_outline():
             },
             headers=headers,
         )
-        assert chapter.status_code == 200
+        assert chapter.status_code == 201
 
         export_plain = client.post(
             f"/api/projects/{project_id}/export/word",

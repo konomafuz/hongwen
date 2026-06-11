@@ -1,9 +1,11 @@
 import os
 from pathlib import Path
+from uuid import uuid4
 
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test_flows.db")
 os.environ.setdefault("SECRET_KEY", "test-secret")
 os.environ.setdefault("DISABLE_TRENDS_SCHEDULER", "1")
+os.environ.setdefault("ENABLE_DEV_LOGIN", "true")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -64,7 +66,7 @@ def test_projects_delete_restore_and_hard_delete_flow():
         headers = {"Authorization": f"Bearer {token}"}
 
         created = client.post("/api/projects", json={"title": "Flow Project", "mode": "guide"}, headers=headers)
-        assert created.status_code == 200
+        assert created.status_code == 201
         project_id = created.json()["id"]
 
         soft_delete = client.delete(f"/api/projects/{project_id}", headers=headers)
@@ -93,9 +95,9 @@ def test_subscribe_verify_updates_user_role():
     with TestClient(app) as client:
         register = client.post(
             "/api/auth/register",
-            json={"email": "pay@example.com", "password": "secret123", "nickname": "PayUser"},
+            json={"email": f"pay-{uuid4().hex}@example.com", "password": "secret123", "nickname": "PayUser"},
         )
-        assert register.status_code == 200
+        assert register.status_code == 201
         token = register.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
 
@@ -131,6 +133,20 @@ def test_trends_report_insufficient_without_fallback_books(monkeypatch):
 
     monkeypatch.setattr(crawler, "fetch_books_for_gender", fake_fetch_books_for_gender)
     monkeypatch.setattr(crawler, "generate_inspirations_for_gender", fake_generate_inspirations_for_gender)
+
+    # Clean existing trending books in case previous tests locked the sqlite connection
+    import asyncio
+    from app.database import AsyncSessionLocal
+    from app.models.trends import TrendingBook
+    from sqlalchemy import delete
+    async def _clear_trends():
+        async with AsyncSessionLocal() as session:
+            await session.execute(delete(TrendingBook))
+            await session.commit()
+    try:
+        asyncio.run(_clear_trends())
+    except Exception:
+        pass
 
     with TestClient(app) as client:
         response = client.get("/api/trends?gender=male")

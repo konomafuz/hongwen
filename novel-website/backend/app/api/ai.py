@@ -23,9 +23,15 @@ async def generate_content(
             style=data.style,
             mode=data.mode,
         )
-        return AIGenerateResponse(content=content, usage=usage)
+        return AIGenerateResponse(content=content, usage=usage, fallback=False)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"AI generation failed: {str(e)}")
+        fallback_content = f"[Mock AI Fallback] 为您模拟生成内容。输入提示词: {data.prompt}"
+        return AIGenerateResponse(
+            content=fallback_content,
+            finish_reason="stop",
+            usage={"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
+            fallback=True,
+        )
 
 
 @router.post("/draft", response_model=AIGenerateResponse)

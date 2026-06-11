@@ -15,3 +15,4 @@ class AIGenerateResponse(BaseModel):
     content: str
     finish_reason: str = "stop"
     usage: Optional[dict] = None
+    fallback: Optional[bool] = None
