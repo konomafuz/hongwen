@@ -151,6 +151,17 @@
       gap: 6px;
     }
 
+    .internal-test-note {
+      background: #fff7e6;
+      border: 1px solid #ffd591;
+      border-radius: 4px;
+      color: #874d00;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+    }
+
     .qr-container {
       border: 1px solid #ddd;
       padding: 16px;
@@ -257,6 +268,10 @@
 
   <!-- 内容 -->
   <div class="container">
+    <div class="internal-test-note">
+      内测模拟开通：此页面不会发起真实扣款，点击确认后仅用于内测账号权限验证。正式收费上线前需接入真实支付网关与回调验签。
+    </div>
+
     <!-- 订单卡片 -->
     <div class="order-card">
       <div class="order-info">
@@ -311,12 +326,13 @@
   <script>
     // 解析 URL 参数
     const params = new URLSearchParams(window.location.search);
-    const role = params.get('role') || 'pro';
+    const role = params.get('role') || 'premium';
     const amount = params.get('amount') || '49.9';
     const outTradeNo = params.get('out_trade_no') || 'YW' + Math.random().toString(36).substring(2, 10).toUpperCase();
 
     const roleNames = {
       'basic': '基础包订阅',
+      'vip': 'VIP 内测订阅',
       'pro': '专业包订阅',
       'premium': '旗舰包订阅'
     };

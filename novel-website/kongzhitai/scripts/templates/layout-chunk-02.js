@@ -41,7 +41,7 @@
         </div>
 
         <div class="workspace-view active home-only" id="viewHomepage">
-          <section class="creation-hub" style="max-width: 820px; width: 100%; margin: 0 auto; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; min-height: 420px; padding: 80px 0 20px 0;">
+          <section class="creation-hub" style="max-width: 820px; width: 100%; margin: 0 auto; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; min-height: 420px; padding: 80px 0 20px 0; display:none;">
             <!-- 2. Welcome Section (Centered) -->
             <div class="welcome-section" style="margin-bottom: 28px; text-align: center;">
               <h2 class="welcome-title" style="font-size: 2.1rem; font-weight: 900; line-height: 1.3; letter-spacing: 0.5px; text-align: center; text-wrap: balance;">嘿，今天想写点什么故事呢？</h2>

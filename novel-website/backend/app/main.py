@@ -86,3 +86,32 @@ app.include_router(approval_requests_router, prefix="/api")
 @app.get("/api/health")
 async def health_check():
     return {"status": "ok", "version": settings.VERSION}
+
+
+# 挂载前端静态文件 (Vite 编译出的 dist 目录)
+frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../dist"))
+if os.path.exists(frontend_dir):
+    from fastapi.staticfiles import StaticFiles
+    from fastapi.responses import FileResponse
+
+    # 挂载打包后的 assets 资源文件夹
+    assets_dir = os.path.join(frontend_dir, "assets")
+    if os.path.exists(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    # 静态路由
+    @app.get("/", response_class=FileResponse)
+    async def read_index():
+        return FileResponse(os.path.join(frontend_dir, "index.html"))
+
+    @app.get("/mock-alipay.html", response_class=FileResponse)
+    async def read_mock_alipay():
+        return FileResponse(os.path.join(frontend_dir, "mock-alipay.html"))
+
+    @app.get("/kongzhitai", response_class=FileResponse)
+    async def read_kongzhitai_redirect():
+        return FileResponse(os.path.join(frontend_dir, "kongzhitai/index.html"))
+
+    @app.get("/kongzhitai/index.html", response_class=FileResponse)
+    async def read_kongzhitai():
+        return FileResponse(os.path.join(frontend_dir, "kongzhitai/index.html"))

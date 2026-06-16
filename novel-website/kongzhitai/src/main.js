@@ -916,17 +916,22 @@ function initApp() {
       console.warn('Failed to load homepage trends on startup.', err);
     }
 
-    const projects = await apiClient.getProjects();
-    if (projects.length > 0) {
-      state.activeProjectId = projects[0].id;
-      state.activeProject = projects[0];
-      await loadProjectData(projects[0].id, state.gender);
-      return;
+    try {
+      const projects = await apiClient.getProjects();
+      if (projects.length > 0) {
+        state.activeProjectId = projects[0].id;
+        state.activeProject = projects[0];
+        await loadProjectData(projects[0].id, state.gender);
+        return;
+      }
+    } catch (error) {
+      console.warn('Project bootstrap skipped; dashboard will show an empty or error state.', error);
     }
-    const defaultProj = await apiClient.createProject('她重生后，决定毁灭最爱她的人', 'guide');
-    state.activeProjectId = defaultProj.id;
-    state.activeProject = defaultProj;
-    await loadProjectData(defaultProj.id, state.gender);
+    state.activeProjectId = null;
+    state.activeProject = null;
+    state.projectSettings = null;
+    state.chapters = [];
+    state.currentChapterId = null;
   };
 
   const authController = initAuthAndSettings(showToast, {

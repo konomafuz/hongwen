@@ -1,0 +1,12 @@
+{
+  "files": [
+    "**/*.html"
+  ],
+  "exclude": [
+    "dist/**/*.html",
+    "node_modules/**/*.html"
+  ],
+  "insertBefore": "</body>",
+  "commentSyntax": "html",
+  "cspChecked": true
+}

@@ -26,14 +26,21 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://noveluser:novelpass@postgres:5432/noveldb
       REDIS_URL: redis://redis:6379/0
-      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required for internal testing deploys}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required for internal testing deploys}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?DEEPSEEK_API_KEY is required for internal testing deploys}
       DEEPSEEK_API_BASE: https://api.deepseek.com
     depends_on:
       - postgres
       - redis
     restart: unless-stopped
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5).read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
 
 volumes:
   postgres_data:

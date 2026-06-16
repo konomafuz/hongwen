@@ -1,4 +1,16 @@
-import { enterStudioMode } from './main.js';
+import { enterStudioMode, state, showToast } from './main.js';
+import {
+  createDashboardProject,
+  dashboardState,
+  devLoginDashboard,
+  getDisplayName,
+  getRecentProjects,
+  getRoleLabel,
+  loadDashboardProjects,
+  loadDashboardTrends,
+  loadDashboardUser,
+  openDashboardProject
+} from './dashboard-store.js';
 
 const logoPath = 'assets/images/app-logo.png';
 
@@ -16,11 +28,50 @@ function icon(name) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">${icons[name] || ''}</svg>`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function formatTime(value) {
+  if (!value) return '刚刚更新';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '最近更新';
+  return date.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function projectSubtitle(project) {
+  const statusMap = {
+    draft: '草稿',
+    active: '进行中',
+    archived: '已归档',
+    deleted: '已删除'
+  };
+  return `${statusMap[project.status] || '项目'} · ${formatTime(project.updated_at)}`;
+}
+
+function trendTags() {
+  const tags = dashboardState.trends?.hot_tags || [];
+  return tags.slice(0, 8).map((tag) => String(tag).replace(/^#\s*/, ''));
+}
+
+function trendInspirations() {
+  const inspirations = dashboardState.trends?.inspirations || [];
+  return inspirations.slice(0, 3);
+}
+
 function mountSidebar() {
   const sidebar = document.querySelector('.sidebar-left');
   if (!sidebar) return;
   const activeRoute = document.body.dataset.yhRoute || 'home';
   const activeClass = (route) => route === activeRoute ? ' is-active' : '';
+  const recent = getRecentProjects();
+  const userName = getDisplayName();
+  const userBadge = dashboardState.user ? getRoleLabel() : '点击登录';
 
   sidebar.innerHTML = `
     <div class="yh-brand">
@@ -28,8 +79,8 @@ function mountSidebar() {
       <div><strong>萤火写作</strong><span>你的故事，由你主导</span></div>
     </div>
     <div class="yh-sidebar-actions">
-      <button class="yh-button-green" id="btnNewBook">＋ 新建工作流</button>
-      <button class="yh-button-light" id="btnImportBook">♙ 导入工作流</button>
+      <button class="yh-button-green" id="btnNewBook" type="button">+ 新建工作流</button>
+      <button class="yh-button-light" id="btnImportBook" type="button">导入工作流</button>
     </div>
     <nav class="yh-side-nav" aria-label="控制台导航">
       <button class="yh-nav-item${activeClass('home')}" data-route="home">${icon('home')} 首页</button>
@@ -39,29 +90,27 @@ function mountSidebar() {
       <button class="yh-nav-item${activeClass('trash')}" data-route="trash">${icon('trash')} 回收站</button>
     </nav>
     <section class="yh-recent">
-      <div class="yh-row-title"><span>最近运行</span><button type="button">查看全部 ›</button></div>
-      <div class="yh-recent-list">
-        ${[
-          ['长篇大纲体验', '已完成 · 2 分钟前'],
-          ['章节去AI味工作流', '已完成 · 1 小时前'],
-          ['人物一致性检查', '已完成 · 3 小时前'],
-          ['爆款拆书工作流', '已完成 · 昨天 22:10'],
-        ].map((item, index) => `
-          <article class="yh-recent-card">
-            <div class="yh-recent-cover" style="background-image: linear-gradient(145deg, ${index % 2 ? '#d6b989, #173c33' : '#9dbdc0, #173c33'});"></div>
-            <div><strong>${item[0]}</strong><span>${item[1]}</span></div>
-          </article>
+      <div class="yh-row-title"><span>最近运行</span><button type="button" data-route="workflow">查看全部 ></button></div>
+      <div class="yh-recent-list" id="yhRecentProjects">
+        ${dashboardState.loading.projects ? '<p class="yh-empty-text">正在加载项目...</p>' : ''}
+        ${dashboardState.errors.projects ? `<p class="yh-empty-text">项目加载失败：${escapeHtml(dashboardState.errors.projects)}</p>` : ''}
+        ${!dashboardState.loading.projects && !dashboardState.errors.projects && recent.length === 0 ? '<p class="yh-empty-text">还没有项目，先创建一个工作流。</p>' : ''}
+        ${recent.map((project, index) => `
+          <button class="yh-recent-card" type="button" data-project-id="${escapeHtml(project.id)}">
+            <div class="yh-recent-cover" style="background-image: linear-gradient(145deg, ${index % 2 ? '#d6b989, #173c33' : '#78a79a, #173c33'});"></div>
+            <div><strong>${escapeHtml(project.title)}</strong><span>${escapeHtml(projectSubtitle(project))}</span></div>
+          </button>
         `).join('')}
       </div>
     </section>
     <section class="yh-upgrade">
-      <h3>♛ 升级专业版</h3>
+      <h3>升级专业版</h3>
       <p>解锁更多工作流与高级功能</p>
       <button type="button">立即升级</button>
     </section>
-    <section class="yh-user">
+    <section class="yh-user" id="yhUserCard" role="button" tabindex="0">
       <div class="yh-user-avatar"></div>
-      <div><strong>未登录</strong><span>点击登录</span></div>
+      <div><strong>${escapeHtml(userName)}</strong><span>${escapeHtml(userBadge)}</span></div>
       <button type="button" aria-label="设置">⚙</button>
     </section>
   `;
@@ -70,65 +119,71 @@ function mountSidebar() {
 function mountHome() {
   const home = document.getElementById('viewHomepage');
   if (!home) return;
+  const tags = trendTags();
+  const inspirations = trendInspirations();
+  const userName = getDisplayName();
 
   home.innerHTML = `
     <div class="yh-home">
       <div class="yh-topbar">
-        <div class="yh-coins">✪ 灵感币 <strong>12,568</strong></div>
+        <div class="yh-coins">灵感币 <strong>${dashboardState.user ? '12,568' : '登录后同步'}</strong></div>
         <span class="yh-top-icon">${icon('bell')}</span>
         <span class="yh-top-icon">${icon('book')}</span>
         <span class="yh-top-icon">${icon('user')}</span>
       </div>
       <section class="yh-hero">
-        <h1>嘿，今天想写点什么故事呢？</h1>
+        <h1>嘿，${escapeHtml(userName)}，今天想写点什么故事呢？</h1>
         <p>我可以帮你构思、创作、完善你的故事。</p>
         <div class="yh-divider"></div>
       </section>
       <section class="yh-prompt-area" aria-label="创作输入">
         <div class="yh-choice-row">
           <span>受众选择</span>
-          <div class="yh-chip-list">
-            <button class="yh-chip">☻ 全部</button>
-            <button class="yh-chip is-active">◎ 男频</button>
+          <div class="yh-chip-list" id="yhGenderGroup">
+            <button class="yh-chip ${state.gender !== 'male' ? 'is-active' : ''}" data-gender="female" type="button">女频</button>
+            <button class="yh-chip ${state.gender === 'male' ? 'is-active' : ''}" data-gender="male" type="button">男频</button>
           </div>
         </div>
         <div class="yh-choice-row">
           <span>创作形式</span>
-          <div class="yh-chip-list">
-            <button class="yh-chip">长篇小说</button>
-            <button class="yh-chip">短篇小说</button>
-            <button class="yh-chip">短剧剧本</button>
-            <button class="yh-chip">漫画脚本</button>
-            <button class="yh-chip">互动故事</button>
+          <div class="yh-chip-list" id="yhFormatGroup">
+            ${[
+              ['long', '长篇小说'],
+              ['short', '短篇小说'],
+              ['script', '短剧剧本'],
+              ['comic', '漫画脚本'],
+              ['interactive', '互动故事']
+            ].map(([value, label]) => `<button class="yh-chip ${state.format === value ? 'is-active' : ''}" data-format="${value}" type="button">${label}</button>`).join('')}
           </div>
         </div>
         <div class="yh-prompt-box">
           <label class="sr-only" for="inspirationInput">输入你的故事灵感</label>
           <textarea id="inspirationInput" placeholder="比如：“如果反派知道自己只是小说角色？”"></textarea>
+          <p class="yh-inline-error" id="yhHomeError" aria-live="polite"></p>
           <div class="yh-prompt-actions">
-            <button class="yh-mode-button" type="button">✧ AI 语润模式⌄</button>
+            <button class="yh-mode-button" type="button">AI 语境模式</button>
             <button class="yh-send-button" id="btnSendInspiration" type="button" aria-label="开始生成">→</button>
           </div>
         </div>
       </section>
       <section class="yh-section-row">
-        <div class="yh-section-head"><h2>🔥 热门标签</h2><button type="button">⟳ 换一批</button></div>
+        <div class="yh-section-head"><h2>热门标签</h2><button type="button" id="btnRefreshTags">换一批</button></div>
         <div class="yh-tag-list">
-          ${['反转剧情', '高能爽点', '强设定', '成长逆袭', '悬疑推理', '群像故事'].map((tag) => `<button class="yh-tag">${tag}</button>`).join('')}
+          ${dashboardState.loading.trends ? '<span class="yh-empty-text">正在加载趋势...</span>' : ''}
+          ${dashboardState.errors.trends ? `<span class="yh-empty-text">趋势加载失败：${escapeHtml(dashboardState.errors.trends)}</span>` : ''}
+          ${!dashboardState.loading.trends && !dashboardState.errors.trends && tags.length === 0 ? '<span class="yh-empty-text">暂无真实趋势标签。</span>' : ''}
+          ${tags.map((tag) => `<button class="yh-tag" type="button">${escapeHtml(tag)}</button>`).join('')}
         </div>
       </section>
       <section class="yh-section-row">
-        <div class="yh-section-head"><h2>⭐ 今日题材灵感精选</h2><button type="button">⟳ 换一批</button></div>
+        <div class="yh-section-head"><h2>今日题材灵感精选</h2><button type="button" id="btnRefreshRecs">换一批</button></div>
         <div class="yh-inspiration-grid">
-          ${[
-            ['时间循环：第七次重启', '主角被困在同一天，不断重启，十次失败后真相浮出水面。'],
-            ['赛博修仙：数据成道', '在科技与修真并存的未来，数据即功法，代码即飞升。'],
-            ['末世下的温柔法则', '世界崩塌，秩序消失，唯有温柔比武力更拥有力量。'],
-          ].map((item) => `
-            <article class="yh-inspiration-card">
+          ${!dashboardState.loading.trends && !dashboardState.errors.trends && inspirations.length === 0 ? '<p class="yh-empty-text">暂无真实题材灵感，请稍后刷新。</p>' : ''}
+          ${inspirations.map((item) => `
+            <button class="yh-inspiration-card" type="button" data-prompt="${escapeHtml(item.prompt || item.title || '')}">
               <div class="yh-inspiration-cover"></div>
-              <div><h3>${item[0]}</h3><p>${item[1]}</p></div>
-            </article>
+              <div><h3>${escapeHtml(item.title || '未命名灵感')}</h3><p>${escapeHtml(item.meta || item.prompt || '点击带入创作输入框。')}</p></div>
+            </button>
           `).join('')}
         </div>
       </section>
@@ -139,29 +194,30 @@ function mountHome() {
 function mountRightPanel() {
   const right = document.getElementById('sidebarRightHome');
   if (!right) return;
+  const hot = dashboardState.trends?.hot_books?.[0];
 
   right.innerHTML = `
     <div class="yh-right">
       <section class="yh-event-card">
-        <span class="pill">🔥 热门活动</span>
+        <span class="pill">热门活动</span>
         <h3>AI 写作训练营 · 第一期</h3>
-        <p>手把手教你用萤火写作创作百万字爆款小说，优秀学员将获签约机会！</p>
+        <p>手把手搭建从灵感到章节的写作流程，适合正在内测萤火写作的创作者。</p>
         <a href="#">立即报名</a>
       </section>
       <section class="yh-news-card">
-        <header><h3>🔥 今日热门创作指引</h3><button type="button">⟳ 换一批　<span>实时更新</span></button></header>
-        <article class="yh-news-item"><span class="yh-news-icon">💡</span><div><strong>如果主角获得了“预知梦”，却无法改变梦中的结局？</strong><p>1.2k 人在讨论　327 个延展梗图</p></div></article>
+        <header><h3>今日热门创作指引</h3><button type="button" id="btnRefreshTrending">换一批 <span>实时更新</span></button></header>
+        ${hot ? `<article class="yh-news-item"><span class="yh-news-icon">!</span><div><strong>${escapeHtml(hot.title)}</strong><p>${escapeHtml(hot.pop || '热度更新中')}</p></div></article>` : '<p class="yh-empty-text">暂无真实热门数据。</p>'}
       </section>
       ${[
-        ['🔔', '系统公告', '“萤火写作”网页版更新优化完成，创作更流畅。', '2 小时前'],
-        ['🎁', '创作活动', '参与“夏日故事挑战赛”，赢取限定周边！', '1 天前'],
-        ['🛡', '系统状态', '当前服务运行正常，写作体验稳定流畅。', '3 小时前'],
+        ['系统公告', '网页端新 UI 已切换为接口驱动首页。', '2 小时前'],
+        ['创作活动', '参与夏日故事挑战，赢取限定周边。', '1 天前'],
+        ['系统状态', dashboardState.errors.projects ? '项目接口暂不可用，请检查后端服务。' : '当前服务运行正常。', '刚刚']
       ].map((item) => `
         <section class="yh-news-card">
           <article class="yh-news-item">
-            <span class="yh-news-icon">${item[0]}</span>
-            <div><strong>${item[1]} <small>${item[3]}</small></strong><p>${item[2]}</p></div>
-            <span>›</span>
+            <span class="yh-news-icon">·</span>
+            <div><strong>${item[0]} <small>${item[2]}</small></strong><p>${item[1]}</p></div>
+            <span>></span>
           </article>
         </section>
       `).join('')}
@@ -169,26 +225,106 @@ function mountRightPanel() {
   `;
 }
 
-function wireHome() {
+function setHomeError(message = '') {
+  const error = document.getElementById('yhHomeError');
+  if (error) error.textContent = message;
+}
+
+async function startNewProjectFromInput() {
   const input = document.getElementById('inspirationInput');
-  document.getElementById('btnNewBook')?.addEventListener('click', () => input?.focus());
-  document.getElementById('btnSendInspiration')?.addEventListener('click', () => {
-    if (!input) return;
-    const text = input.value.trim() || '如果反派知道自己只是小说角色？';
+  const text = input?.value.trim() || '新的萤火故事';
+  const button = document.getElementById('btnSendInspiration');
+  setHomeError('');
+  if (button) button.disabled = true;
+  try {
+    await createDashboardProject({
+      title: text.length > 18 ? `${text.slice(0, 18)}...` : text,
+      format: state.format
+    });
     input.value = '';
     enterStudioMode(text);
+    await refreshDashboardHome();
+  } catch (error) {
+    setHomeError(error?.message || '新建项目失败，请确认已登录并检查后端服务。');
+    showToast(error?.message || '新建项目失败');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function wireHome() {
+  const input = document.getElementById('inspirationInput');
+  document.getElementById('btnNewBook')?.addEventListener('click', startNewProjectFromInput);
+  document.getElementById('btnSendInspiration')?.addEventListener('click', startNewProjectFromInput);
+  input?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      startNewProjectFromInput();
+    }
   });
-  document.querySelectorAll('.yh-chip, .yh-tag').forEach((button) => {
+
+  document.querySelectorAll('.yh-recent-card[data-project-id]').forEach((card) => {
+    card.addEventListener('click', async () => {
+      setHomeError('');
+      try {
+        await openDashboardProject(card.dataset.projectId);
+        enterStudioMode('');
+      } catch (error) {
+        setHomeError(error?.message || '打开项目失败。');
+      }
+    });
+  });
+
+  document.querySelectorAll('.yh-tag, .yh-inspiration-card[data-prompt]').forEach((button) => {
     button.addEventListener('click', () => {
       if (!input) return;
-      const text = button.textContent.replace(/[☻◎]/g, '').trim();
-      input.value = `围绕“${text}”生成一个有反转、有情绪张力的故事开端。`;
+      input.value = button.dataset.prompt || `围绕“${button.textContent.trim()}”生成一个有反转、有情绪张力的故事开头。`;
       input.focus();
     });
   });
+
+  document.getElementById('yhGenderGroup')?.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-gender]');
+    if (!button) return;
+    state.gender = button.dataset.gender;
+    await loadDashboardTrends(state.gender);
+    mountDashboardHome();
+  });
+
+  document.getElementById('yhFormatGroup')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-format]');
+    if (!button) return;
+    state.format = button.dataset.format;
+    mountDashboardHome();
+  });
+
+  document.getElementById('btnRefreshTags')?.addEventListener('click', async () => {
+    await loadDashboardTrends(state.gender);
+    mountDashboardHome();
+  });
+  document.getElementById('btnRefreshRecs')?.addEventListener('click', async () => {
+    await loadDashboardTrends(state.gender);
+    mountDashboardHome();
+  });
+  document.getElementById('btnRefreshTrending')?.addEventListener('click', async () => {
+    await loadDashboardTrends(state.gender);
+    mountDashboardHome();
+  });
+
+  document.getElementById('yhUserCard')?.addEventListener('click', async () => {
+    if (dashboardState.user) return;
+    try {
+      await devLoginDashboard();
+      await loadDashboardProjects();
+      mountDashboardHome();
+      showToast('已通过开发通道登录');
+    } catch (error) {
+      setHomeError(error?.message || '开发登录失败，请确认后端服务已启动。');
+    }
+  });
 }
 
-function mountDashboardHome() {
+export function mountDashboardHome() {
   mountSidebar();
   mountHome();
   mountRightPanel();
@@ -196,10 +332,25 @@ function mountDashboardHome() {
   document.body.dataset.yhRoute = document.body.dataset.yhRoute || 'home';
 }
 
+export async function refreshDashboardHome() {
+  await Promise.all([
+    loadDashboardUser(),
+    loadDashboardProjects(),
+    loadDashboardTrends(state.gender || 'female')
+  ]);
+  mountDashboardHome();
+}
+
 document.addEventListener('studio-layout-ready', () => {
-  window.setTimeout(mountDashboardHome, 0);
+  window.setTimeout(() => {
+    mountDashboardHome();
+    refreshDashboardHome();
+  }, 0);
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-  window.setTimeout(mountDashboardHome, 350);
+  window.setTimeout(() => {
+    mountDashboardHome();
+    refreshDashboardHome();
+  }, 350);
 });

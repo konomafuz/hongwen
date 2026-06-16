@@ -36,6 +36,9 @@ async def generate_text(
     if provider != "deepseek" or not settings.DEEPSEEK_API_KEY:
         return _fallback_content(prompt, mode, context), True
 
+    # 优先采用后端配置的 DEEPSEEK_MODEL，防止前端写死的 model 参数覆盖
+    actual_model = settings.DEEPSEEK_MODEL or model
+
     messages = [
         {
             "role": "system",
@@ -54,7 +57,7 @@ async def generate_text(
                     "Authorization": f"Bearer {settings.DEEPSEEK_API_KEY}",
                     "Content-Type": "application/json",
                 },
-                json={"model": model, "messages": messages, "temperature": 0.8, "max_tokens": 4000},
+                json={"model": actual_model, "messages": messages, "temperature": 0.8, "max_tokens": 4000},
             )
             response.raise_for_status()
             data = response.json()

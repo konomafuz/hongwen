@@ -60,7 +60,7 @@ export function getSectionText(chapter, sectionNum) {
 
 export function buildEmptyChapterView(chapterNum = 1, title = '') {
   return {
-    name: title || `第${chapterNum}章`,
+    name: title || `第 ${chapterNum} 章`,
     focusText: emptyWorkbenchText.noOutline,
     outline: emptyWorkbenchText.noOutline,
     body: emptyWorkbenchText.noBody,

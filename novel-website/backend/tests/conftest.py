@@ -1,12 +1,24 @@
 # -*- coding: utf-8 -*-
-import pytest
 import asyncio
-from app.database import init_db
+import os
+from pathlib import Path
+
+import pytest
+
+os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test_suite.db")
+os.environ.setdefault("SECRET_KEY", "test-secret")
+os.environ.setdefault("DISABLE_TRENDS_SCHEDULER", "1")
+os.environ.setdefault("ENABLE_DEV_LOGIN", "true")
+
+from app.database import init_db  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_database():
-    # 采用同步包裹异步的方式，绕过 pytest 9 无法原生加载 async fixture 的限制
+    db_path = Path("test_suite.db")
+    if db_path.exists():
+        db_path.unlink()
+
     loop = asyncio.get_event_loop_policy().new_event_loop()
     asyncio.set_event_loop(loop)
     try:
