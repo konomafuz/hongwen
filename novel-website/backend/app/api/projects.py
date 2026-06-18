@@ -1,15 +1,19 @@
 # -*- coding: utf-8 -*-
 import os
+from urllib.parse import quote
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.database import get_db
-from app.models.user import User
-from app.models.project import Project, ProjectStatus, ProjectMode, Chapter
-from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse
+
 from app.core.deps import get_current_active_user
+from app.database import get_db
+from app.models.project import Chapter, Project, ProjectMode, ProjectStatus
+from app.models.user import User
+from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate
 from app.services.export_service import export_to_word
+from app.services.usage_limits import consume_generation_quota
 
 router = APIRouter(prefix="/api/projects", tags=["Projects"])
 
@@ -20,9 +24,7 @@ async def list_projects(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Project)
-        .where(Project.user_id == current_user.id)
-        .order_by(Project.updated_at.desc())
+        select(Project).where(Project.user_id == current_user.id).order_by(Project.updated_at.desc())
     )
     return [ProjectResponse.model_validate(p) for p in result.scalars().all()]
 
@@ -33,14 +35,12 @@ async def create_project(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # Check free user project limit
     if current_user.role.value == "free":
         result = await db.execute(select(Project).where(Project.user_id == current_user.id))
-        existing = result.scalars().all()
-        if len(existing) >= 1:
+        if len(result.scalars().all()) >= 1:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Free users can only create 1 project. Upgrade to VIP for unlimited projects.",
+                detail="免费试用用户最多创建 1 个项目。请升级后继续创建更多项目。",
             )
 
     project = Project(
@@ -65,10 +65,7 @@ async def get_project(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Project).where(Project.id == project_id))
-    project = result.scalar_one_or_none()
-    if not project or project.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    project = await _get_owned_project(db, current_user, project_id)
     return ProjectResponse.model_validate(project)
 
 
@@ -79,11 +76,7 @@ async def update_project(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Project).where(Project.id == project_id))
-    project = result.scalar_one_or_none()
-    if not project or project.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
-
+    project = await _get_owned_project(db, current_user, project_id)
     if data.title is not None:
         project.title = data.title
     if data.status is not None:
@@ -96,7 +89,6 @@ async def update_project(
         project.writing_style = data.writing_style
     if data.workflow_id is not None:
         project.workflow_id = data.workflow_id
-
     db.add(project)
     await db.flush()
     await db.refresh(project)
@@ -109,11 +101,7 @@ async def delete_project(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Project).where(Project.id == project_id))
-    project = result.scalar_one_or_none()
-    if not project or project.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
-    
+    project = await _get_owned_project(db, current_user, project_id)
     project.status = ProjectStatus.ARCHIVED
     db.add(project)
     await db.flush()
@@ -127,11 +115,7 @@ async def restore_project(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Project).where(Project.id == project_id))
-    project = result.scalar_one_or_none()
-    if not project or project.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
-    
+    project = await _get_owned_project(db, current_user, project_id)
     project.status = ProjectStatus.DRAFTING
     db.add(project)
     await db.flush()
@@ -145,12 +129,10 @@ async def hard_delete_project(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Project).where(Project.id == project_id))
-    project = result.scalar_one_or_none()
-    if not project or project.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
-    
+    project = await _get_owned_project(db, current_user, project_id)
     await db.delete(project)
+    await db.flush()
+    return {"ok": True}
 
 
 @router.post("/{project_id}/duplicate", response_model=ProjectResponse, status_code=status.HTTP_201_CREATED)
@@ -159,11 +141,7 @@ async def duplicate_project(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Project).where(Project.id == project_id))
-    original = result.scalar_one_or_none()
-    if not original or original.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
-
+    original = await _get_owned_project(db, current_user, project_id)
     new_project = Project(
         user_id=current_user.id,
         title=f"{original.title} (副本)",
@@ -187,30 +165,27 @@ async def export_project_word(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Export project chapters to a Word document."""
-    # Verify project ownership
-    result = await db.execute(select(Project).where(Project.id == project_id))
-    project = result.scalar_one_or_none()
-    if not project or project.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
-
-    # Fetch all chapters
+    project = await _get_owned_project(db, current_user, project_id)
     ch_result = await db.execute(
-        select(Chapter)
-        .where(Chapter.project_id == project_id)
-        .order_by(Chapter.chapter_number)
+        select(Chapter).where(Chapter.project_id == project_id).order_by(Chapter.chapter_number)
     )
     chapters = ch_result.scalars().all()
+    if not chapters:
+        raise HTTPException(status_code=400, detail="当前项目还没有章节，暂时不能导出 Word。")
+    await consume_generation_quota(db, current_user)
 
-    # Generate document path
     filepath = await export_to_word(project, chapters, include_outline=include_outline)
-    filename = os.path.basename(filepath)
-
-    from urllib.parse import quote
-    encoded_filename = quote(filename)
-
+    filename = quote(os.path.basename(filepath))
     return FileResponse(
         path=filepath,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{encoded_filename}"}
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{filename}"},
     )
+
+
+async def _get_owned_project(db: AsyncSession, user: User, project_id: int) -> Project:
+    result = await db.execute(select(Project).where(Project.id == project_id))
+    project = result.scalar_one_or_none()
+    if not project or project.user_id != user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    return project

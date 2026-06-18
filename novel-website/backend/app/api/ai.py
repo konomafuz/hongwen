@@ -1,10 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.deps import get_current_active_user
 from app.database import get_db
 from app.models.user import User
 from app.schemas.ai import AIGenerateRequest, AIGenerateResponse
-from app.core.deps import get_current_active_user
 from app.services.ai_service import generate_with_deepseek
+from app.services.usage_limits import consume_generation_quota
 
 router = APIRouter(prefix="/api/ai", tags=["AI"])
 
@@ -29,7 +31,9 @@ def _merge_ai_context(data: AIGenerateRequest) -> str | None:
 async def generate_content(
     data: AIGenerateRequest,
     current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
 ):
+    await consume_generation_quota(db, current_user)
     try:
         content, usage = await generate_with_deepseek(
             prompt=data.prompt,
@@ -41,9 +45,8 @@ async def generate_content(
         )
         return AIGenerateResponse(content=content, usage=usage, fallback=False)
     except Exception:
-        fallback_content = f"[Mock AI Fallback] 为您模拟生成内容。输入提示词: {data.prompt}"
         return AIGenerateResponse(
-            content=fallback_content,
+            content=f"[内测模拟生成] 当前未配置真实 AI Key，以下仅为流程占位结果。\n\n输入提示词：{data.prompt}",
             finish_reason="stop",
             usage={"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
             fallback=True,
@@ -56,6 +59,7 @@ async def draft_chapter(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
+    await consume_generation_quota(db, current_user)
     try:
         content, usage = await generate_with_deepseek(
             prompt=data.prompt,
@@ -67,7 +71,7 @@ async def draft_chapter(
         )
         return AIGenerateResponse(content=content, usage=usage)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Draft generation failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"正文生成失败：{str(e)}")
 
 
 @router.get("/rag")
@@ -76,8 +80,9 @@ async def search_rag(
     current_user: User = Depends(get_current_active_user),
 ):
     from app.services.rag_service import search_rag
+
     try:
         results = await search_rag(q)
-        return {"results": results}
+        return {"results": results, "source": "knowledge_base" if results else "empty"}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"RAG search failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"RAG 小抄检索失败：{str(e)}")

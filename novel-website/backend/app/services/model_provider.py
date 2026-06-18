@@ -7,20 +7,21 @@ from app.config import get_settings
 
 
 def _fallback_content(prompt: str, mode: str = "continue", context: str | None = None) -> str:
-    idea = (prompt or "").strip()[:120] or "用户的小说想法"
-    context_hint = "我已参考项目上下文。" if (context or "").strip() else "当前无可用上下文。"
+    idea = (prompt or "").strip()[:120] or "用户的写作需求"
+    context_hint = "已参考项目上下文。" if (context or "").strip() else "当前没有可用上下文。"
     if mode == "review":
         return (
-            "## 自审报告\n\n"
-            "- 人物动机：主角目标明确，但转折前可以补一段内在挣扎。\n"
+            "## 内测模拟审查报告\n\n"
+            "- 人物动机：主角目标基本明确，但关键转折前可以补一段内在挣扎。\n"
             "- 节奏推进：前半段铺垫偏多，建议提前给出一次显性冲突。\n"
-            "- 表达方式：减少抽象总结，多使用动作和对话来推动。\n\n"
-            "建议下一轮在关键冲突节点增加可视化细节。"
+            "- 表达方式：减少抽象总结，多用动作和对白推动剧情。\n\n"
+            "说明：当前未配置真实 AI Key，这是内测模拟结果，不能作为正式生成质量判断。"
         )
     return (
         f"{context_hint}\n\n"
-        f"基于“{idea}”，建议先明确主线冲突、人物关系与阶段性目标，"
-        "再进入章节写作，以保证长篇连载的一致性。"
+        f"基于“{idea}”，建议先明确主线冲突、人物关系与阶段目标，再进入章节写作，"
+        "以保证长篇连载的一致性。\n\n"
+        "说明：当前未配置真实 AI Key，这是内测模拟结果，不能作为正式生成质量判断。"
     )
 
 
@@ -31,14 +32,12 @@ async def generate_text(
     context: str | None = None,
     provider: str = "deepseek",
     model: str = "deepseek-chat",
- ) -> tuple[str, bool]:
+) -> tuple[str, bool]:
     settings = get_settings()
     if provider != "deepseek" or not settings.DEEPSEEK_API_KEY:
         return _fallback_content(prompt, mode, context), True
 
-    # 优先采用后端配置的 DEEPSEEK_MODEL，防止前端写死的 model 参数覆盖
     actual_model = settings.DEEPSEEK_MODEL or model
-
     messages = [
         {
             "role": "system",

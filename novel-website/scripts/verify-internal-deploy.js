@@ -3,25 +3,19 @@ const frontendUrl = (process.env.FRONTEND_URL || process.argv[3] || '').replace(
 const forbiddenLocalhost = ['http://localhost', '3000'].join(':');
 
 function requireUrl(value, name) {
-  if (!value) {
-    throw new Error(`${name} is required`);
-  }
+  if (!value) throw new Error(`${name} is required`);
   return value;
 }
 
 async function getText(url) {
   const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`${url} returned ${response.status}`);
-  }
+  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
   return response.text();
 }
 
 async function getJson(url) {
   const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`${url} returned ${response.status}`);
-  }
+  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
   return response.json();
 }
 
@@ -44,8 +38,8 @@ async function main() {
     console.log('OK homepage internal links');
 
     const mockPay = await getText(`${frontendUrl}/mock-alipay.html`);
-    if (!mockPay.includes('内测模拟开通')) {
-      throw new Error('Mock payment page does not disclose internal simulated activation');
+    if (!mockPay.includes('内测模拟激活') || !mockPay.includes('不会发起真实扣款')) {
+      throw new Error('Mock payment page does not clearly disclose internal simulated activation');
     }
     console.log('OK mock payment disclosure');
   }

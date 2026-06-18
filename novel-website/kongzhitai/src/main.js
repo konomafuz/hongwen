@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    萤火写作 · App Entry & Bootstrapper (ES Module)
    ========================================================================== */
 
@@ -339,283 +339,65 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
   const body = document.body;
   const cinematicLoader = document.getElementById('cinematicLoader');
   const morphLoaderText = document.getElementById('morphLoaderText');
-
-  // 1. Exit homepage view with smooth animation (left sidebar stays visible)
   const homepageView = document.getElementById('viewHomepage');
+
   if (homepageView && homepageView.classList.contains('active')) {
     homepageView.classList.remove('active');
     homepageView.classList.add('exit');
   }
 
-  // 2. Brief delay for exit animation, then show content-area loader
   setTimeout(async () => {
     if (homepageView) homepageView.classList.remove('exit');
-
-    // 3. Show constrained loader (now inside .editor-scroll-view, sidebar stays visible)
     if (cinematicLoader) {
       cinematicLoader.classList.add('active');
-      if (isDemoProject) {
-        morphLoaderText.textContent = 'AI 正在载入历史手稿...';
-      } else {
-        morphLoaderText.textContent = 'AI 正在深度解析故事脑洞...';
-      }
-      morphLoaderText.textContent = '正在加载项目与章节...';
+      if (morphLoaderText) morphLoaderText.textContent = '正在加载项目与章节...';
     }
 
-    // 4. Async project database load
     try {
       if (isDemoProject) {
-        if (projectType === 'scifi') {
-          await selectProjectByGenre('scifi', '废土拾荒：我的属性无限爆');
-        } else {
-          await selectProjectByGenre('romance', '她重生后，决定毁灭最爱她的人');
-        }
-      } else if (inspirationText !== '') {
-        const title = `灵感: ${inspirationText.slice(0, 10)}...`;
+        const fallbackTitle = projectType === 'scifi' ? '男频新项目' : '女频新项目';
+        await selectProjectByGenre(projectType === 'scifi' ? 'scifi' : 'romance', fallbackTitle);
+      } else if (inspirationText) {
+        const title = `灵感：${inspirationText.slice(0, 12)}${inspirationText.length > 12 ? '...' : ''}`;
         await selectProjectByGenre(state.gender === 'male' ? 'scifi' : 'romance', title);
+      } else if (state.activeProjectId) {
+        await loadProjectData(state.activeProjectId, state.gender);
       } else {
-        if (!state.activeProjectId) {
-          throw new Error('No active project selected.');
-        } else {
-          await loadProjectData(state.activeProjectId, state.gender);
-        }
+        throw new Error('请先选择或创建一个项目。');
       }
     } catch (err) {
-      if (!ENABLE_MOCK_FALLBACK) {
-        console.error('[mode=strict] Studio project load failed; mock fallback disabled.', err);
-        if (cinematicLoader) cinematicLoader.classList.remove('active');
-        if (homepageView) homepageView.classList.add('active');
-        showToast('后端不可用或项目加载失败，请登录后重试。');
-        return;
-      }
-      console.warn('[mode=mock] Studio project load failed, falling back to local mocks', err);
+      console.error('写作台项目加载失败：', err);
+      if (cinematicLoader) cinematicLoader.classList.remove('active');
+      if (homepageView) homepageView.classList.add('active');
+      showToast(err.message || '项目加载失败，请登录后重试。');
+      return;
     }
 
     setTimeout(() => {
-      // 4. Hide loader
-      if (cinematicLoader) {
-        cinematicLoader.classList.remove('active');
-      }
+      if (cinematicLoader) cinematicLoader.classList.remove('active');
 
-      // 5. Set layout class on body
       body.classList.remove('layout-mode-home');
       body.classList.add('layout-mode-studio');
       body.classList.add('layout-mode-writing');
       body.classList.add('left-sidebar-collapsed');
 
-      // 6. Activate Studio default Workspace View
       switchView('viewWorkspace');
       document.dispatchEvent(new CustomEvent('dashboard-context-refresh'));
-
-      // 7. Active section 2.1 by default in Left Sidebar Tree
-      document.querySelectorAll('.body-node').forEach(n => n.classList.remove('active'));
-      const defaultNode = document.querySelector(`.body-node[data-section="${state.gender === 'male' ? '1.1' : '2.1'}"]`);
-      if (defaultNode) defaultNode.classList.add('active');
-      
-      // If clicking a demo project card
-      if (isDemoProject) {
-        if (projectType === 'scifi') {
-          // Switch to SciFi project content
-          toggleGender('male');
-          const storyGenreSelect = document.getElementById('storyGenreSelect');
-          const storyAudienceSelect = document.getElementById('storyAudienceSelect');
-          if (storyGenreSelect) storyGenreSelect.value = 'scifi_wasteland';
-          if (storyAudienceSelect) storyAudienceSelect.value = 'male_16_30';
-          document.getElementById('storyTitle').textContent = '废土拾荒：我的属性无限爆';
-          
-          document.getElementById('focusChapterName').textContent = '卷一 · 废土重整 · 1.1 属性拾荒者';
-          document.getElementById('focusTextContent').textContent = '林凡在废墟中翻找过往文明遗物，突见一道白色光团，面板提示属性加成。';
-          document.getElementById('focusMoodBadge').textContent = '冷峻·探索';
-          document.getElementById('focusConflictBadge').textContent = '65%';
-          
-          // Rebuild initial chat for SciFi
-          document.getElementById('chatThread').innerHTML = `
-            <div class="chat-bubble agent-message">
-              <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
-              <div class="message-body">
-                <p class="message-text">欢迎加载废土题材小说《废土拾荒：我的属性无限爆》协同创作工作台。接下来您的第一步行动是什么？</p>
-                <span class="message-time">12:30</span>
-                <div class="branch-choices-grid">
-                  <div class="branch-choice-card" data-choice="A">
-                    <div class="choice-letter">A</div>
-                    <h4 class="choice-title">吸收光团</h4>
-                    <p class="choice-desc">林凡上前直接碰触吸收光团，当即完成属性觉醒，获得机体源力。</p>
-                    <div class="choice-effects">
-                      <span class="effect-header">可能影响:</span>
-                      <ul>
-                        <li>能力觉醒 +15%</li>
-                        <li>危险指数 +10%</li>
-                      </ul>
-                    </div>
-                  </div>
-                  <div class="branch-choice-card" data-choice="B">
-                    <div class="choice-letter">B</div>
-                    <h4 class="choice-title">潜伏观察</h4>
-                    <p class="choice-desc">怀疑是高辐射变异陷阱，林凡选择潜伏在一块钛合金板后进行观察。/p>
-                    <div class="choice-effects">
-                      <span class="effect-header">可能影响:</span>
-                      <ul>
-                        <li>稳健程度 +20%</li>
-                        <li>计划节奏 -10%</li>
-                      </ul>
-                    </div>
-                  </div>
-                  <div class="branch-choice-card" data-choice="C">
-                    <div class="choice-letter">C</div>
-                    <h4 class="choice-title">用作诱饵</h4>
-                    <p class="choice-desc">正好有一只荒原黑鬣蜥经过，试图将其驱赶至光团处进行物理试探。</p>
-                    <div class="choice-effects">
-                      <span class="effect-header">可能影响:</span>
-                      <ul>
-                        <li>智斗值 +25%</li>
-                        <li>遭遇战爆发率 +30%</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-          import('./editor.js').then(mod => mod.bindChoiceCards());
-        } else {
-          // Switch back to default Romance
-          toggleGender('female');
-          const storyGenreSelect = document.getElementById('storyGenreSelect');
-          const storyAudienceSelect = document.getElementById('storyAudienceSelect');
-          if (storyGenreSelect) storyGenreSelect.value = 'romance_revenge';
-          if (storyAudienceSelect) storyAudienceSelect.value = 'female_18_35';
-          document.getElementById('storyTitle').textContent = '她重生后，决定毁灭最爱她的人';
-          
-          document.getElementById('focusChapterName').textContent = '第二章 · 决意复仇 · 2.1 夜色中的对话';
-          document.getElementById('focusTextContent').textContent = '林晚在雨夜与顾沉再次相遇，眼神里藏着恨意，却仍有一丝动摇。';
-          document.getElementById('focusMoodBadge').textContent = '压抑·挣扎';
-          document.getElementById('focusConflictBadge').textContent = '72%';
-          
-          // Rebuild initial chat
-          document.getElementById('chatThread').innerHTML = `
-            <div class="chat-bubble agent-message">
-              <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
-              <div class="message-body">
-                <p class="message-text">基于当前故事进展，我建议接下来的情节走向可以从以下三个方向发展，您更倾向于哪一个？</p>
-                <span class="message-time">10:24</span>
-                <div class="branch-choices-grid">
-                  <div class="branch-choice-card" data-choice="A">
-                    <div class="choice-letter">A</div>
-                    <h4 class="choice-title">情感试探</h4>
-                    <p class="choice-desc">林晚试图探底过去的态度，试图从他的反应中找到复仇的突破口。/p>
-                    <div class="choice-effects">
-                      <span class="effect-header">可能影响:</span>
-                      <ul>
-                        <li>关系张力 ↑/li>
-                        <li>复仇计划推进 +20%</li>
-                        <li>情感动摇风险 +15%</li>
-                      </ul>
-                    </div>
-                  </div>
-                  <div class="branch-choice-card" data-choice="B">
-                    <div class="choice-letter">B</div>
-                    <h4 class="choice-title">直接施压</h4>
-                    <p class="choice-desc">林晚直接揭露过去的真相，给顾沉造成强烈的心理冲击。/p>
-                    <div class="choice-effects">
-                      <span class="effect-header">可能影响:</span>
-                      <ul>
-                        <li>冲突强度 ↑↑</li>
-                        <li>关系破裂风险 +30%</li>
-                        <li>复仇计划推进 +35%</li>
-                      </ul>
-                    </div>
-                  </div>
-                  <div class="branch-choice-card" data-choice="C">
-                    <div class="choice-letter">C</div>
-                    <h4 class="choice-title">暂时退让</h4>
-                    <p class="choice-desc">林晚选择暂时隐藏真实意图，以退为进，等待更好的时机。</p>
-                    <div class="choice-effects">
-                      <span class="effect-header">可能影响:</span>
-                      <ul>
-                        <li>复仇计划推进 +10%</li>
-                        <li>情感动摇风险 -10%</li>
-                        <li>后续爆发力 ↑/li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-          import('./editor.js').then(mod => mod.bindChoiceCards());
-        }
-      }
-      
-      // If entering through input box custom text
-      if (inspirationText !== '') {
-        // Build initial chat custom
-        const generatedIntro = `基于您的核心灵感「${inspirationText}」，AI 已自动生成了这一章的基础情节走向规划。`;
-        document.getElementById('focusChapterName').textContent = '新章节 · 创作灵感导入';
-        document.getElementById('focusTextContent').textContent = `林晚决定开启全新篇章：${inspirationText}。在这场较量中，她的计划开始发芽。`;
-        
-        document.getElementById('chatThread').innerHTML = `
-          <div class="chat-bubble agent-message">
-            <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
-            <div class="message-body">
-              <p class="message-text">${generatedIntro}<br><br>为您推荐接下来的演绎支点卡片：/p>
-              <span class="message-time">刚刚</span>
-              <div class="branch-choices-grid">
-                <div class="branch-choice-card" data-choice="A">
-                  <div class="choice-letter">A</div>
-                  <h4 class="choice-title">商战交锋</h4>
-                  <p class="choice-desc">围绕这一举措直接展开集团会议室博弈，强硬压制反对元老。/p>
-                  <div class="choice-effects">
-                    <span class="effect-header">可能影响:</span>
-                    <ul>
-                      <li>商业掌控度 +35%</li>
-                      <li>节奏速度 +20%</li>
-                    </ul>
-                  </div>
-                </div>
-                <div class="branch-choice-card" data-choice="B">
-                  <div class="choice-letter">B</div>
-                  <h4 class="choice-title">私人晚宴</h4>
-                  <p class="choice-desc">在接下来的高规格私人晚宴上实施你的战术，营造意外。</p>
-                  <div class="choice-effects">
-                    <span class="effect-header">可能影响:</span>
-                    <ul>
-                      <li>人物冲突 ↑</li>
-                      <li>危险指数 +25%</li>
-                    </ul>
-                  </div>
-                </div>
-                <div class="branch-choice-card" data-choice="C">
-                  <div class="choice-letter">C</div>
-                  <h4 class="choice-title">情感突破</h4>
-                  <p class="choice-desc">通过顾沉对你的偏执，使他在该指令上不得不签字放行。/p>
-                  <div class="choice-effects">
-                    <span class="effect-header">可能影响:</span>
-                    <ul>
-                      <li>情感张力 +30%</li>
-                      <li>防备度 -40%</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-        import('./editor.js').then(mod => mod.bindChoiceCards());
-      }
-      
-      showToast('已成功进入 Agent 智能创作协同空间。');
       repairStudioCopy({ inspirationText, projectType });
-      import('./editor.js').then(mod => mod.bindChoiceCards());
-      showToast('已进入 Agent 智能创作协同空间。');
-      state.stateStack = []; // Clear stack for new session
+      import('./editor.js').then((mod) => {
+        mod.initEditor?.(state, { showToast });
+        mod.bindChoiceCards?.();
+      });
+
+      state.stateStack = [];
       const btnUndo = document.getElementById('btnUndo');
       if (btnUndo) btnUndo.disabled = true;
       const btnRedo = document.getElementById('btnRedo');
       if (btnRedo) btnRedo.disabled = true;
-    }, 1000);
+      showToast('已进入 Agent 写作台。');
+    }, 600);
   }, 220);
 }
-
 export function enterHomepageMode() {
   const body = document.body;
   body.classList.remove('layout-mode-studio');
@@ -627,7 +409,7 @@ export function enterHomepageMode() {
 }
 
 // ==========================================================================
-// 3. Homepage Sub-Renders (棣栭〉寰皬娓叉煋鍣?
+// 3. Homepage Sub-Renders
 // ==========================================================================
 
 // Mappings from tag keywords to rich creative prompts
@@ -649,17 +431,17 @@ async function refreshHomepageTrends(gender) {
 async function refreshHomepageFromBackend(button) {
   animateRefreshButton(button);
   button.disabled = true;
-  showToast('Refreshing trending data...');
+  showToast('正在刷新趋势数据...');
 
   try {
     await refreshHomepageTrends(state.gender);
     renderTrendingList(state.gender);
     renderHomepageCards(state.gender);
     renderHomepageTags(state.gender);
-    showToast('Trending data updated from backend');
+    showToast('趋势数据已更新。');
   } catch (err) {
     console.warn('Failed to refresh homepage trends from backend.', err);
-    showToast('Trend refresh failed. Current recommendations are kept.');
+    showToast('趋势刷新失败，请稍后重试。');
   } finally {
     button.disabled = false;
   }
@@ -701,7 +483,7 @@ const renderHomepageTags = (gender) => {
     btn.textContent = `# ${cleanTag}`;
     
     btn.addEventListener('click', () => {
-      const promptText = tagPrompts[cleanTag] || `写一个关于${cleanTag}的故事，要求剧情精彩、节奏紧凑。`;
+      const promptText = tagPrompts[cleanTag] || `写一个关于「${cleanTag}」的故事，要求剧情清晰、节奏紧凑。`;
       fillHomepageInput(promptText);
     });
     
@@ -870,7 +652,7 @@ const animateRefreshButton = (button) => {
 };
 
 // ==========================================================================
-// 4. Document Bootstrapper Loader (椤甸潰DOM鍒濆鍖栫粦瀹?
+// 4. Document Bootstrapper Loader
 // ==========================================================================
 
 function initApp() {
@@ -994,7 +776,7 @@ function initApp() {
       } else if (route === 'conflicts') {
         switchView('viewConflicts');
         renderConflicts();
-        showToast('鈿?宸茶浇鍏ユ晠浜嬪啿绐佹洸绾垮強浜嬩欢琛紒');
+        showToast('已加载故事冲突曲线与事件表。');
       } else if (route === 'emotions') {
         switchView('viewEmotions');
         renderEmotions();
@@ -1151,8 +933,7 @@ function initApp() {
     storyTitleEl.addEventListener('blur', () => {
       const newTitle = storyTitleEl.textContent.trim();
       if (newTitle) {
-        showToast(`📄 书名已更新为：${newTitle}`);
-        // Optionally update mock database state
+        showToast(`书名已更新为：${newTitle}`);
         state.activeProjectName = newTitle;
       }
     });
@@ -1169,7 +950,7 @@ function initApp() {
     btnSendInspiration.addEventListener('click', () => {
       const text = inspirationInput.value.trim();
       if (text === '') {
-        showToast('⚠️ 请输入您的故事开头脑洞！');
+        showToast('请输入你的故事开头或创作灵感。');
         return;
       }
       enterStudioMode(text);
@@ -1337,5 +1118,3 @@ if (window.StoryStudio && window.StoryStudio.layoutReady) {
     }
   });
 }
-
-

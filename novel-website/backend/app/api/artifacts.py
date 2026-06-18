@@ -51,12 +51,8 @@ async def confirm_artifact(
     selected_key = _resolve_selected_key(artifact, payload.candidate_key if payload else None)
 
     artifact.status = "confirmed"
-    artifact.meta = {
-        **(artifact.meta or {}),
-        "selected_candidate": selected_key,
-        "selected_content": selected_content,
-    }
-
+    artifact.content = selected_content
+    artifact.meta = {**(artifact.meta or {}), "selected_candidate": selected_key, "selected_content": selected_content}
     await _write_artifact_to_project(session, artifact, selected_content)
     await _add_revision(session, artifact, "confirmed", "user", selected_content)
     await mark_approval_decision(
@@ -67,16 +63,14 @@ async def confirm_artifact(
         decision_note="confirmed by user",
     )
 
-    source_run = None
-    if artifact.run_id:
-        source_run = await session.get(AgentRun, artifact.run_id)
-        if source_run:
-            source_run.status = "completed"
-            source_run.output = {
-                **(source_run.output or {}),
-                "confirmed_artifact_id": artifact.id,
-                "selected_candidate": selected_key,
-            }
+    source_run = await session.get(AgentRun, artifact.run_id) if artifact.run_id else None
+    if source_run:
+        source_run.status = "completed"
+        source_run.output = {
+            **(source_run.output or {}),
+            "confirmed_artifact_id": artifact.id,
+            "selected_candidate": selected_key,
+        }
 
     auto_next_run = await _auto_continue_after_confirmation(
         session=session,
@@ -100,7 +94,7 @@ async def select_artifact_candidate(
     user: User = Depends(get_current_user),
 ) -> ArtifactOut:
     if not payload.candidate_key:
-        raise HTTPException(status_code=400, detail="candidate_key is required for select")
+        raise HTTPException(status_code=400, detail="多候选产物必须提供 candidate_key。")
     return await confirm_artifact(artifact_id, payload, session, user)
 
 
@@ -122,13 +116,12 @@ async def reject_artifact(
         selected_candidate=None,
         decision_note=payload.feedback,
     )
-    if artifact.run_id:
-        run = await session.get(AgentRun, artifact.run_id)
-        if run:
-            run.status = "needs_revision"
-            run.error = payload.feedback
 
     source_run = await session.get(AgentRun, artifact.run_id) if artifact.run_id else None
+    if source_run:
+        source_run.status = "needs_revision"
+        source_run.error = payload.feedback
+
     rerun = await _auto_rewrite_after_rejection(
         session=session,
         user=user,
@@ -153,21 +146,19 @@ async def patch_artifact(
 ) -> ArtifactOut:
     artifact = await _get_owned_artifact(session, user, artifact_id)
     meta = artifact.meta or {}
-    selection_mode = str(meta.get("selection_mode", "single"))
-    if selection_mode != "single":
-        raise HTTPException(status_code=400, detail="Patch edit only supports single-selection artifacts")
+    if str(meta.get("selection_mode", "single")) != "single":
+        raise HTTPException(status_code=400, detail="局部改写仅支持单一产物。")
     if artifact.status != "pending_confirmation":
-        raise HTTPException(status_code=400, detail="Patch edit only supports pending_confirmation artifacts")
+        raise HTTPException(status_code=400, detail="局部改写仅支持待确认产物。")
 
     content = _current_effective_content(artifact)
     start = int(payload.start_offset)
     end = int(payload.end_offset)
     if start < 0 or end <= start or end > len(content):
-        raise HTTPException(status_code=400, detail="Invalid patch range")
-
+        raise HTTPException(status_code=400, detail="改写范围无效。")
     selected = content[start:end]
     if selected != payload.selected_text:
-        raise HTTPException(status_code=409, detail="Selected text does not match artifact content at range")
+        raise HTTPException(status_code=409, detail="选中文本与当前产物内容不一致，请刷新后重试。")
 
     rewritten = await _rewrite_selected_text(
         session=session,
@@ -175,9 +166,7 @@ async def patch_artifact(
         instruction=payload.instruction,
         selected_text=payload.selected_text,
     )
-    rewritten = rewritten.strip() or payload.selected_text
-    patched = f"{content[:start]}{rewritten}{content[end:]}"
-
+    patched = f"{content[:start]}{(rewritten.strip() or selected)}{content[end:]}"
     patch_count = int(meta.get("patch_count", 0) or 0)
     artifact.content = patched
     artifact.meta = {
@@ -222,8 +211,6 @@ async def _auto_continue_after_confirmation(
         "book_type": (artifact.meta or {}).get("book_type") or getattr(project, "book_type", "female_novel"),
         "writing_style": (artifact.meta or {}).get("writing_style") or getattr(project, "writing_style", "modern_romance"),
     }
-    provider = source_run.provider if source_run else "deepseek"
-    model = source_run.model if source_run else "deepseek-chat"
     run, next_artifact, assistant_text, _approval = await execute_agent_run(
         session=session,
         project=project,
@@ -231,8 +218,8 @@ async def _auto_continue_after_confirmation(
         instruction=instruction,
         requested_step=None,
         input_payload=input_payload,
-        provider=provider,
-        model=model,
+        provider=source_run.provider if source_run else "deepseek",
+        model=source_run.model if source_run else "deepseek-chat",
     )
     if conversation:
         session.add(
@@ -273,8 +260,6 @@ async def _auto_rewrite_after_rejection(
         "book_type": (artifact.meta or {}).get("book_type") or getattr(project, "book_type", "female_novel"),
         "writing_style": (artifact.meta or {}).get("writing_style") or getattr(project, "writing_style", "modern_romance"),
     }
-    provider = source_run.provider if source_run else "deepseek"
-    model = source_run.model if source_run else "deepseek-chat"
     run, next_artifact, assistant_text, _approval = await execute_agent_run(
         session=session,
         project=project,
@@ -282,8 +267,8 @@ async def _auto_rewrite_after_rejection(
         instruction=instruction,
         requested_step=step_key,
         input_payload=input_payload,
-        provider=provider,
-        model=model,
+        provider=source_run.provider if source_run else "deepseek",
+        model=source_run.model if source_run else "deepseek-chat",
     )
     if conversation:
         session.add(
@@ -311,22 +296,19 @@ async def _rewrite_selected_text(
     selected_text: str,
 ) -> str:
     source_run = await session.get(AgentRun, artifact.run_id) if artifact.run_id else None
-    provider = source_run.provider if source_run else "deepseek"
-    model = source_run.model if source_run else "deepseek-chat"
-    chapter_number = (artifact.meta or {}).get("chapter_number", 1)
     prompt = (
         "你是小说文本编辑助手。请仅重写【原片段】，并严格遵守【改写要求】。"
         "只输出改写后的片段，不要解释，不要输出标题。\n\n"
         f"【改写要求】\n{instruction}\n\n"
         f"【原片段】\n{selected_text}\n\n"
-        f"【上下文】\nartifact_kind={artifact.kind}, chapter_number={chapter_number}"
+        f"【上下文】\nartifact_kind={artifact.kind}, chapter_number={(artifact.meta or {}).get('chapter_number', 1)}"
     )
     rewritten, _fallback = await generate_text(
         prompt,
         mode="continue",
         context=artifact.content[:1200],
-        provider=provider,
-        model=model,
+        provider=source_run.provider if source_run else "deepseek",
+        model=source_run.model if source_run else "deepseek-chat",
     )
     return rewritten
 
@@ -359,29 +341,26 @@ async def _get_owned_artifact(session: AsyncSession, user: User, artifact_id: st
 
 
 def _resolve_selected_content(artifact: Artifact, candidate_key: str | None) -> str:
-    selection_mode = (artifact.meta or {}).get("selection_mode", "single")
-    if selection_mode != "multi_choice":
+    if (artifact.meta or {}).get("selection_mode", "single") != "multi_choice":
         return artifact.content
-    candidates = (artifact.meta or {}).get("candidates", [])
     if not candidate_key:
-        raise HTTPException(status_code=400, detail="candidate_key is required for multi-choice artifact")
-    for item in candidates:
+        raise HTTPException(status_code=400, detail="多候选产物必须提供 candidate_key。")
+    for item in (artifact.meta or {}).get("candidates", []):
         if str(item.get("key")).upper() == str(candidate_key).upper():
             return str(item.get("content") or "")
-    raise HTTPException(status_code=400, detail="Invalid candidate_key")
+    raise HTTPException(status_code=400, detail="candidate_key 无效。")
 
 
 def _resolve_selected_key(artifact: Artifact, candidate_key: str | None) -> str | None:
     if (artifact.meta or {}).get("selection_mode") != "multi_choice":
         return None
     if not candidate_key:
-        raise HTTPException(status_code=400, detail="candidate_key is required for multi-choice artifact")
+        raise HTTPException(status_code=400, detail="多候选产物必须提供 candidate_key。")
     return candidate_key.upper()
 
 
 def _current_effective_content(artifact: Artifact) -> str:
-    selected = (artifact.meta or {}).get("selected_content")
-    return str(selected or artifact.content)
+    return str((artifact.meta or {}).get("selected_content") or artifact.content)
 
 
 async def _add_revision(
@@ -391,14 +370,11 @@ async def _add_revision(
     author_role: str,
     content: str,
 ) -> None:
-    result = await session.execute(
-        select(func.count(ArtifactRevision.id)).where(ArtifactRevision.artifact_id == artifact.id)
-    )
-    next_version = int(result.scalar_one()) + 1
+    result = await session.execute(select(func.count(ArtifactRevision.id)).where(ArtifactRevision.artifact_id == artifact.id))
     session.add(
         ArtifactRevision(
             artifact_id=artifact.id,
-            version_number=next_version,
+            version_number=int(result.scalar_one()) + 1,
             content=content,
             change_note=note,
             author_role=author_role,
@@ -422,18 +398,19 @@ async def _write_artifact_to_project(session: AsyncSession, artifact: Artifact, 
         settings.raw_content = _upsert_markdown_section(settings.raw_content or "", section_title, selected_content)
         if kind == "volume_outline":
             await _sync_volumes_from_outline(session, artifact.project_id, selected_content)
-    elif kind in {"chapter_outline", "chapter_final", "draft"}:
+        return
+
+    if kind in {"chapter_outline", "draft", "chapter_final"}:
         chapter_number = int((artifact.meta or {}).get("chapter_number", 1))
         result = await session.execute(
             select(Chapter).where(Chapter.project_id == artifact.project_id, Chapter.chapter_number == chapter_number)
         )
         chapter = result.scalar_one_or_none()
-        title = f"第{chapter_number}章"
         if not chapter:
             chapter = Chapter(
                 project_id=artifact.project_id,
                 chapter_number=chapter_number,
-                title=title,
+                title=f"第 {chapter_number} 章",
                 content="",
                 status="outline",
             )
@@ -452,8 +429,7 @@ async def _write_artifact_to_project(session: AsyncSession, artifact: Artifact, 
 
 
 async def _sync_volumes_from_outline(session: AsyncSession, project_id: int | str, content: str) -> None:
-    volume_blocks = _parse_volume_blocks(content)
-    for item in volume_blocks:
+    for item in _parse_volume_blocks(content):
         result = await session.execute(
             select(Volume).where(Volume.project_id == project_id, Volume.volume_number == item["volume_number"])
         )
@@ -474,38 +450,34 @@ async def _sync_volumes_from_outline(session: AsyncSession, project_id: int | st
 def _parse_volume_blocks(content: str) -> list[dict]:
     lines = content.splitlines()
     headers: list[tuple[int, str, int]] = []
-    pattern = re.compile(r"^\s{0,3}(?:#{1,4}\s*)?(?:第?\s*([一二三四五六七八九十\d]+)\s*[卷部]|卷\s*([一二三四五六七八九十\d]+))[:：\s]*(.*)$")
+    pattern = re.compile(r"^\s{0,3}(?:#{1,4}\s*)?(?:第\s*([一二三四五六七八九十\d]+)\s*[卷部]|卷\s*([一二三四五六七八九十\d]+))[:：\s]*(.*)$")
     for index, line in enumerate(lines):
         match = pattern.match(line.strip())
-        if match:
-            raw_num = match.group(1) or match.group(2)
-            num = _cn_number_to_int(raw_num) or len(headers) + 1
-            title_tail = (match.group(3) or "").strip(" #:-：")
-            title = title_tail or f"第{num}卷"
-            headers.append((index, title, num))
+        if not match:
+            continue
+        raw_num = match.group(1) or match.group(2)
+        number = _cn_number_to_int(raw_num) or len(headers) + 1
+        title = (match.group(3) or "").strip(" #:-：") or f"第 {number} 卷"
+        headers.append((index, title, number))
     if not headers:
-        return [{
-            "volume_number": 1,
-            "volume_title": "第一卷",
-            "summary": content.strip(),
-            "chapters_estimated": _estimate_chapter_count(content),
-        }]
+        return [{"volume_number": 1, "volume_title": "第一卷", "summary": content.strip(), "chapters_estimated": 0}]
     blocks = []
-    for pos, (start, title, num) in enumerate(headers):
+    for pos, (start, title, number) in enumerate(headers):
         end = headers[pos + 1][0] if pos + 1 < len(headers) else len(lines)
         summary = "\n".join(lines[start + 1:end]).strip()
-        blocks.append({
-            "volume_number": num,
-            "volume_title": title,
-            "summary": summary,
-            "chapters_estimated": _estimate_chapter_count(summary),
-        })
+        blocks.append(
+            {
+                "volume_number": number,
+                "volume_title": title,
+                "summary": summary,
+                "chapters_estimated": _estimate_chapter_count(summary),
+            }
+        )
     return blocks
 
 
 def _estimate_chapter_count(text: str) -> int:
-    matches = re.findall(r"第\s*[一二三四五六七八九十\d]+\s*章|章节|章纲", text)
-    return max(0, len(matches))
+    return len(re.findall(r"第\s*[一二三四五六七八九十\d]+\s*章|章节|章纲", text))
 
 
 def _cn_number_to_int(value: str | None) -> int | None:
@@ -524,18 +496,11 @@ def _cn_number_to_int(value: str | None) -> int | None:
 
 def _upsert_markdown_section(raw: str, section_title: str, content: str) -> str:
     marker = f"## {section_title}"
-    section_block = f"{marker}\n\n{content.strip()}\n"
+    block = f"{marker}\n\n{content.strip()}\n"
     if marker not in raw:
-        if raw.strip():
-            return f"{raw.rstrip()}\n\n{section_block}".strip() + "\n"
-        return section_block
-
-    parts = raw.split(marker, 1)
-    prefix = parts[0].rstrip()
-    suffix = parts[1]
+        return f"{raw.rstrip()}\n\n{block}".strip() + "\n" if raw.strip() else block
+    prefix, suffix = raw.split(marker, 1)
     next_header_pos = suffix.find("\n## ")
     tail = suffix[next_header_pos + 1 :] if next_header_pos >= 0 else ""
-    merged = f"{prefix}\n\n{section_block}"
-    if tail.strip():
-        merged = f"{merged}\n{tail.strip()}\n"
-    return merged
+    merged = f"{prefix.rstrip()}\n\n{block}"
+    return f"{merged}\n{tail.strip()}\n" if tail.strip() else merged

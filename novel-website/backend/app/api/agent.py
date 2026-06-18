@@ -22,6 +22,7 @@ from app.schemas.common import (
     MessageOut,
 )
 from app.services.agent_runtime import execute_agent_run
+from app.services.usage_limits import consume_generation_quota
 from app.services.workflows import get_workflow
 
 
@@ -35,6 +36,7 @@ async def agent_chat(
     user: User = Depends(get_current_user),
 ) -> AgentChatResponse:
     project = await _get_project(session, user, payload.project_id)
+    await consume_generation_quota(session, user)
     conversation = await _get_or_create_conversation(session, user, project, payload.conversation_id, payload.message)
     user_message = Message(conversation_id=conversation.id, role="user", content=payload.message)
     session.add(user_message)
@@ -94,6 +96,7 @@ async def create_agent_run(
     user: User = Depends(get_current_user),
 ) -> AgentRunOut:
     project = await _get_project(session, user, payload.project_id)
+    await consume_generation_quota(session, user)
     conversation = None
     if payload.conversation_id:
         conversation = await _get_conversation(session, user, payload.conversation_id)
