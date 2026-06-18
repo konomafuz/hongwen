@@ -32,6 +32,10 @@ class Project(Base):
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     mode: Mapped[ProjectMode] = mapped_column(Enum(ProjectMode), default=ProjectMode.GUIDE, nullable=False)
     status: Mapped[ProjectStatus] = mapped_column(Enum(ProjectStatus), default=ProjectStatus.DRAFTING, nullable=False)
+    book_type: Mapped[str] = mapped_column(String(50), default="female_novel", nullable=False)
+    format: Mapped[str] = mapped_column(String(50), default="novel", nullable=False)
+    writing_style: Mapped[str] = mapped_column(String(80), default="modern_romance", nullable=False)
+    workflow_id: Mapped[str] = mapped_column(String(120), default="official_guided_novel", nullable=False)
     word_count: Mapped[int] = mapped_column(default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
@@ -41,6 +45,10 @@ class Project(Base):
     tags = relationship("ProjectTags", back_populates="project", uselist=False, cascade="all, delete-orphan")
     volumes = relationship("Volume", back_populates="project", cascade="all, delete-orphan", order_by="Volume.volume_number")
     chapters = relationship("Chapter", back_populates="project", cascade="all, delete-orphan", order_by="Chapter.chapter_number")
+
+    @property
+    def genre(self) -> str:
+        return self.book_type
 
     def __repr__(self):
         return f"<Project(id={self.id}, title={self.title})>"

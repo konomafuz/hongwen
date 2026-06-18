@@ -27,6 +27,10 @@ class WorkflowDefinition(Base, TimestampMixin):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     content_type: Mapped[str] = mapped_column(String(40), default="novel", nullable=False)
     is_official: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    book_types: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    intervention_mode: Mapped[str] = mapped_column(String(40), default="milestone", nullable=False)
+    source: Mapped[str] = mapped_column(String(80), default="official", nullable=False)
+    owner_user_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     definition: Mapped[dict] = mapped_column(JSON, nullable=False)
 
     steps: Mapped[list["WorkflowStep"]] = relationship(back_populates="workflow", cascade="all, delete-orphan")
@@ -45,6 +49,8 @@ class WorkflowStep(Base, TimestampMixin):
     input_schema: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     output_schema: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     prompt_template: Mapped[str | None] = mapped_column(Text, nullable=True)
+    artifact_kind: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    auto_next: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     workflow: Mapped["WorkflowDefinition"] = relationship(back_populates="steps")
 
@@ -78,7 +84,7 @@ class AgentRun(Base, TimestampMixin):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), nullable=False, index=True)
     conversation_id: Mapped[str | None] = mapped_column(ForeignKey("conversations.id"), nullable=True, index=True)
-    workflow_id: Mapped[str] = mapped_column(String(120), default="official_novel_v1", nullable=False)
+    workflow_id: Mapped[str] = mapped_column(String(120), default="official_guided_novel", nullable=False)
     step_key: Mapped[str] = mapped_column(String(80), nullable=False)
     status: Mapped[str] = mapped_column(String(40), default="queued", nullable=False)
     provider: Mapped[str] = mapped_column(String(40), default="deepseek", nullable=False)
@@ -138,4 +144,3 @@ class ToolCall(Base, TimestampMixin):
     input: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     output: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
-

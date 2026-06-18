@@ -40,7 +40,10 @@ class ProjectCreate(BaseModel):
     title: str
     mode: str = "guide"
     genre: str = "female_novel"
+    book_type: str | None = None
     format: str = "novel"
+    writing_style: str = "modern_romance"
+    workflow_id: str = "official_guided_novel"
 
 
 class ProjectUpdate(BaseModel):
@@ -48,7 +51,10 @@ class ProjectUpdate(BaseModel):
     mode: str | None = None
     status: str | None = None
     genre: str | None = None
+    book_type: str | None = None
     format: str | None = None
+    writing_style: str | None = None
+    workflow_id: str | None = None
 
 
 class ProjectOut(ORMModel):
@@ -57,7 +63,9 @@ class ProjectOut(ORMModel):
     mode: str
     status: str
     genre: str
+    book_type: str
     format: str
+    writing_style: str
     workflow_id: str
     word_count: int
     created_at: datetime
@@ -110,6 +118,9 @@ class GenerateRequest(BaseModel):
     prompt: str
     mode: str = "continue"
     context: str | None = None
+    style: str | None = None
+    book_type: str | None = None
+    rag_notes: list[dict[str, Any]] | None = None
     provider: str = "deepseek"
     model: str = "deepseek-chat"
 
@@ -125,7 +136,10 @@ class AgentChatRequest(BaseModel):
     project_id: int | str
     message: str
     conversation_id: str | None = None
-    workflow_id: str = "official_novel_v1"
+    workflow_id: str = "official_guided_novel"
+    writing_style: str | None = None
+    book_type: str | None = None
+    rag_notes: list[dict[str, Any]] | None = None
     provider: str = "deepseek"
     model: str = "deepseek-chat"
 
@@ -133,7 +147,7 @@ class AgentChatRequest(BaseModel):
 class AgentRunCreate(BaseModel):
     project_id: int | str
     conversation_id: str | None = None
-    workflow_id: str = "official_novel_v1"
+    workflow_id: str = "official_guided_novel"
     step_key: str | None = None
     input: dict[str, Any] = Field(default_factory=dict)
     provider: str = "deepseek"
@@ -232,6 +246,9 @@ class WorkflowStepOut(BaseModel):
     requires_confirmation: bool
     selection_mode: str = "single"
     candidate_count: int = 1
+    artifact_kind: str | None = None
+    prompt_template: str | None = None
+    auto_next: bool = True
 
 
 class WorkflowOut(BaseModel):
@@ -241,4 +258,29 @@ class WorkflowOut(BaseModel):
     description: str | None = None
     content_type: str
     is_official: bool
+    book_types: list[str] | None = None
+    intervention_mode: str = "milestone"
+    source: str = "official"
+    owner_user_id: int | None = None
     steps: list[WorkflowStepOut]
+
+
+class WorkflowCopyIn(BaseModel):
+    name: str | None = None
+
+
+class WorkflowUpdateIn(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    intervention_mode: str | None = None
+    book_types: list[str] | None = None
+
+
+class WorkflowStepUpdateIn(BaseModel):
+    title: str | None = None
+    prompt_template: str | None = None
+    requires_confirmation: bool | None = None
+    selection_mode: str | None = None
+    candidate_count: int | None = Field(default=None, ge=1, le=5)
+    artifact_kind: str | None = None
+    auto_next: bool | None = None

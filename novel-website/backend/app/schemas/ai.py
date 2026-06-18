@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional
+from typing import Any
 
 
 class AIGenerateRequest(BaseModel):
@@ -9,6 +10,8 @@ class AIGenerateRequest(BaseModel):
     temperature: float = Field(default=0.8, ge=0.1, le=1.5)
     max_tokens: int = Field(default=4096, ge=128, le=8192)
     style: Optional[str] = None
+    book_type: Optional[str] = None
+    rag_notes: Optional[list[dict[str, Any]]] = None
 
 
 class AIGenerateResponse(BaseModel):

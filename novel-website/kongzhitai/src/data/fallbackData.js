@@ -20,14 +20,14 @@ export const emptyProjectSettings = Object.freeze({
 });
 
 export const emptyWorkbenchText = Object.freeze({
-  noCharacters: '暂无人物设定，请先在项目设置中生成或补充人物。',
-  noWorldview: '暂无世界观设定，请先在项目设置中生成或补充世界观。',
-  noConflicts: '暂无冲突设定，请先在项目设置中生成或补充冲突线。',
-  noEmotions: '暂无情绪张力数据，请先在项目设置中生成或补充关系线。',
-  noOutline: '（大纲尚未生成，请先生成章节大纲。）',
+  noCharacters: '暂无人物设定，请先在项目设置或工作流中补充人物。',
+  noWorldview: '暂无世界观设定，请先补充故事舞台、规则或势力关系。',
+  noConflicts: '暂无冲突设定，请先补充主线矛盾和关键事件。',
+  noEmotions: '暂无情绪张力数据，请先补充人物关系或情感线。',
+  noOutline: '（章节大纲尚未生成，请先生成或补充大纲。）',
   noBody: '（正文尚无内容，请先生成或继续创作正文。）',
   noConcept: '暂无核心设定，请先通过项目设置或 AI 工作流生成。',
-  noTrends: '暂无足够真实榜单数据，请刷新或稍后再试。'
+  noTrends: '暂无真实趋势数据，请刷新或稍后再试。'
 });
 
 export const mockTrendsFemale = Object.freeze({
@@ -55,7 +55,7 @@ export const mockTrendsMale = Object.freeze({
   ],
   hot_tags: ['废土逆袭', '幕后黑手', '赛博朋克', '升级流', '无限流', '系统绑定'],
   inspirations: [
-    { title: '废土拾荒：我的属性无限分', meta: '辐射废土 · 系统拾荒', popularity: '15.8k 人气', prompt: '主角在废土墓场拾荒，意外获得属性加成。' },
+    { title: '废土拾荒：我的属性无限分', meta: '辐射废土 · 系统拾荒', popularity: '15.8k 人气', prompt: '主角在废土堆场拾荒，意外获得属性加成。' },
     { title: '全宗门读我心声后，人设集体崩塌了', meta: '修真群像 · 心声泄露', popularity: '18.2k 人气', prompt: '小师妹心声被全宗门听见后，隐藏秘密全部翻车。' }
   ],
   meta: {

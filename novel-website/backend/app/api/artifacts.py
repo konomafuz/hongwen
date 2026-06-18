@@ -1,4 +1,8 @@
 # -*- coding: utf-8 -*-
+from __future__ import annotations
+
+import re
+
 from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,6 +19,7 @@ from app.models import (
     Project,
     ProjectSettings,
     User,
+    Volume,
 )
 from app.schemas.common import ArtifactConfirmRequest, ArtifactOut, ArtifactPatchRequest, ArtifactRejectRequest
 from app.services.agent_runtime import execute_agent_run, mark_approval_decision
@@ -173,12 +178,7 @@ async def patch_artifact(
     rewritten = rewritten.strip() or payload.selected_text
     patched = f"{content[:start]}{rewritten}{content[end:]}"
 
-    patch_count = 0
-    try:
-        patch_count = int(meta.get("patch_count", 0))
-    except Exception:
-        patch_count = 0
-
+    patch_count = int(meta.get("patch_count", 0) or 0)
     artifact.content = patched
     artifact.meta = {
         **meta,
@@ -214,10 +214,13 @@ async def _auto_continue_after_confirmation(
     step_key = str((artifact.meta or {}).get("step_key") or artifact.kind)
     instruction = f"上一节点 {step_key} 已确认，请自动推进下一步。"
     input_payload = {
+        **(source_run.input if source_run and source_run.input else {}),
         "message": instruction,
         "trigger": "auto_after_confirmation",
         "from_artifact_id": artifact.id,
         "chapter_number": (artifact.meta or {}).get("chapter_number", 1),
+        "book_type": (artifact.meta or {}).get("book_type") or getattr(project, "book_type", "female_novel"),
+        "writing_style": (artifact.meta or {}).get("writing_style") or getattr(project, "writing_style", "modern_romance"),
     }
     provider = source_run.provider if source_run else "deepseek"
     model = source_run.model if source_run else "deepseek-chat"
@@ -261,11 +264,14 @@ async def _auto_rewrite_after_rejection(
     step_key = str((artifact.meta or {}).get("step_key") or artifact.kind)
     instruction = f"上一版 {step_key} 被拒绝，请根据反馈重写。"
     input_payload = {
+        **(source_run.input if source_run and source_run.input else {}),
         "message": instruction,
         "feedback": feedback,
         "trigger": "auto_after_rejection",
         "from_artifact_id": artifact.id,
         "chapter_number": (artifact.meta or {}).get("chapter_number", 1),
+        "book_type": (artifact.meta or {}).get("book_type") or getattr(project, "book_type", "female_novel"),
+        "writing_style": (artifact.meta or {}).get("writing_style") or getattr(project, "writing_style", "modern_romance"),
     }
     provider = source_run.provider if source_run else "deepseek"
     model = source_run.model if source_run else "deepseek-chat"
@@ -414,6 +420,8 @@ async def _write_artifact_to_project(session: AsyncSession, artifact: Artifact, 
             "volume_outline": "分卷大纲",
         }[kind]
         settings.raw_content = _upsert_markdown_section(settings.raw_content or "", section_title, selected_content)
+        if kind == "volume_outline":
+            await _sync_volumes_from_outline(session, artifact.project_id, selected_content)
     elif kind in {"chapter_outline", "chapter_final", "draft"}:
         chapter_number = int((artifact.meta or {}).get("chapter_number", 1))
         result = await session.execute(
@@ -443,6 +451,77 @@ async def _write_artifact_to_project(session: AsyncSession, artifact: Artifact, 
             chapter.status = "completed"
 
 
+async def _sync_volumes_from_outline(session: AsyncSession, project_id: int | str, content: str) -> None:
+    volume_blocks = _parse_volume_blocks(content)
+    for item in volume_blocks:
+        result = await session.execute(
+            select(Volume).where(Volume.project_id == project_id, Volume.volume_number == item["volume_number"])
+        )
+        volume = result.scalar_one_or_none()
+        if not volume:
+            volume = Volume(
+                project_id=project_id,
+                volume_number=item["volume_number"],
+                volume_title=item["volume_title"],
+            )
+            session.add(volume)
+        volume.volume_title = item["volume_title"]
+        volume.summary = item["summary"]
+        volume.chapters_estimated = item["chapters_estimated"]
+        volume.plot_arc = {"source": "artifact", "raw": item["summary"][:2000]}
+
+
+def _parse_volume_blocks(content: str) -> list[dict]:
+    lines = content.splitlines()
+    headers: list[tuple[int, str, int]] = []
+    pattern = re.compile(r"^\s{0,3}(?:#{1,4}\s*)?(?:第?\s*([一二三四五六七八九十\d]+)\s*[卷部]|卷\s*([一二三四五六七八九十\d]+))[:：\s]*(.*)$")
+    for index, line in enumerate(lines):
+        match = pattern.match(line.strip())
+        if match:
+            raw_num = match.group(1) or match.group(2)
+            num = _cn_number_to_int(raw_num) or len(headers) + 1
+            title_tail = (match.group(3) or "").strip(" #:-：")
+            title = title_tail or f"第{num}卷"
+            headers.append((index, title, num))
+    if not headers:
+        return [{
+            "volume_number": 1,
+            "volume_title": "第一卷",
+            "summary": content.strip(),
+            "chapters_estimated": _estimate_chapter_count(content),
+        }]
+    blocks = []
+    for pos, (start, title, num) in enumerate(headers):
+        end = headers[pos + 1][0] if pos + 1 < len(headers) else len(lines)
+        summary = "\n".join(lines[start + 1:end]).strip()
+        blocks.append({
+            "volume_number": num,
+            "volume_title": title,
+            "summary": summary,
+            "chapters_estimated": _estimate_chapter_count(summary),
+        })
+    return blocks
+
+
+def _estimate_chapter_count(text: str) -> int:
+    matches = re.findall(r"第\s*[一二三四五六七八九十\d]+\s*章|章节|章纲", text)
+    return max(0, len(matches))
+
+
+def _cn_number_to_int(value: str | None) -> int | None:
+    if not value:
+        return None
+    if value.isdigit():
+        return int(value)
+    digits = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+    if value == "十":
+        return 10
+    if "十" in value:
+        left, _, right = value.partition("十")
+        return (digits.get(left, 1) * 10) + digits.get(right, 0)
+    return digits.get(value)
+
+
 def _upsert_markdown_section(raw: str, section_title: str, content: str) -> str:
     marker = f"## {section_title}"
     section_block = f"{marker}\n\n{content.strip()}\n"
@@ -451,7 +530,7 @@ def _upsert_markdown_section(raw: str, section_title: str, content: str) -> str:
             return f"{raw.rstrip()}\n\n{section_block}".strip() + "\n"
         return section_block
 
-    parts = raw.split(marker)
+    parts = raw.split(marker, 1)
     prefix = parts[0].rstrip()
     suffix = parts[1]
     next_header_pos = suffix.find("\n## ")

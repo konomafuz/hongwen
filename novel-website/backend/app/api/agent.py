@@ -22,6 +22,7 @@ from app.schemas.common import (
     MessageOut,
 )
 from app.services.agent_runtime import execute_agent_run
+from app.services.workflows import get_workflow
 
 
 router = APIRouter(prefix="/agent", tags=["agent"])
@@ -45,7 +46,13 @@ async def agent_chat(
         conversation=conversation,
         instruction=payload.message,
         requested_step=None,
-        input_payload={"message": payload.message},
+        input_payload={
+            "message": payload.message,
+            "workflow_id": payload.workflow_id,
+            "book_type": payload.book_type,
+            "writing_style": payload.writing_style,
+            "rag_notes": payload.rag_notes or [],
+        },
         provider=payload.provider,
         model=payload.model,
     )
@@ -97,10 +104,26 @@ async def create_agent_run(
         conversation=conversation,
         instruction=instruction,
         requested_step=payload.step_key,
-        input_payload=payload.input,
+        input_payload={**(payload.input or {}), "workflow_id": payload.workflow_id},
         provider=payload.provider,
         model=payload.model,
     )
+    workflow = await get_workflow(session, run.workflow_id)
+    for _ in range(8):
+        if workflow.intervention_mode != "auto" or run.status == "awaiting_confirmation":
+            break
+        if (run.output or {}).get("artifact_kind") == "chapter_final":
+            break
+        run, _artifact, _assistant_text, _approval = await execute_agent_run(
+            session=session,
+            project=project,
+            conversation=conversation,
+            instruction="自动继续下一步",
+            requested_step=None,
+            input_payload={**(payload.input or {}), "workflow_id": run.workflow_id},
+            provider=payload.provider,
+            model=payload.model,
+        )
     await session.commit()
     await session.refresh(run)
     return AgentRunOut.model_validate(run)

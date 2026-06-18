@@ -1,11 +1,17 @@
 import { enterStudioMode, state, showToast } from './main.js';
 import {
+  BOOK_TYPE_OPTIONS,
+  STYLE_OPTIONS,
   createDashboardProject,
   dashboardState,
   devLoginDashboard,
+  getActiveBookType,
+  getActiveWritingStyle,
+  getBookTypeLabel,
   getDisplayName,
   getRecentProjects,
   getRoleLabel,
+  getStyleLabel,
   loadDashboardProjects,
   loadDashboardTrends,
   loadDashboardUser,
@@ -46,22 +52,32 @@ function formatTime(value) {
 
 function projectSubtitle(project) {
   const statusMap = {
-    draft: '草稿',
-    active: '进行中',
+    drafting: '创作中',
+    completed: '已完成',
     archived: '已归档',
-    deleted: '已删除'
+    draft: '草稿',
   };
-  return `${statusMap[project.status] || '项目'} · ${formatTime(project.updated_at)}`;
+  return `${getBookTypeLabel(project.book_type)} · ${statusMap[project.status] || '项目'} · ${formatTime(project.updated_at)}`;
 }
 
 function trendTags() {
   const tags = dashboardState.trends?.hot_tags || [];
-  return tags.slice(0, 8).map((tag) => String(tag).replace(/^#\s*/, ''));
+  return tags.slice(0, 8).map((tag) => typeof tag === 'string' ? tag.replace(/^#\s*/, '') : (tag.name || tag.tag || String(tag)));
 }
 
 function trendInspirations() {
   const inspirations = dashboardState.trends?.inspirations || [];
   return inspirations.slice(0, 3);
+}
+
+function bookTypeToGender(bookType) {
+  return bookType === 'male_novel' ? 'male' : 'female';
+}
+
+function bookTypeToFormat(bookType) {
+  if (bookType === 'short_story') return 'short_story';
+  if (bookType === 'short_drama') return 'short_drama';
+  return 'novel';
 }
 
 function mountSidebar() {
@@ -122,6 +138,8 @@ function mountHome() {
   const tags = trendTags();
   const inspirations = trendInspirations();
   const userName = getDisplayName();
+  const activeBookType = getActiveBookType();
+  const activeStyle = getActiveWritingStyle();
 
   home.innerHTML = `
     <div class="yh-home">
@@ -138,22 +156,15 @@ function mountHome() {
       </section>
       <section class="yh-prompt-area" aria-label="创作输入">
         <div class="yh-choice-row">
-          <span>受众选择</span>
-          <div class="yh-chip-list" id="yhGenderGroup">
-            <button class="yh-chip ${state.gender !== 'male' ? 'is-active' : ''}" data-gender="female" type="button">女频</button>
-            <button class="yh-chip ${state.gender === 'male' ? 'is-active' : ''}" data-gender="male" type="button">男频</button>
+          <span>创作类型</span>
+          <div class="yh-chip-list" id="yhBookTypeGroup">
+            ${BOOK_TYPE_OPTIONS.map((item) => `<button class="yh-chip ${activeBookType === item.value ? 'is-active' : ''}" data-book-type="${item.value}" type="button">${item.label}</button>`).join('')}
           </div>
         </div>
         <div class="yh-choice-row">
-          <span>创作形式</span>
-          <div class="yh-chip-list" id="yhFormatGroup">
-            ${[
-              ['long', '长篇小说'],
-              ['short', '短篇小说'],
-              ['script', '短剧剧本'],
-              ['comic', '漫画脚本'],
-              ['interactive', '互动故事']
-            ].map(([value, label]) => `<button class="yh-chip ${state.format === value ? 'is-active' : ''}" data-format="${value}" type="button">${label}</button>`).join('')}
+          <span>目标文风</span>
+          <div class="yh-chip-list" id="yhStyleGroup">
+            ${STYLE_OPTIONS.slice(0, 5).map((item) => `<button class="yh-chip ${activeStyle === item.value ? 'is-active' : ''}" data-writing-style="${item.value}" type="button">${item.label}</button>`).join('')}
           </div>
         </div>
         <div class="yh-prompt-box">
@@ -161,7 +172,7 @@ function mountHome() {
           <textarea id="inspirationInput" placeholder="比如：“如果反派知道自己只是小说角色？”"></textarea>
           <p class="yh-inline-error" id="yhHomeError" aria-live="polite"></p>
           <div class="yh-prompt-actions">
-            <button class="yh-mode-button" type="button">AI 语境模式</button>
+            <button class="yh-mode-button" type="button">${getBookTypeLabel(activeBookType)} · ${getStyleLabel(activeStyle)}</button>
             <button class="yh-send-button" id="btnSendInspiration" type="button" aria-label="开始生成">→</button>
           </div>
         </div>
@@ -206,7 +217,7 @@ function mountRightPanel() {
       </section>
       <section class="yh-news-card">
         <header><h3>今日热门创作指引</h3><button type="button" id="btnRefreshTrending">换一批 <span>实时更新</span></button></header>
-        ${hot ? `<article class="yh-news-item"><span class="yh-news-icon">!</span><div><strong>${escapeHtml(hot.title)}</strong><p>${escapeHtml(hot.pop || '热度更新中')}</p></div></article>` : '<p class="yh-empty-text">暂无真实热门数据。</p>'}
+        ${hot ? `<article class="yh-news-item"><span class="yh-news-icon">!</span><div><strong>${escapeHtml(hot.title)}</strong><p>${escapeHtml(hot.pop || hot.trend || '热度更新中')}</p></div></article>` : '<p class="yh-empty-text">暂无真实热门数据。</p>'}
       </section>
       ${[
         ['系统公告', '网页端新 UI 已切换为接口驱动首页。', '2 小时前'],
@@ -234,12 +245,16 @@ async function startNewProjectFromInput() {
   const input = document.getElementById('inspirationInput');
   const text = input?.value.trim() || '新的萤火故事';
   const button = document.getElementById('btnSendInspiration');
+  const bookType = getActiveBookType();
   setHomeError('');
   if (button) button.disabled = true;
   try {
     await createDashboardProject({
       title: text.length > 18 ? `${text.slice(0, 18)}...` : text,
-      format: state.format
+      bookType,
+      format: bookTypeToFormat(bookType),
+      writingStyle: getActiveWritingStyle(),
+      seed: { source: 'home_prompt', prompt: text }
     });
     input.value = '';
     enterStudioMode(text);
@@ -283,18 +298,20 @@ function wireHome() {
     });
   });
 
-  document.getElementById('yhGenderGroup')?.addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-gender]');
+  document.getElementById('yhBookTypeGroup')?.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-book-type]');
     if (!button) return;
-    state.gender = button.dataset.gender;
+    state.bookType = button.dataset.bookType;
+    state.gender = bookTypeToGender(state.bookType);
+    state.format = bookTypeToFormat(state.bookType);
     await loadDashboardTrends(state.gender);
     mountDashboardHome();
   });
 
-  document.getElementById('yhFormatGroup')?.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-format]');
+  document.getElementById('yhStyleGroup')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-writing-style]');
     if (!button) return;
-    state.format = button.dataset.format;
+    state.writingStyle = button.dataset.writingStyle;
     mountDashboardHome();
   });
 

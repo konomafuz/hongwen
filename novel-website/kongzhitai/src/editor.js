@@ -1,5 +1,5 @@
 /* ==========================================================================
-   钀ょ伀鍐欎綔 路 Editor & AI Co-Writing Service (ES Module)
+   萤火写作 · Editor & AI Co-Writing Service (ES Module)
    ========================================================================== */
 
 import * as apiClient from './services/api.js';
@@ -7,9 +7,11 @@ import { emptyWorkbenchText } from './data/fallbackData.js';
 import {
   buildEmptyChapterView,
   getChapterByNumber,
+  getCurrentChapter,
   getSectionText,
   getWorkbenchViewModel
 } from './data/workbenchAdapter.js';
+import { dashboardState, getActiveBookType, getActiveWritingStyle } from './dashboard-store.js';
 
 const ENV = import.meta.env || {};
 const ENABLE_MOCK_FALLBACK = String(ENV.VITE_ENABLE_MOCK_FALLBACK || '').toLowerCase() === 'true';
@@ -34,6 +36,14 @@ function replaceSection(fullContent, sectionNum, newSectionContent) {
   }
 }
 
+function sortedVolumes() {
+  return [...(state?.volumes || [])].sort((a, b) => {
+    const an = Number(a.volume_number) || 0;
+    const bn = Number(b.volume_number) || 0;
+    return an - bn;
+  });
+}
+
 function renderEmpty(container, text) {
   if (!container) return;
   container.innerHTML = `
@@ -41,6 +51,48 @@ function renderEmpty(container, text) {
       ${text}
     </div>
   `;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sortedChapters() {
+  return [...(state?.chapters || [])].sort((a, b) => {
+    const an = Number(a.chapter_number) || 0;
+    const bn = Number(b.chapter_number) || 0;
+    return an - bn;
+  });
+}
+
+function chapterLabel(chapter, index = 0) {
+  const num = Number(chapter?.chapter_number) || index + 1;
+  return `第 ${num} 章 ${chapter?.title || '未命名章节'}`;
+}
+
+function setIfExists(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+function buildSectionsFromContent(chapter) {
+  const content = String(chapter?.content || '');
+  const matches = [...content.matchAll(/^###\s*(\d+(?:\.\d+)?)\s*([^\n]*)/gm)];
+  if (matches.length > 0) {
+    return matches.slice(0, 8).map((match, index) => ({
+      section: match[1],
+      title: match[2]?.trim() || `小节 ${index + 1}`
+    }));
+  }
+  const chapterNum = Number(chapter?.chapter_number) || 1;
+  return [
+    { section: `${chapterNum}.1`, title: '正文片段' }
+  ];
 }
 
 export function renderReaderParagraphs(container, text) {
@@ -230,7 +282,7 @@ export function renderEmotions() {
 // 2. Sidebar Tree Label Dynamic Update (澶х翰鐩綍鍒囨崲鑱斿姩)
 // ==========================================================================
 
-export function updateSidebarTree(projectType) {
+function legacyUpdateSidebarTree(projectType) {
   const isSciFi = (projectType === 'scifi');
   
   // Select outline branch headers
@@ -300,6 +352,69 @@ export function updateSidebarTree(projectType) {
 }
 
 // 鍒锋柊闃呰瑙嗗浘鍘熸枃鍐呭
+export function updateSidebarTree() {
+  const outline = document.querySelector('.outline-tree');
+  if (!outline) return;
+
+  const chapters = sortedChapters();
+  if (!chapters.length) {
+    outline.innerHTML = `
+      <div class="yh-empty-state" style="padding:12px;">
+        <strong>还没有章节</strong>
+        <p>创建章节或运行大纲工作流后，章节会显示在这里。</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (!state.currentChapterId) {
+    state.currentChapterId = chapters[0].id;
+  }
+
+  outline.innerHTML = `
+    <div class="tree-node branch open" role="treeitem" aria-expanded="true">
+      <button class="tree-node-header" type="button" aria-label="展开或收起章节列表">
+        <svg class="tree-arrow" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        <span class="tree-node-title">当前项目章节</span>
+      </button>
+      <div class="tree-children" role="group">
+        ${chapters.map((chapter, index) => `
+          <button class="tree-node leaf${chapter.id === state.currentChapterId ? ' active' : ''}" data-chapter-id="${escapeHtml(chapter.id)}" data-chapter="${escapeHtml(chapter.chapter_number || index + 1)}" role="treeitem" aria-selected="${chapter.id === state.currentChapterId ? 'true' : 'false'}">
+            <span class="leaf-dot" aria-hidden="true">${chapter.content ? '✓' : '•'}</span>
+            <span class="tree-node-title">${escapeHtml(chapterLabel(chapter, index))}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  outline.querySelector('.tree-node-header')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    outline.querySelector('.tree-node.branch')?.classList.toggle('open');
+  });
+
+  outline.querySelectorAll('.tree-node.leaf').forEach((leaf) => {
+    leaf.addEventListener('click', () => {
+      outline.querySelectorAll('.tree-node.leaf').forEach((node) => {
+        node.classList.remove('active');
+        node.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('.body-node').forEach(node => node.classList.remove('active'));
+      document.querySelectorAll('.nav-item-btn').forEach(node => node.classList.remove('active'));
+      leaf.classList.add('active');
+      leaf.setAttribute('aria-selected', 'true');
+
+      const chapter = chapters.find(item => String(item.id) === leaf.getAttribute('data-chapter-id'));
+      if (chapter) {
+        state.currentChapterId = chapter.id;
+        updateChapterContent(chapter.chapter_number, chapterLabel(chapter));
+        restoreChapterView();
+        document.dispatchEvent(new CustomEvent('dashboard-context-refresh'));
+      }
+    });
+  });
+}
+
 export function refreshActiveContent() {
   const activeLeaf = document.querySelector('.outline-tree .tree-node.leaf.active');
   const activeBody = document.querySelector('.body-list .body-node.active');
@@ -319,7 +434,7 @@ export function refreshActiveContent() {
 // 3. Focus View Swappers (澶х翰涓庣珷鑺傚師鏂囧垏鎹㈡覆鏌撳櫒)
 // ==========================================================================
 
-export function updateChapterContent(chapterNum, title) {
+function legacyUpdateChapterContent(chapterNum, title) {
   const nameLabel = document.getElementById('focusChapterName');
   const focusText = document.getElementById('focusTextContent');
   const moodBadge = document.getElementById('focusMoodBadge');
@@ -353,7 +468,7 @@ export function updateChapterContent(chapterNum, title) {
   if (bodyContent) renderReaderParagraphs(bodyContent, view.body);
 }
 
-export function updateSectionContent(sectionNum, title) {
+function legacyUpdateSectionContent(sectionNum, title) {
   const nameLabel = document.getElementById('focusChapterName');
   const focusText = document.getElementById('focusTextContent');
   const moodBadge = document.getElementById('focusMoodBadge');
@@ -393,6 +508,111 @@ export function updateSectionContent(sectionNum, title) {
 // ==========================================================================
 // 4. Focus Concept Modal Controller (杞藉叆鏁呬簨璁惧畾涓庤儗鏅?
 // ==========================================================================
+
+function renderBodySectionList(chapter) {
+  const bodyHeader = document.querySelector('.body-list .body-item-header span');
+  if (bodyHeader) bodyHeader.textContent = chapter ? chapterLabel(chapter) : '当前章节';
+
+  const bodyList = document.querySelector('.body-list');
+  if (!bodyList || !chapter) return;
+  const header = bodyList.querySelector('.body-item-header');
+  const sections = buildSectionsFromContent(chapter);
+  bodyList.innerHTML = '';
+  if (header) bodyList.appendChild(header);
+
+  sections.forEach((section, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `body-node${index === 0 ? ' active' : ''}`;
+    button.setAttribute('data-section', section.section);
+    button.textContent = `${section.section} ${section.title}`;
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.body-node').forEach(node => node.classList.remove('active'));
+      document.querySelectorAll('.outline-tree .tree-node.leaf').forEach(node => node.classList.remove('active'));
+      document.querySelectorAll('.nav-item-btn').forEach(node => node.classList.remove('active'));
+      button.classList.add('active');
+      updateSectionContent(section.section, button.textContent);
+      restoreChapterView();
+      document.dispatchEvent(new CustomEvent('dashboard-context-refresh'));
+    });
+    bodyList.appendChild(button);
+  });
+}
+
+function renderStudioWelcome(chapter) {
+  const chatThread = document.getElementById('chatThread');
+  if (!chatThread || chatThread.dataset.realProjectReady === 'true') return;
+
+  const projectTitle = state?.activeProject?.title || document.getElementById('storyTitle')?.textContent?.trim() || '当前项目';
+  const chapterTitle = chapter ? chapterLabel(chapter) : '当前章节';
+  chatThread.dataset.realProjectReady = 'true';
+  chatThread.innerHTML = `
+    <div class="chat-bubble agent-message">
+      <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
+      <div class="message-body">
+        <p class="message-text">已进入《${escapeHtml(projectTitle)}》的写作台。当前焦点是「${escapeHtml(chapterTitle)}」。你可以让我续写、改写、拆解冲突、检查人设一致性，生成结果需要确认时会出现在右侧上下文里。</p>
+        <span class="message-time">刚刚</span>
+      </div>
+    </div>
+  `;
+}
+
+export function updateChapterContent(chapterNum, title) {
+  const num = parseInt(chapterNum, 10) || 1;
+  const chapter = getChapterByNumber(state, num) || getCurrentChapter(state);
+  const view = chapter
+    ? {
+      name: chapterLabel(chapter, num - 1),
+      focusText: chapter.outline || chapter.summary || emptyWorkbenchText.noOutline,
+      outline: chapter.outline || emptyWorkbenchText.noOutline,
+      body: chapter.content || emptyWorkbenchText.noBody,
+      mood: chapter.status || '已加载',
+      conflict: chapter.word_count ? `${chapter.word_count} 字` : '待统计'
+    }
+    : buildEmptyChapterView(num, title);
+
+  if (chapter) state.currentChapterId = chapter.id;
+
+  setIfExists('focusChapterName', view.name);
+  setIfExists('focusTextContent', view.focusText);
+  setIfExists('focusMoodBadge', view.mood);
+  setIfExists('focusConflictBadge', view.conflict);
+  setIfExists('outlineSourceTitle', `${view.name} · 大纲`);
+  setIfExists('bodySourceTitle', `${view.name} · 正文`);
+  renderReaderParagraphs(document.getElementById('outlineSourceContent'), view.outline);
+  renderReaderParagraphs(document.getElementById('bodySourceContent'), view.body);
+  renderBodySectionList(chapter);
+  renderStudioWelcome(chapter);
+}
+
+export function updateSectionContent(sectionNum, title) {
+  const chapterNum = parseInt(String(sectionNum).split('.')[0], 10) || 1;
+  const chapter = getChapterByNumber(state, chapterNum) || getCurrentChapter(state);
+  if (!chapter) {
+    setIfExists('focusChapterName', title || `第 ${chapterNum} 章`);
+    setIfExists('focusTextContent', emptyWorkbenchText.noBody);
+    setIfExists('focusMoodBadge', '待生成');
+    setIfExists('focusConflictBadge', '0%');
+    renderReaderParagraphs(document.getElementById('outlineSourceContent'), emptyWorkbenchText.noOutline);
+    renderReaderParagraphs(document.getElementById('bodySourceContent'), emptyWorkbenchText.noBody);
+    return;
+  }
+
+  state.currentChapterId = chapter.id;
+  const sectionText = getSectionText(chapter, sectionNum);
+  const cleanSectionText = sectionText.replace(/^###\s*\d+(?:\.\d+)?\s*[^\n]*/i, '').trim();
+  const sectionTitle = title || `${sectionNum} 正文片段`;
+
+  setIfExists('focusChapterName', sectionTitle);
+  setIfExists('focusTextContent', cleanSectionText || chapter.outline || emptyWorkbenchText.noBody);
+  setIfExists('focusMoodBadge', chapter.status || '已加载');
+  setIfExists('focusConflictBadge', chapter.word_count ? `${chapter.word_count} 字` : '待统计');
+  setIfExists('outlineSourceTitle', `${chapterLabel(chapter)} · 大纲`);
+  setIfExists('bodySourceTitle', `${sectionTitle} · 正文`);
+  renderReaderParagraphs(document.getElementById('outlineSourceContent'), chapter.outline || emptyWorkbenchText.noOutline);
+  renderReaderParagraphs(document.getElementById('bodySourceContent'), sectionText || chapter.content || emptyWorkbenchText.noBody);
+  renderStudioWelcome(chapter);
+}
 
 export function showConceptView() {
   const focusCard = document.querySelector('.focus-card');
@@ -575,7 +795,10 @@ function handleBranchSelection(choice, title, desc, cardElement) {
   apiClient.agentChat({
     projectId: state.activeProjectId,
     message: prompt,
-    conversationId: state.activeConversationId || null
+    conversationId: state.activeConversationId || null,
+    bookType: getActiveBookType(),
+    writingStyle: getActiveWritingStyle(),
+    ragNotes: dashboardState.selectedRagNotes || []
   })
     .then(res => {
       removeAiTypingLoader();
@@ -656,7 +879,7 @@ function handleBranchSelection(choice, title, desc, cardElement) {
           });
       }
       
-      helpers.showToast(`馃摑 AI 鍗忓悓缁啓鎴愬姛鐢熸垚 (鏈湴妯℃嫙)`);
+      helpers.showToast('AI 协同续写已生成。');
     });
 }
 
@@ -1089,7 +1312,7 @@ export function appendAgentMessage(text, choices, options = {}) {
       effectsDiv.className = 'choice-effects';
       const effectHeader = document.createElement('span');
       effectHeader.className = 'effect-header';
-      effectHeader.textContent = '鍙兘褰卞搷:';
+      effectHeader.textContent = '可能影响：';
       effectsDiv.appendChild(effectHeader);
 
       const effectUl = document.createElement('ul');
@@ -1268,7 +1491,7 @@ export function scrollToBottom() {
   }
 }
 
-function ensureApprovalHistoryPanel() {
+function legacyEnsureApprovalHistoryPanel() {
   const studioRight = document.getElementById('sidebarRightStudio');
   if (!studioRight) return null;
   let panel = document.getElementById('approvalHistoryPanel');
@@ -1294,19 +1517,19 @@ function ensureApprovalHistoryPanel() {
   return panel;
 }
 
-async function refreshApprovalHistoryPanel() {
+async function legacyRefreshApprovalHistoryPanel() {
   ensureApprovalHistoryPanel();
   const listEl = document.getElementById('approvalHistoryList');
   if (!listEl) return;
   if (!state?.activeProjectId) {
-    listEl.innerHTML = '<div style="font-size:11px; color:var(--text-muted);">鏆傛棤椤圭洰</div>';
+    listEl.innerHTML = '<div style="font-size:11px; color:var(--text-muted);">暂无项目</div>';
     return;
   }
 
   try {
     const rows = await apiClient.getApprovalRequests(state.activeProjectId);
     if (!rows || rows.length === 0) {
-      listEl.innerHTML = '<div style="font-size:11px; color:var(--text-muted);">鏆傛棤瀹℃壒璁板綍</div>';
+      listEl.innerHTML = '<div style="font-size:11px; color:var(--text-muted);">暂无审批记录</div>';
       return;
     }
     const topRows = rows.slice(0, 12);
@@ -1326,15 +1549,69 @@ async function refreshApprovalHistoryPanel() {
   }
 }
 
+function ensureApprovalHistoryPanel() {
+  const studioRight = document.getElementById('sidebarRightStudio');
+  if (!studioRight) return null;
+  let panel = document.getElementById('approvalHistoryPanel');
+  if (panel) return panel;
+
+  panel = document.createElement('div');
+  panel.id = 'approvalHistoryPanel';
+  panel.style.cssText = 'border-top:1px solid var(--border-color); padding:10px 12px; display:flex; flex-direction:column; gap:8px;';
+  panel.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <strong style="font-size:12px;">审批请求</strong>
+      <button id="btnRefreshApprovalHistory" type="button" style="border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); border-radius:6px; font-size:11px; padding:4px 8px; cursor:pointer;">刷新</button>
+    </div>
+    <div id="approvalHistoryList" style="display:flex; flex-direction:column; gap:6px; max-height:180px; overflow:auto;"></div>
+  `;
+  studioRight.appendChild(panel);
+  document.getElementById('btnRefreshApprovalHistory')?.addEventListener('click', () => {
+    refreshApprovalHistoryPanel();
+  });
+  return panel;
+}
+
+async function refreshApprovalHistoryPanel() {
+  ensureApprovalHistoryPanel();
+  const listEl = document.getElementById('approvalHistoryList');
+  if (!listEl) return;
+  if (!state?.activeProjectId) {
+    listEl.innerHTML = '<div style="font-size:11px; color:var(--text-muted);">请先选择项目</div>';
+    return;
+  }
+
+  try {
+    const rows = await apiClient.getApprovalRequests(state.activeProjectId);
+    if (!rows || rows.length === 0) {
+      listEl.innerHTML = '<div style="font-size:11px; color:var(--text-muted);">暂无待确认内容</div>';
+      return;
+    }
+    listEl.innerHTML = rows.slice(0, 12).map((row) => {
+      const stepKey = row?.meta?.step_key || row.request_type || '待确认产物';
+      const selected = row.selected_candidate ? ` · 已选 ${row.selected_candidate}` : '';
+      return `<div style="font-size:11px; line-height:1.4; border:1px solid var(--border-color); border-radius:6px; padding:6px 8px;">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <span style="font-weight:600;">${escapeHtml(stepKey)}</span>
+          <span style="color:var(--text-muted);">${escapeHtml(row.status || 'pending')}${escapeHtml(selected)}</span>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (err) {
+    console.error('Failed to load approval history:', err);
+    listEl.innerHTML = '<div style="font-size:11px; color:var(--text-muted);">审批请求加载失败</div>';
+  }
+}
+
 export async function refreshApprovalHistory() {
   await refreshApprovalHistoryPanel();
 }
 
 // ==========================================================================
-// 7. Custom Input Send (搴曢儴杈撳叆鑷畾涔夊ぇ绾茶蛋鍚戦€昏緫)
+// 7. Custom Input Send
 // ==========================================================================
 
-export function sendCustomInstruction() {
+function legacySendCustomInstruction() {
   const chatInput = document.getElementById('chatInput');
   if (!chatInput) return;
   const text = chatInput.value.trim();
@@ -1363,7 +1640,10 @@ export function sendCustomInstruction() {
   apiClient.agentChat({
     projectId: state.activeProjectId,
     message: prompt,
-    conversationId: state.activeConversationId || null
+    conversationId: state.activeConversationId || null,
+    bookType: getActiveBookType(),
+    writingStyle: getActiveWritingStyle(),
+    ragNotes: dashboardState.selectedRagNotes || []
   })
     .then(res => {
       removeAiTypingLoader();
@@ -1453,6 +1733,88 @@ export function sendCustomInstruction() {
 // 8. Bootstrap Editor Hook (缂栬緫鍣ㄥ惎鍔ㄩ挬瀛?
 // ==========================================================================
 
+export function sendCustomInstruction() {
+  const chatInput = document.getElementById('chatInput');
+  if (!chatInput) return;
+  const text = chatInput.value.trim();
+  if (!text) return;
+
+  if (!state?.activeProjectId) {
+    helpers.showToast('请先选择或创建项目，再进入写作台。');
+    return;
+  }
+
+  saveState();
+  chatInput.value = '';
+  document.querySelectorAll('.branch-choice-card').forEach((card) => {
+    card.style.pointerEvents = 'none';
+    card.style.opacity = '0.6';
+  });
+
+  appendUserMessage(text);
+  showAiTypingLoader();
+
+  const chapter = getCurrentChapter(state);
+  const activeBody = document.querySelector('.body-list .body-node.active');
+  const sectionNum = activeBody ? activeBody.getAttribute('data-section') : `${chapter?.chapter_number || 1}.1`;
+  const prompt = chapter
+    ? `根据用户输入继续创作：${text}\n\n当前章节：${chapter.title || ''}\n\n当前大纲：\n${chapter.outline || ''}\n\n当前正文：\n${chapter.content || ''}`
+    : `根据用户输入继续创作：${text}`;
+
+  apiClient.agentChat({
+    projectId: state.activeProjectId,
+    message: prompt,
+    conversationId: state.activeConversationId || null,
+    bookType: getActiveBookType(),
+    writingStyle: getActiveWritingStyle(),
+    ragNotes: dashboardState.selectedRagNotes || []
+  })
+    .then((res) => {
+      removeAiTypingLoader();
+      if (res?.conversation?.id) {
+        state.activeConversationId = res.conversation.id;
+      }
+      if (res?.artifact) {
+        renderArtifactMessage(res.artifact);
+        refreshApprovalHistoryPanel();
+        document.dispatchEvent(new CustomEvent('dashboard-context-refresh'));
+        return;
+      }
+      const generatedText = res?.assistant_message?.content || res?.content || '';
+      if (!generatedText) {
+        appendAgentMessage('这次没有收到可展示的生成结果，请稍后重试。');
+        return;
+      }
+
+      appendAgentMessage(generatedText);
+      if (chapter) {
+        const sectionText = extractSection(chapter.content, sectionNum);
+        const sectionTitle = activeBody?.textContent || `${sectionNum} 正文片段`;
+        const nextSection = sectionText
+          ? `${sectionText}\n\n${generatedText}`
+          : `### ${sectionTitle}\n\n${generatedText}`;
+        const nextContent = replaceSection(chapter.content, sectionNum, nextSection);
+        chapter.content = nextContent;
+        apiClient.updateChapter(state.activeProjectId, chapter.id, { content: nextContent })
+          .then(() => {
+            refreshActiveContent();
+            document.dispatchEvent(new CustomEvent('dashboard-context-refresh'));
+            helpers.showToast('AI 生成内容已写入当前章节。');
+          })
+          .catch((err) => {
+            console.error('Failed to sync AI content to chapter:', err);
+            helpers.showToast('生成成功，但写入章节失败，请稍后重试。');
+          });
+      }
+    })
+    .catch((err) => {
+      console.error('AI generation failed:', err);
+      removeAiTypingLoader();
+      appendAgentMessage('AI 服务暂时不可用，本次没有写入内容。');
+      helpers.showToast('AI 服务暂时不可用，请稍后重试。');
+    });
+}
+
 export function initEditor(globalState, uiHelpers) {
   state = globalState;
   helpers = uiHelpers;
@@ -1463,7 +1825,7 @@ export function initEditor(globalState, uiHelpers) {
     btnUndo.disabled = true;
     btnUndo.addEventListener('click', () => {
       if (state.stateStack.length === 0) {
-        helpers.showToast('鈿狅笍 娌℃湁鍙緵鍥炴粴鐨勫墽鎯呭巻鍙诧紒');
+        helpers.showToast('没有可回滚的剧情历史。');
         return;
       }
       
@@ -1497,7 +1859,7 @@ export function initEditor(globalState, uiHelpers) {
       const btnRedo = document.getElementById('btnRedo');
       if (btnRedo) btnRedo.disabled = false;
       
-      helpers.showToast('馃攧 宸叉垚鍔熷洖婊氬埌涓婁竴姝ユ儏鑺傚垎鏀紒');
+      helpers.showToast('已回滚到上一步剧情分支。');
     });
   }
 
@@ -1541,7 +1903,7 @@ export function initEditor(globalState, uiHelpers) {
       if (btnUndo) btnUndo.disabled = false;
       btnRedo.disabled = state.redoStack.length === 0;
       
-      helpers.showToast('鉃★笍 宸查噸鍋氳嚦涓嬩竴姝ユ儏鑺傚垎鏀紒');
+      helpers.showToast('已重做到下一步剧情分支。');
     });
   }
 
@@ -1584,7 +1946,7 @@ export function initEditor(globalState, uiHelpers) {
                 apiClient.updateChapter(state.activeProjectId, state.currentChapterId, { content: newFullContent })
                   .then(() => {
                     refreshActiveContent();
-                    helpers.showToast('馃捑 绔犺妭姝ｆ枃宸插悓姝ヤ繚瀛樿嚦鏁版嵁搴擄紒');
+      helpers.showToast('章节正文已同步保存。');
                   })
                   .catch(err => {
                     console.error("Failed to save chapter content:", err);
@@ -1596,7 +1958,7 @@ export function initEditor(globalState, uiHelpers) {
                 apiClient.updateChapter(state.activeProjectId, state.currentChapterId, { outline: val })
                   .then(() => {
                     refreshActiveContent();
-                    helpers.showToast('馃捑 绔犺妭澶х翰宸插悓姝ヤ繚瀛樿嚦鏁版嵁搴擄紒');
+      helpers.showToast('章节大纲已同步保存。');
                   })
                   .catch(err => {
                     console.error("Failed to save chapter outline:", err);

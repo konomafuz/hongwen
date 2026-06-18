@@ -48,6 +48,10 @@ async def create_project(
         title=data.title,
         mode=ProjectMode(data.mode),
         status=ProjectStatus.DRAFTING,
+        book_type=data.book_type or data.genre or "female_novel",
+        format=data.format or "novel",
+        writing_style=data.writing_style or "modern_romance",
+        workflow_id=data.workflow_id or "official_guided_novel",
     )
     db.add(project)
     await db.flush()
@@ -84,6 +88,14 @@ async def update_project(
         project.title = data.title
     if data.status is not None:
         project.status = ProjectStatus(data.status)
+    if data.book_type is not None or data.genre is not None:
+        project.book_type = data.book_type or data.genre or project.book_type
+    if data.format is not None:
+        project.format = data.format
+    if data.writing_style is not None:
+        project.writing_style = data.writing_style
+    if data.workflow_id is not None:
+        project.workflow_id = data.workflow_id
 
     db.add(project)
     await db.flush()
@@ -157,6 +169,10 @@ async def duplicate_project(
         title=f"{original.title} (副本)",
         mode=original.mode,
         status=ProjectStatus.DRAFTING,
+        book_type=original.book_type,
+        format=original.format,
+        writing_style=original.writing_style,
+        workflow_id=original.workflow_id,
     )
     db.add(new_project)
     await db.flush()

@@ -7,11 +7,21 @@ from pydantic import BaseModel, Field
 class ProjectCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     mode: str = Field(default="guide", pattern="^(guide|expert)$")
+    book_type: str = Field(default="female_novel", pattern="^(female_novel|male_novel|short_story|short_drama)$")
+    genre: Optional[str] = None
+    format: str = Field(default="novel", max_length=50)
+    writing_style: str = Field(default="modern_romance", max_length=80)
+    workflow_id: str = Field(default="official_guided_novel", max_length=120)
 
 
 class ProjectUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=200)
     status: Optional[str] = Field(None, pattern="^(drafting|completed|archived)$")
+    book_type: Optional[str] = Field(None, pattern="^(female_novel|male_novel|short_story|short_drama)$")
+    genre: Optional[str] = None
+    format: Optional[str] = Field(None, max_length=50)
+    writing_style: Optional[str] = Field(None, max_length=80)
+    workflow_id: Optional[str] = Field(None, max_length=120)
 
 
 class ProjectResponse(BaseModel):
@@ -20,6 +30,11 @@ class ProjectResponse(BaseModel):
     title: str
     mode: str
     status: str
+    book_type: str
+    genre: str
+    format: str
+    writing_style: str
+    workflow_id: str
     word_count: int
     created_at: datetime
     updated_at: datetime

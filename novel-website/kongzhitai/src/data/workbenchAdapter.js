@@ -42,7 +42,7 @@ export function getWorkbenchViewModel(appState) {
 export function getChapterByNumber(appState, chapterNumber) {
   const chapters = Array.isArray(appState?.chapters) ? appState.chapters : [];
   const num = Number(chapterNumber) || 1;
-  return chapters.find(chapter => Number(chapter.chapter_number) === num) || null;
+  return chapters.find(chapter => Number(chapter.chapter_number) === num) || chapters[num - 1] || null;
 }
 
 export function getCurrentChapter(appState) {

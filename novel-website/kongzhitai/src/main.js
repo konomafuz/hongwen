@@ -33,13 +33,17 @@ export const state = {
   theme: 'purewhite',      // 'light', 'purewhite', 'nightblue', 'eyecare'
   gender: 'female',    // 'female' or 'male'
   format: 'long',      // 'long', 'short', 'script'
+  bookType: 'female_novel',
+  writingStyle: 'modern_romance',
   stepIndex: 1,
   stateStack: [],
   redoStack: [],
   activeProjectId: null,
   activeProject: null,
   projectSettings: null,
+  volumes: [],
   chapters: [],
+  selectedRagNotes: [],
   currentChapterId: null,
   activeConversationId: null,
   currentUser: null,
@@ -279,13 +283,20 @@ function checkThemeChange() {
 
 export async function loadProjectData(projectId, gender = 'female') {
   try {
-    const key = gender === 'male' ? 'scifi' : 'romance';
-
+    if (state.activeProject) {
+      state.bookType = state.activeProject.book_type || state.activeProject.genre || state.bookType || 'female_novel';
+      state.writingStyle = state.activeProject.writing_style || state.writingStyle || 'modern_romance';
+      state.format = state.activeProject.format || state.format || 'novel';
+      state.gender = state.bookType === 'male_novel' ? 'male' : gender;
+    }
     const settings = await apiClient.getSettings(projectId);
     state.projectSettings = settings || {
       ...createEmptyProjectSettings(),
       genre: gender === 'male' ? 'scifi_wasteland' : 'romance_revenge'
     };
+
+    const volumes = await apiClient.getVolumes(projectId);
+    state.volumes = Array.isArray(volumes) ? volumes : [];
 
     const chapters = await apiClient.getChapters(projectId);
     state.chapters = Array.isArray(chapters) ? chapters : [];
@@ -294,7 +305,7 @@ export async function loadProjectData(projectId, gender = 'female') {
     state.currentChapterId = state.chapters.length > 0 ? state.chapters[0].id : null;
 
     // Refresh display
-    updateSidebarTree(key);
+    updateSidebarTree();
     refreshActiveContent();
     renderCharacters();
     renderWorldview();
@@ -348,6 +359,7 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
       } else {
         morphLoaderText.textContent = 'AI 正在深度解析故事脑洞...';
       }
+      morphLoaderText.textContent = '正在加载项目与章节...';
     }
 
     // 4. Async project database load
@@ -362,10 +374,8 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
         const title = `灵感: ${inspirationText.slice(0, 10)}...`;
         await selectProjectByGenre(state.gender === 'male' ? 'scifi' : 'romance', title);
       } else {
-        // Use standard active project or fallback
         if (!state.activeProjectId) {
-          const title = state.gender === 'male' ? '废土拾荒：我的属性无限爆' : '她重生后，决定毁灭最爱她的人';
-          await selectProjectByGenre(state.gender === 'male' ? 'scifi' : 'romance', title);
+          throw new Error('No active project selected.');
         } else {
           await loadProjectData(state.activeProjectId, state.gender);
         }
@@ -395,6 +405,7 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
 
       // 6. Activate Studio default Workspace View
       switchView('viewWorkspace');
+      document.dispatchEvent(new CustomEvent('dashboard-context-refresh'));
 
       // 7. Active section 2.1 by default in Left Sidebar Tree
       document.querySelectorAll('.body-node').forEach(n => n.classList.remove('active'));
@@ -843,7 +854,7 @@ const fillHomepageInput = (text) => {
   if (!inspirationInput) return;
   inspirationInput.value = text;
   inspirationInput.focus();
-  showToast('鉁?宸茶嚜鍔ㄥ～鍏呯伒鎰熻剳娲烇紒');
+  showToast('已自动填入灵感。');
 };
 
 const animateRefreshButton = (button) => {
@@ -989,7 +1000,7 @@ function initApp() {
         renderEmotions();
         showToast('已加载角色情绪与张力指标。');
       } else {
-        showToast(`⚙️ 设定项【${item.textContent.trim()}】目前为 Demo 演示`);
+        showToast(`设定项【${item.textContent.trim()}】暂未接入编辑。`);
       }
       
       if (window.innerWidth <= 1024) {
@@ -1237,9 +1248,9 @@ function initApp() {
         const format = btn.getAttribute('data-format');
         state.format = format;
         
-        let placeholder = '杈撳叆涓€鍙ョ伒鎰燂紝AI 甯綘寮€鍚晠浜嬩笘鐣?..';
+        let placeholder = '输入一句灵感，AI 帮你开启故事世界...';
         if (format === 'short') {
-          placeholder = '杈撳叆鏁呬簨鑴戞礊澶х翰锛孉I 甯綘寮€鍚簿骞茬煭绡囧皬璇翠笘鐣?..';
+          placeholder = '输入故事脑洞大纲，AI 帮你开启精悍短篇小说世界...';
         } else if (format === 'script') {
           placeholder = '输入一句话冲突与人设，AI 帮你开启高爽度打脸短剧剧本...';
         }

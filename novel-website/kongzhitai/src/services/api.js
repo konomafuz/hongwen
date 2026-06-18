@@ -136,8 +136,11 @@ export async function createProject(title, mode = 'guide', extra = {}) {
     body: {
       title,
       mode,
+      book_type: extra.book_type || extra.genre || 'female_novel',
       genre: extra.genre || 'female_novel',
-      format: extra.format || 'novel'
+      format: extra.format || 'novel',
+      writing_style: extra.writing_style || 'modern_romance',
+      workflow_id: extra.workflow_id || 'official_guided_novel'
     }
   });
 }
@@ -202,6 +205,24 @@ export async function getChapters(projectId) {
   return request(`/projects/${projectId}/chapters`);
 }
 
+export async function getVolumes(projectId) {
+  return request(`/projects/${projectId}/volumes`);
+}
+
+export async function createVolume(projectId, volume) {
+  return request(`/projects/${projectId}/volumes`, {
+    method: 'POST',
+    body: volume
+  });
+}
+
+export async function updateVolume(projectId, volumeId, patch) {
+  return request(`/projects/${projectId}/volumes/${volumeId}`, {
+    method: 'PUT',
+    body: patch
+  });
+}
+
 export async function createChapter(projectId, chapter) {
   return request(`/projects/${projectId}/chapters`, {
     method: 'POST',
@@ -229,13 +250,28 @@ export async function generateAI(prompt, mode = 'continue', context = '', option
       prompt,
       mode,
       context,
+      style: options.style || options.writingStyle || '',
+      book_type: options.bookType || options.book_type || '',
+      rag_notes: options.ragNotes || options.rag_notes || [],
       provider: options.provider || 'deepseek',
       model: options.model || 'deepseek-chat'
     }
   });
 }
 
-export async function agentChat({ projectId, message, conversationId = null, workflowId = 'official_novel_v1' }) {
+export async function searchRag(query) {
+  return request(`/ai/rag?q=${encodeURIComponent(query || '')}`);
+}
+
+export async function agentChat({
+  projectId,
+  message,
+  conversationId = null,
+  workflowId = 'official_guided_novel',
+  bookType = '',
+  writingStyle = '',
+  ragNotes = []
+}) {
   return request('/agent/chat', {
     method: 'POST',
     body: {
@@ -243,18 +279,22 @@ export async function agentChat({ projectId, message, conversationId = null, wor
       message,
       conversation_id: conversationId,
       workflow_id: workflowId,
+      book_type: bookType,
+      writing_style: writingStyle,
+      rag_notes: ragNotes,
       provider: 'deepseek',
       model: 'deepseek-chat'
     }
   });
 }
 
-export async function createAgentRun({ projectId, conversationId = null, stepKey = null, input = {} }) {
+export async function createAgentRun({ projectId, conversationId = null, workflowId = 'official_guided_novel', stepKey = null, input = {} }) {
   return request('/agent/runs', {
     method: 'POST',
     body: {
       project_id: projectId,
       conversation_id: conversationId,
+      workflow_id: workflowId,
       step_key: stepKey,
       input,
       provider: 'deepseek',
@@ -304,6 +344,35 @@ export async function patchArtifact(artifactId, payload) {
 
 export async function getWorkflows() {
   return request('/workflows');
+}
+
+export async function getWorkflow(workflowId) {
+  return request(`/workflows/${encodeURIComponent(workflowId)}`);
+}
+
+export async function copyWorkflow(workflowId, name = '') {
+  return request(`/workflows/${encodeURIComponent(workflowId)}/copy`, {
+    method: 'POST',
+    body: { name }
+  });
+}
+
+export async function updateWorkflow(workflowId, patch) {
+  return request(`/workflows/${encodeURIComponent(workflowId)}`, {
+    method: 'PUT',
+    body: patch
+  });
+}
+
+export async function updateWorkflowStep(workflowId, stepKey, patch) {
+  return request(`/workflows/${encodeURIComponent(workflowId)}/steps/${encodeURIComponent(stepKey)}`, {
+    method: 'PUT',
+    body: patch
+  });
+}
+
+export async function importLocalSkills() {
+  return request('/workflows/import-local-skills', { method: 'POST' });
 }
 
 export async function getApprovalRequests(projectId = null) {
