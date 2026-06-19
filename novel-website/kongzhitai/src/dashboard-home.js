@@ -66,8 +66,7 @@ function trendTags() {
 }
 
 function trendInspirations() {
-  const inspirations = dashboardState.trends?.inspirations || [];
-  return inspirations.slice(0, 3);
+  return (dashboardState.trends?.inspirations || []).slice(0, 3);
 }
 
 function bookTypeToGender(bookType) {
@@ -78,6 +77,11 @@ function bookTypeToFormat(bookType) {
   if (bookType === 'short_story') return 'short_story';
   if (bookType === 'short_drama') return 'short_drama';
   return 'novel';
+}
+
+function authErrorMessage(error) {
+  if (error?.status === 401) return '登录已过期，请重新登录后再创建项目。';
+  return error?.message || '操作失败，请稍后重试。';
 }
 
 function mountSidebar() {
@@ -256,12 +260,13 @@ async function startNewProjectFromInput() {
       writingStyle: getActiveWritingStyle(),
       seed: { source: 'home_prompt', prompt: text }
     });
-    input.value = '';
+    if (input) input.value = '';
     enterStudioMode(text);
     await refreshDashboardHome();
   } catch (error) {
-    setHomeError(error?.message || '新建项目失败，请确认已登录并检查后端服务。');
-    showToast(error?.message || '新建项目失败');
+    const message = authErrorMessage(error);
+    setHomeError(message);
+    showToast(message);
   } finally {
     if (button) button.disabled = false;
   }
@@ -285,7 +290,7 @@ function wireHome() {
         await openDashboardProject(card.dataset.projectId);
         enterStudioMode('');
       } catch (error) {
-        setHomeError(error?.message || '打开项目失败。');
+        setHomeError(authErrorMessage(error));
       }
     });
   });
@@ -315,17 +320,11 @@ function wireHome() {
     mountDashboardHome();
   });
 
-  document.getElementById('btnRefreshTags')?.addEventListener('click', async () => {
-    await loadDashboardTrends(state.gender);
-    mountDashboardHome();
-  });
-  document.getElementById('btnRefreshRecs')?.addEventListener('click', async () => {
-    await loadDashboardTrends(state.gender);
-    mountDashboardHome();
-  });
-  document.getElementById('btnRefreshTrending')?.addEventListener('click', async () => {
-    await loadDashboardTrends(state.gender);
-    mountDashboardHome();
+  ['btnRefreshTags', 'btnRefreshRecs', 'btnRefreshTrending'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('click', async () => {
+      await loadDashboardTrends(state.gender);
+      mountDashboardHome();
+    });
   });
 
   document.getElementById('yhUserCard')?.addEventListener('click', async () => {
@@ -334,9 +333,9 @@ function wireHome() {
       await devLoginDashboard();
       await loadDashboardProjects();
       mountDashboardHome();
-      showToast('已通过开发通道登录');
+      showToast('已通过开发通道登录。');
     } catch (error) {
-      setHomeError(error?.message || '开发登录失败，请确认后端服务已启动。');
+      setHomeError(error?.message || '请先登录后再继续。');
     }
   });
 }

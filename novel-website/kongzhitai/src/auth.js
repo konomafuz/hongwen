@@ -2,6 +2,19 @@ import * as apiClient from './services/api.js';
 
 const ENABLE_DEV_LOGIN_UI = String(import.meta.env?.VITE_ENABLE_MOCK_FALLBACK || '').toLowerCase() === 'true';
 
+function roleLabel(role) {
+  return {
+    free: '免费试用',
+    vip: 'VIP 内测',
+    premium: '旗舰版'
+  }[role] || '免费试用';
+}
+
+function normalizeDisplayName(user) {
+  if (!user) return '未登录';
+  return (user.nickname || '').trim() || (user.email || '').split('@')[0] || '已登录用户';
+}
+
 function ensureAuthPopover(showToast, onLoginSuccess) {
   let backdrop = document.getElementById('authPopoverBackdrop');
   if (backdrop) {
@@ -57,22 +70,22 @@ function ensureAuthPopover(showToast, onLoginSuccess) {
   const close = () => {
     backdrop.style.display = 'none';
   };
-  backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) close();
+  backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop) close();
   });
-  document.getElementById('authPopoverCard')?.addEventListener('click', (e) => e.stopPropagation());
+  document.getElementById('authPopoverCard')?.addEventListener('click', (event) => event.stopPropagation());
   document.getElementById('authPopoverCloseBtn')?.addEventListener('click', close);
   document.getElementById('authModeLoginBtn')?.addEventListener('click', () => syncAuthPopoverMode(backdrop, 'login'));
   document.getElementById('authModeRegisterBtn')?.addEventListener('click', () => syncAuthPopoverMode(backdrop, 'register'));
 
-  document.getElementById('authPopoverForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  document.getElementById('authPopoverForm')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
     const mode = backdrop.dataset.mode || 'login';
     const email = document.getElementById('authEmailInput').value.trim();
     const password = document.getElementById('authPasswordInput').value.trim();
     const nickname = document.getElementById('authNicknameInput').value.trim() || email.split('@')[0];
     if (!email || !password) {
-      showToast('请输入邮箱和密码');
+      showToast('请输入邮箱和密码。');
       return;
     }
     const submitBtn = document.getElementById('authSubmitBtn');
@@ -86,8 +99,8 @@ function ensureAuthPopover(showToast, onLoginSuccess) {
       close();
       showToast(`欢迎，${user.nickname || user.email}`);
       await onLoginSuccess(user);
-    } catch (err) {
-      showToast(err?.message || '登录失败，请稍后重试');
+    } catch (error) {
+      showToast(error?.message || '登录失败，请稍后重试。');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = originalText;
@@ -100,8 +113,8 @@ function ensureAuthPopover(showToast, onLoginSuccess) {
       close();
       showToast(`欢迎，${user.nickname || user.email}（测试通道）`);
       await onLoginSuccess(user);
-    } catch (err) {
-      showToast(err?.message || '测试登录失败，请确认后端开发通道已开启');
+    } catch (error) {
+      showToast(error?.message || '测试登录失败，请确认后端开发通道已开启。');
     }
   });
 
@@ -136,11 +149,6 @@ function syncAuthPopoverMode(backdrop, mode) {
     registerBtn.style.color = isRegister ? 'var(--primary)' : 'var(--text-muted)';
     registerBtn.style.borderBottom = isRegister ? '2px solid var(--primary)' : '2px solid transparent';
   }
-}
-
-function normalizeDisplayName(user) {
-  if (!user) return '未登录';
-  return (user.nickname || '').trim() || (user.email || '').split('@')[0] || '已登录用户';
 }
 
 function collectSettingsPayload() {
@@ -193,8 +201,7 @@ export function initAuthAndSettings(showToast, options = {}) {
       return;
     }
     userNameEl.textContent = normalizeDisplayName(currentUser);
-    const roleNames = { free: '免费试用', vip: 'VIP 内测', premium: '旗舰版' };
-    userBadgeEl.textContent = roleNames[currentUser.role] || '免费试用';
+    userBadgeEl.textContent = roleLabel(currentUser.role);
     userBadgeEl.style.backgroundColor = currentUser.role === 'free' ? '#64748b' : '#0f766e';
     userBadgeEl.style.color = '#ffffff';
     userBadgeEl.style.padding = '2px 6px';
@@ -203,8 +210,8 @@ export function initAuthAndSettings(showToast, options = {}) {
   }
 
   renderUserCard();
-  sidebarUserCard?.addEventListener('click', (e) => {
-    if (e.target.closest('#btnFooterSettings')) return;
+  sidebarUserCard?.addEventListener('click', (event) => {
+    if (event.target.closest('#btnFooterSettings')) return;
     if (!currentUser) authPopover.open('login');
   });
 
@@ -212,72 +219,63 @@ export function initAuthAndSettings(showToast, options = {}) {
   const btnWorkspaceSettings = document.getElementById('btnWorkspaceSettings');
   const btnSettingsClose = document.getElementById('btnSettingsClose');
   const btnSaveSettings = document.getElementById('btnSaveSettings');
-  if (workspaceSettingsModal) {
-    const openSettings = () => {
-      if (!currentUser) {
-        authPopover.open('login');
-        return;
-      }
-      workspaceSettingsModal.classList.add('active');
-    };
-    const saveSettings = async () => {
-      const projectId = getActiveProjectId();
-      if (!projectId) {
-        showToast('请先创建或打开项目后再保存设定');
-        return;
-      }
-      const originalText = btnSaveSettings ? btnSaveSettings.textContent : '';
-      if (btnSaveSettings) {
-        btnSaveSettings.disabled = true;
-        btnSaveSettings.textContent = '保存中...';
-      }
-      try {
-        const existingSettings = getProjectSettings();
-        const payload = collectSettingsPayload();
-        const saved = existingSettings?.id
-          ? await apiClient.updateSettings(projectId, payload)
-          : await apiClient.createSettings(projectId, payload);
-        onSettingsSaved(saved);
-        workspaceSettingsModal.classList.remove('active');
-        showToast('设定已保存并同步到后端');
-      } catch (err) {
-        showToast(err?.message || '设定保存失败，请稍后重试');
-      } finally {
-        if (btnSaveSettings) {
-          btnSaveSettings.disabled = false;
-          btnSaveSettings.textContent = originalText;
-        }
-      }
-    };
-    btnWorkspaceSettings?.addEventListener('click', openSettings);
-    btnFooterSettings?.addEventListener('click', openSettings);
-    btnSettingsClose?.addEventListener('click', () => workspaceSettingsModal.classList.remove('active'));
-    btnSaveSettings?.addEventListener('click', saveSettings);
-    workspaceSettingsModal.addEventListener('click', (e) => {
-      if (e.target === workspaceSettingsModal) workspaceSettingsModal.classList.remove('active');
-    });
-  }
-
-  document.getElementById('btnModalAddKeyword')?.addEventListener('click', () => {
-    const tagText = prompt('请输入新关键词，例如：废土、大女主、悬疑反转');
-    const cleanTag = (tagText || '').trim();
-    const modalKeywordsList = document.getElementById('modalKeywordsList');
-    if (!cleanTag || !modalKeywordsList) return;
-    const span = document.createElement('span');
-    span.className = 'keyword-tag';
-    span.innerHTML = `${cleanTag} <span class="tag-remove">×</span>`;
-    document.getElementById('btnModalAddKeyword').parentNode.insertBefore(span, document.getElementById('btnModalAddKeyword'));
-    span.querySelector('.tag-remove')?.addEventListener('click', () => span.remove());
-    showToast(`已添加关键词：${cleanTag}`);
-  });
-
-  return {
+  const controller = {
     setAuthUser(user) {
       currentUser = user || null;
       renderUserCard();
     },
     openAuthModal(mode = 'login') {
       authPopover.open(mode);
+    },
+    openAuth: authPopover.open
+  };
+
+  if (!workspaceSettingsModal) return controller;
+
+  const openSettings = () => {
+    if (!currentUser) {
+      authPopover.open('login');
+      return;
+    }
+    workspaceSettingsModal.classList.add('active');
+  };
+  const saveSettings = async () => {
+    const projectId = getActiveProjectId();
+    if (!projectId) {
+      showToast('请先创建或打开项目后再保存设定。');
+      return;
+    }
+    const originalText = btnSaveSettings ? btnSaveSettings.textContent : '';
+    if (btnSaveSettings) {
+      btnSaveSettings.disabled = true;
+      btnSaveSettings.textContent = '保存中...';
+    }
+    try {
+      const existingSettings = getProjectSettings();
+      const payload = collectSettingsPayload();
+      const saved = existingSettings?.id
+        ? await apiClient.updateSettings(projectId, payload)
+        : await apiClient.createSettings(projectId, payload);
+      onSettingsSaved(saved);
+      workspaceSettingsModal.classList.remove('active');
+      showToast('设定已保存并同步到后端。');
+    } catch (error) {
+      showToast(error?.message || '设定保存失败，请稍后重试。');
+    } finally {
+      if (btnSaveSettings) {
+        btnSaveSettings.disabled = false;
+        btnSaveSettings.textContent = originalText;
+      }
     }
   };
+
+  btnWorkspaceSettings?.addEventListener('click', openSettings);
+  btnFooterSettings?.addEventListener('click', openSettings);
+  btnSettingsClose?.addEventListener('click', () => workspaceSettingsModal.classList.remove('active'));
+  btnSaveSettings?.addEventListener('click', saveSettings);
+  workspaceSettingsModal.addEventListener('click', (event) => {
+    if (event.target === workspaceSettingsModal) workspaceSettingsModal.classList.remove('active');
+  });
+
+  return controller;
 }

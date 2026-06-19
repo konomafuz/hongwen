@@ -55,7 +55,15 @@ async function request(path, options = {}) {
   const data = contentType.includes('application/json') ? await response.json() : await response.text();
 
   if (!response.ok) {
-    const error = new Error(data?.detail || data?.message || `API request failed: ${response.status}`);
+    if (response.status === 401) {
+      setAccessToken('');
+      window.localStorage?.removeItem('hongwen-auth-mode');
+    }
+    const rawMessage = data?.detail || data?.message || `API request failed: ${response.status}`;
+    const friendlyMessage = response.status === 401
+      ? '登录已过期，请重新登录。'
+      : rawMessage;
+    const error = new Error(friendlyMessage);
     error.status = response.status;
     error.data = data;
     throw error;
