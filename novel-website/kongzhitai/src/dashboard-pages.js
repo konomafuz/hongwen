@@ -3,7 +3,6 @@ import {
   BOOK_TYPE_OPTIONS,
   STYLE_OPTIONS,
   addSelectedRagNote,
-  archiveDashboardProject,
   copyDashboardWorkflow,
   createDashboardProject,
   dashboardState,
@@ -74,6 +73,7 @@ async function renderWorkflowPage() {
   if (!dashboardState.workflows.length && !dashboardState.errors.workflows) {
     await loadDashboardWorkflows();
   }
+
   const cards = workflowCards();
   const editing = cards.find((item) => item.id === editingWorkflowId) || null;
   const editingStep = editing?.steps?.find((item) => item.step_key === editingStepKey) || editing?.steps?.[0] || null;
@@ -112,76 +112,86 @@ async function renderWorkflowPage() {
                 <span>${card.is_official ? '官方' : '我的 Skill'}</span>
                 <span>${interventionLabel(card.intervention_mode)}</span>
               </div>
-              <button type="button" data-workflow-run="${escapeHtml(card.id || '')}">立即运行 →</button>
+              <button type="button" data-workflow-run="${escapeHtml(card.id || '')}">立即运行</button>
               <button type="button" data-workflow-copy="${escapeHtml(card.id || '')}">复制为我的 Skill</button>
               <button type="button" data-workflow-edit="${escapeHtml(card.id || '')}" ${card.is_official ? 'disabled' : ''}>编辑提示词</button>
             </article>
           `).join('')}
         </div>
       </section>
-      ${editing ? `
-        <section class="yh-panel yh-workflow-editor">
-          <header>
-            <div>
-              <h2>编辑 Skill</h2>
-              <span>${escapeHtml(editing.name)}</span>
-            </div>
-            <button type="button" id="closeWorkflowEditor">关闭</button>
-          </header>
-          <div class="yh-editor-grid">
-            <form id="workflowMetaForm" class="yh-goal-box">
-              <label>名称</label>
-              <input name="name" value="${escapeHtml(editing.name)}">
-              <label>说明</label>
-              <textarea name="description" rows="3">${escapeHtml(editing.description || '')}</textarea>
-              <label>干预模式</label>
-              <select name="intervention_mode">
-                ${['auto', 'milestone', 'manual'].map((mode) => `<option value="${mode}" ${editing.intervention_mode === mode ? 'selected' : ''}>${interventionLabel(mode)}</option>`).join('')}
-              </select>
-              <button type="submit">保存 Skill</button>
-            </form>
-            <div class="yh-goal-box">
-              <h3>步骤</h3>
-              <div class="yh-step-list">
-                ${(editing.steps || []).map((step) => `<button type="button" class="${step.step_key === editingStep?.step_key ? 'is-active' : ''}" data-edit-step="${escapeHtml(step.step_key)}">${escapeHtml(step.title)}</button>`).join('')}
-              </div>
-            </div>
-            ${editingStep ? `
-              <form id="workflowStepForm" class="yh-goal-box yh-step-editor">
-                <h3>${escapeHtml(editingStep.title)}</h3>
-                <label>步骤标题</label>
-                <input name="title" value="${escapeHtml(editingStep.title)}">
-                <label>产物类型</label>
-                <input name="artifact_kind" value="${escapeHtml(editingStep.artifact_kind || '')}">
-                <label>候选数量</label>
-                <input name="candidate_count" type="number" min="1" max="5" value="${Number(editingStep.candidate_count || 1)}">
-                <label><input name="requires_confirmation" type="checkbox" ${editingStep.requires_confirmation ? 'checked' : ''}> 需要人工确认</label>
-                <label>提示词模板</label>
-                <textarea name="prompt_template" rows="10">${escapeHtml(editingStep.prompt_template || '')}</textarea>
-                <button type="submit">保存步骤提示词</button>
-              </form>
-            ` : ''}
-          </div>
-        </section>
-      ` : ''}
+      ${editing ? renderWorkflowEditor(editing, editingStep) : ''}
     </section>
   `;
 
+  bindWorkflowPage(view, cards, editing, editingStep);
+}
+
+function renderWorkflowEditor(editing, editingStep) {
+  return `
+    <section class="yh-panel yh-workflow-editor">
+      <header>
+        <div>
+          <h2>编辑 Skill</h2>
+          <span>${escapeHtml(editing.name)}</span>
+        </div>
+        <button type="button" id="closeWorkflowEditor">关闭</button>
+      </header>
+      <div class="yh-editor-grid">
+        <form id="workflowMetaForm" class="yh-goal-box">
+          <label>名称</label>
+          <input name="name" value="${escapeHtml(editing.name)}">
+          <label>说明</label>
+          <textarea name="description" rows="3">${escapeHtml(editing.description || '')}</textarea>
+          <label>干预模式</label>
+          <select name="intervention_mode">
+            ${['auto', 'milestone', 'manual'].map((mode) => `<option value="${mode}" ${editing.intervention_mode === mode ? 'selected' : ''}>${interventionLabel(mode)}</option>`).join('')}
+          </select>
+          <button type="submit">保存 Skill</button>
+        </form>
+        <div class="yh-goal-box">
+          <h3>步骤</h3>
+          <div class="yh-step-list">
+            ${(editing.steps || []).map((step) => `<button type="button" class="${step.step_key === editingStep?.step_key ? 'is-active' : ''}" data-edit-step="${escapeHtml(step.step_key)}">${escapeHtml(step.title)}</button>`).join('')}
+          </div>
+        </div>
+        ${editingStep ? `
+          <form id="workflowStepForm" class="yh-goal-box yh-step-editor">
+            <h3>${escapeHtml(editingStep.title)}</h3>
+            <label>步骤标题</label>
+            <input name="title" value="${escapeHtml(editingStep.title)}">
+            <label>产物类型</label>
+            <input name="artifact_kind" value="${escapeHtml(editingStep.artifact_kind || '')}">
+            <label>候选数量</label>
+            <input name="candidate_count" type="number" min="1" max="5" value="${Number(editingStep.candidate_count || 1)}">
+            <label><input name="requires_confirmation" type="checkbox" ${editingStep.requires_confirmation ? 'checked' : ''}> 需要人工确认</label>
+            <label>提示词模板</label>
+            <textarea name="prompt_template" rows="10">${escapeHtml(editingStep.prompt_template || '')}</textarea>
+            <button type="submit">保存步骤提示词</button>
+          </form>
+        ` : ''}
+      </div>
+    </section>
+  `;
+}
+
+function bindWorkflowPage(view, cards, editing, editingStep) {
   view.querySelector('#workflowSearchInput')?.addEventListener('input', (event) => {
     const keyword = event.target.value.trim().toLowerCase();
     view.querySelectorAll('[data-workflow-card]').forEach((card) => {
       card.style.display = card.dataset.search.toLowerCase().includes(keyword) ? '' : 'none';
     });
   });
+
   view.querySelector('#importLocalSkills')?.addEventListener('click', async () => {
     try {
       await importDashboardLocalSkills();
-      showToast('已导入本地 Skill 模板');
+      showToast('已导入本地 Skill 模板。');
       await renderWorkflowPage();
     } catch (error) {
-      showToast(error?.message || '导入本地 Skill 失败');
+      showToast(error?.message || '导入本地 Skill 失败。');
     }
   });
+
   view.querySelectorAll('[data-workflow-run]').forEach((button) => {
     button.addEventListener('click', async () => {
       const workflow = cards.find((item) => String(item.id) === String(button.dataset.workflowRun));
@@ -197,6 +207,7 @@ async function renderWorkflowPage() {
       }
     });
   });
+
   view.querySelectorAll('[data-workflow-copy]').forEach((button) => {
     button.addEventListener('click', async () => {
       const source = cards.find((item) => String(item.id) === String(button.dataset.workflowCopy));
@@ -204,13 +215,14 @@ async function renderWorkflowPage() {
         const copied = await copyDashboardWorkflow(source.id, `${source.name} 副本`);
         editingWorkflowId = copied.id;
         editingStepKey = copied.steps?.[0]?.step_key || '';
-        showToast('已复制为我的 Skill，可以开始编辑提示词');
+        showToast('已复制为我的 Skill，可以开始编辑提示词。');
         await renderWorkflowPage();
       } catch (error) {
-        showToast(error?.message || '复制 Skill 失败');
+        showToast(error?.message || '复制 Skill 失败。');
       }
     });
   });
+
   view.querySelectorAll('[data-workflow-edit]').forEach((button) => {
     button.addEventListener('click', async () => {
       editingWorkflowId = button.dataset.workflowEdit;
@@ -218,17 +230,20 @@ async function renderWorkflowPage() {
       await renderWorkflowPage();
     });
   });
+
   view.querySelector('#closeWorkflowEditor')?.addEventListener('click', async () => {
     editingWorkflowId = '';
     editingStepKey = '';
     await renderWorkflowPage();
   });
+
   view.querySelectorAll('[data-edit-step]').forEach((button) => {
     button.addEventListener('click', async () => {
       editingStepKey = button.dataset.editStep;
       await renderWorkflowPage();
     });
   });
+
   view.querySelector('#workflowMetaForm')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -238,12 +253,13 @@ async function renderWorkflowPage() {
         description: form.get('description'),
         intervention_mode: form.get('intervention_mode')
       });
-      showToast('Skill 已保存');
+      showToast('Skill 已保存。');
       await renderWorkflowPage();
     } catch (error) {
-      showToast(error?.message || '保存 Skill 失败');
+      showToast(error?.message || '保存 Skill 失败。');
     }
   });
+
   view.querySelector('#workflowStepForm')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -255,10 +271,10 @@ async function renderWorkflowPage() {
         requires_confirmation: form.get('requires_confirmation') === 'on',
         prompt_template: form.get('prompt_template')
       });
-      showToast('步骤提示词已保存');
+      showToast('步骤提示词已保存。');
       await renderWorkflowPage();
     } catch (error) {
-      showToast(error?.message || '保存步骤失败');
+      showToast(error?.message || '保存步骤失败。');
     }
   });
 }
@@ -310,7 +326,7 @@ async function renderStudioRightPanel() {
           ['人物关系', characterCount > 0],
           ['分卷大纲', volumes.length > 0],
           ['章节内容', chapters.length > 0]
-        ].map(([label, ok]) => `<div class="yh-context-item"><span>${label}</span><b>${ok ? '已读取' : '待补全'}</b></div>`).join('')}
+        ].map(([label, ok]) => `<div class="yh-context-item"><span>${label}</span><b>${ok ? '已读取' : '待补充'}</b></div>`).join('')}
       </section>
       <section>
         <h3>当前项目资产</h3>
@@ -356,10 +372,10 @@ async function renderStudioRightPanel() {
     const writingStyle = right.querySelector('#projectWritingStyleSelect')?.value || activeStyle;
     try {
       await updateActiveProjectMeta({ book_type: bookType, genre: bookType, writing_style: writingStyle });
-      showToast('项目写作参数已保存');
+      showToast('项目写作参数已保存。');
       await renderStudioRightPanel();
     } catch (error) {
-      showToast(error?.message || '保存项目参数失败');
+      showToast(error?.message || '保存项目参数失败。');
     }
   });
 
@@ -374,7 +390,7 @@ async function renderStudioRightPanel() {
       const note = dashboardState.ragNotes[Number(button.dataset.ragIndex)];
       addSelectedRagNote(note);
       state.selectedRagNotes = dashboardState.selectedRagNotes;
-      showToast('已加入本次 Agent 上下文');
+      showToast('已加入本次 Agent 上下文。');
       renderStudioRightPanel();
     });
   });
@@ -415,7 +431,9 @@ async function loadProjectDataAndEnter(project) {
   state.activeProjectId = project.id;
   document.body.dataset.yhRoute = 'studio';
   await loadProjectData(project.id, state.gender || 'female');
-  await switchView('viewStudio');
+  switchView('viewWorkspace');
+  document.body.classList.remove('layout-mode-home');
+  document.body.classList.add('layout-mode-studio', 'layout-mode-writing');
   document.dispatchEvent(new CustomEvent('dashboard-context-refresh'));
 }
 
@@ -431,6 +449,7 @@ async function renderInspirationPage() {
     ...books.map((item) => ({ ...item, type: 'book', title: item.title || item.book_title, prompt: item.summary || item.trend || item.tags })),
     ...inspirations.map((item) => ({ ...item, type: 'inspiration' }))
   ];
+
   view.innerHTML = `
     <section class="yh-inspire-page">
       <header class="yh-inspire-head">
@@ -439,36 +458,42 @@ async function renderInspirationPage() {
       </header>
       <div class="yh-inspire-toolbar">
         <div class="yh-filter-row">${BOOK_TYPE_OPTIONS.map((item) => `<button class="${item.value === getActiveBookType() ? 'is-active dark' : ''}" type="button" data-book-type="${item.value}">${item.label}</button>`).join('')}</div>
-        <label class="yh-search"><span>⌕</span><input id="inspirationSearchInput" placeholder="搜索灵感、关键词、题材..."></label>
+        <label class="yh-search"><span>⌕</span><input id="inspirationSearchInput" placeholder="搜索灵感、关键词、题材"></label>
         <button type="button" class="yh-sort" id="refreshInspirations">刷新</button>
       </div>
       <h2 class="yh-inline-title">为你推荐</h2>
       <div class="yh-inspire-grid" id="inspirationGrid">
         ${dashboardState.errors.trends ? `<p class="yh-empty-text">灵感接口暂不可用：${escapeHtml(dashboardState.errors.trends)}</p>` : ''}
         ${!dashboardState.errors.trends && items.length === 0 ? '<p class="yh-empty-text">暂无真实灵感数据，请稍后刷新。</p>' : ''}
-        ${items.map((item, index) => {
-          const key = item.id || item.title || `inspiration-${index}`;
-          const isFavorite = dashboardState.favoriteInspirations.has(key);
-          return `
-            <article class="yh-inspire-card" data-inspiration-card data-key="${escapeHtml(key)}" data-index="${index}" data-search="${escapeHtml(`${item.title || ''} ${item.meta || ''} ${item.prompt || ''}`)}">
-              <img src="assets/images/pen-illustration.png" alt="">
-              <div>
-                <h3>${escapeHtml(item.title || '未命名灵感')}</h3>
-                <div class="yh-card-tags"><span>${escapeHtml(item.type === 'book' ? '热点书籍' : (item.meta || '趋势灵感'))}</span></div>
-                <p>${escapeHtml(item.prompt || '点击后可作为创作输入。')}</p>
-                <footer>
-                  <span>${escapeHtml(item.popularity || item.heat || '热度更新中')}</span>
-                  <button type="button" data-create-from-trend="${index}">基于此生成项目</button>
-                  <button type="button" data-favorite-key="${escapeHtml(key)}">${isFavorite ? '已收藏' : '收藏'}</button>
-                </footer>
-              </div>
-            </article>
-          `;
-        }).join('')}
+        ${items.map((item, index) => renderInspirationCard(item, index)).join('')}
       </div>
     </section>
   `;
 
+  bindInspirationPage(view, items);
+}
+
+function renderInspirationCard(item, index) {
+  const key = item.id || item.title || `inspiration-${index}`;
+  const isFavorite = dashboardState.favoriteInspirations.has(key);
+  return `
+    <article class="yh-inspire-card" data-inspiration-card data-key="${escapeHtml(key)}" data-index="${index}" data-search="${escapeHtml(`${item.title || ''} ${item.meta || ''} ${item.prompt || ''}`)}">
+      <img src="assets/images/pen-illustration.png" alt="">
+      <div>
+        <h3>${escapeHtml(item.title || '未命名灵感')}</h3>
+        <div class="yh-card-tags"><span>${escapeHtml(item.type === 'book' ? '热点书籍' : (item.meta || '趋势灵感'))}</span></div>
+        <p>${escapeHtml(item.prompt || '点击后可作为创作输入。')}</p>
+        <footer>
+          <span>${escapeHtml(item.popularity || item.heat || '热度更新中')}</span>
+          <button type="button" data-create-from-trend="${index}">基于此生成项目</button>
+          <button type="button" data-favorite-key="${escapeHtml(key)}">${isFavorite ? '已收藏' : '收藏'}</button>
+        </footer>
+      </div>
+    </article>
+  `;
+}
+
+function bindInspirationPage(view, items) {
   const applyFilter = () => {
     const keyword = (view.querySelector('#inspirationSearchInput')?.value || '').trim().toLowerCase();
     const favoriteOnly = view.dataset.favoriteOnly === '1';
@@ -478,6 +503,7 @@ async function renderInspirationPage() {
       card.style.display = matchesKeyword && matchesFavorite ? '' : 'none';
     });
   };
+
   view.querySelector('#inspirationSearchInput')?.addEventListener('input', applyFilter);
   view.querySelector('#showFavoritesOnly')?.addEventListener('click', () => {
     view.dataset.favoriteOnly = view.dataset.favoriteOnly === '1' ? '0' : '1';
@@ -499,9 +525,9 @@ async function renderInspirationPage() {
     button.addEventListener('click', async () => {
       try {
         await createProjectFromTrend(items[Number(button.dataset.createFromTrend)]);
-        showToast('已基于热点创建项目，并启动设定生成');
+        showToast('已基于热点创建项目，并启动设定生成。');
       } catch (error) {
-        showToast(error?.message || '基于热点创建项目失败');
+        showToast(error?.message || '基于热点创建项目失败。');
       }
     });
   });
@@ -509,7 +535,7 @@ async function renderInspirationPage() {
     button.addEventListener('click', () => {
       const active = toggleFavoriteInspiration(button.dataset.favoriteKey);
       button.textContent = active ? '已收藏' : '收藏';
-      showToast(active ? '已加入收藏' : '已取消收藏');
+      showToast(active ? '已加入收藏。' : '已取消收藏。');
     });
   });
 }
@@ -531,7 +557,7 @@ async function renderTrashPage() {
         <div class="yh-trash-list">
           ${archived.length === 0 ? '<p class="yh-empty-text">暂无已删除项目。</p>' : archived.map((item) => `
             <article class="yh-trash-item">
-              <span>⌫</span>
+              <span>×</span>
               <div><strong>${escapeHtml(item.title)}</strong><small>${getBookTypeLabel(item.book_type)} / ${getStyleLabel(item.writing_style)}</small></div>
               <em>${escapeHtml(item.updated_at || '')}</em>
               <button type="button" data-restore-project="${escapeHtml(item.id)}">恢复</button>
@@ -551,9 +577,9 @@ async function renderTrashPage() {
       try {
         await restoreDashboardProject(button.dataset.restoreProject);
         await renderTrashPage();
-        showToast('项目已恢复');
+        showToast('项目已恢复。');
       } catch (error) {
-        showToast(error?.message || '恢复失败');
+        showToast(error?.message || '恢复失败。');
       }
     });
   });
@@ -562,9 +588,9 @@ async function renderTrashPage() {
       try {
         await hardDeleteDashboardProject(button.dataset.hardDeleteProject);
         await renderTrashPage();
-        showToast('项目已彻底删除');
+        showToast('项目已彻底删除。');
       } catch (error) {
-        showToast(error?.message || '彻底删除失败');
+        showToast(error?.message || '彻底删除失败。');
       }
     });
   });

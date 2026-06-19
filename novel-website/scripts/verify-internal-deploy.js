@@ -37,6 +37,12 @@ async function main() {
     }
     console.log('OK homepage internal links');
 
+    const consoleHtml = await getText(`${frontendUrl}/kongzhitai/`);
+    if (!consoleHtml.includes('萤火写作')) {
+      throw new Error('Console page does not contain the product name');
+    }
+    console.log('OK console entry');
+
     const mockPay = await getText(`${frontendUrl}/mock-alipay.html`);
     if (!mockPay.includes('内测模拟激活') || !mockPay.includes('不会发起真实扣款')) {
       throw new Error('Mock payment page does not clearly disclose internal simulated activation');
