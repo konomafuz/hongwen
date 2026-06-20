@@ -1,5 +1,6 @@
 export const emptyTrends = Object.freeze({
   hot_books: [],
+  hot_keywords: [],
   hot_tags: [],
   inspirations: [],
   meta: {
@@ -41,6 +42,18 @@ export const mockTrendsFemale = Object.freeze({
     { rank: 1, title: '闪婚后，偏执大佬每天都在吃醋', pop: '25.4w 人气', trend: 'up', prompt: '先婚后爱、甜宠误会、追妻火葬场。' },
     { rank: 2, title: '她重生后，决定毁掉最爱她的人', pop: '21.2w 人气', trend: 'up', prompt: '重生复仇、豪门虐恋、女主清醒成长。' }
   ],
+  hot_keywords: [
+    { rank: 1, word: '先婚后爱', popularity: '98.5万热度' },
+    { rank: 2, word: '追妻火葬场', popularity: '92.1万热度' },
+    { rank: 3, word: '重生复仇', popularity: '88.4万热度' },
+    { rank: 4, word: '病娇偏执', popularity: '85.2万热度' },
+    { rank: 5, word: '读心术', popularity: '79.8万热度' },
+    { rank: 6, word: '豪门虐恋', popularity: '74.3万热度' },
+    { rank: 7, word: '甜宠误会', popularity: '69.1万热度' },
+    { rank: 8, word: '女主觉醒', popularity: '65.4万热度' },
+    { rank: 9, word: '真假千金', popularity: '58.2万热度' },
+    { rank: 10, word: '带球跑', popularity: '51.3万热度' }
+  ],
   hot_tags: ['反转剧情', '高能爽点', '强设定', '成长逆袭', '悬疑推理', '群像故事'],
   inspirations: [
     { title: '如果反派知道自己只是小说角色？', meta: '高热反转 · Meta 叙事', popularity: '8.2k 人气', prompt: '如果反派知道自己只是小说角色，会如何改写命运？' },
@@ -54,6 +67,18 @@ export const mockTrendsMale = Object.freeze({
     { rank: 1, title: '废土拾荒：我的属性无限叠加', pop: '28.6w 人气', trend: 'up', prompt: '废土升级、机械飞升、资源争夺。' },
     { rank: 2, title: '修仙：我能提取万物属性', pop: '24.1w 人气', trend: 'up', prompt: '凡人流修仙、属性提取、宗门逆袭。' }
   ],
+  hot_keywords: [
+    { rank: 1, word: '属性叠加', popularity: '99.2万热度' },
+    { rank: 2, word: '修仙升级', popularity: '95.4万热度' },
+    { rank: 3, word: '系统绑定', popularity: '91.8万热度' },
+    { rank: 4, word: '废土拾荒', popularity: '87.6万热度' },
+    { rank: 5, word: '心声外泄', popularity: '83.2万热度' },
+    { rank: 6, word: '长生苟道', popularity: '78.4万热度' },
+    { rank: 7, word: '神豪系统', popularity: '73.9万热度' },
+    { rank: 8, word: '虚拟网游', popularity: '68.2万热度' },
+    { rank: 9, word: '机甲进化', popularity: '61.5万热度' },
+    { rank: 10, word: '幕后黑手', popularity: '54.8万热度' }
+  ],
   hot_tags: ['废土逆袭', '幕后黑手', '赛博朋克', '升级流', '无限流', '系统绑定'],
   inspirations: [
     { title: '废土拾荒者意外获得属性面板', meta: '辐射废土 · 系统拾荒', popularity: '15.8k 人气', prompt: '主角在废土堆场拾荒，意外获得属性加成。' },
@@ -61,6 +86,7 @@ export const mockTrendsMale = Object.freeze({
   ],
   meta: { ...mockMeta, counts: { books: 2, tags: 6, inspirations: 2 } }
 });
+
 
 export function getMockTrends(gender) {
   return gender === 'male' ? { ...mockTrendsMale } : { ...mockTrendsFemale };

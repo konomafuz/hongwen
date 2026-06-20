@@ -1,13 +1,14 @@
-# 萤火写作公开试用 MVP 交付说明
+# 萤火红文公开试用 MVP 交付说明
 
 ## 当前可验收链路
 
 1. 注册或登录用户账号。
 2. 在控制台创建项目，并锁定创作类型：`female_novel`、`male_novel`、`short_story`、`short_drama`。
 3. 选择官方写作 Skill，运行 Agent 工作流。
-4. 在写作台查看项目设定、分卷、章节、RAG 小抄、审批请求。
+4. 在写作台查看项目设定、分卷、章节、RAG 小抄和审批请求。
 5. 对 Agent 产物执行“确认写入项目”或“退回重写”。
 6. 章节有内容后导出 Word。
+7. 模拟订阅流程显示内测提示，不发起真实扣款。
 
 ## 公开试用边界
 
@@ -20,8 +21,11 @@
 
 ```bash
 python -m compileall novel-website/backend/app
-cd novel-website && npm run build
-cd novel-website && npm run verify:internal
+cd novel-website
+npm run build
+cd backend
+.venv\Scripts\python.exe -m pytest
+.venv\Scripts\python.exe -W ignore scripts\verify_core_flows.py
 ```
 
 `npm run verify:internal` 需要配置：

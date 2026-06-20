@@ -16,7 +16,8 @@ import {
   updateSectionContent,
   showConceptView,
   restoreChapterView,
-  scrollToBottom
+  scrollToBottom,
+  selectSettingsPane
 } from './editor.js';
 import * as apiClient from './services/api.js';
 import { createEmptyProjectSettings, createEmptyTrends, emptyWorkbenchText } from './data/fallbackData.js';
@@ -687,7 +688,8 @@ function initApp() {
     showToast,
     switchView,
     getGender: () => state.gender,
-    setGender: (g) => { state.gender = g; }
+    setGender: (g) => { state.gender = g; },
+    reloadProjectData: () => loadProjectData(state.activeProjectId, state.gender)
   };
 
   // 1. Theme and Gender initialization
@@ -766,21 +768,13 @@ function initApp() {
       if (route === 'concept') {
         showConceptView();
       } else if (route === 'characters') {
-        switchView('viewCharacters');
-        renderCharacters();
-        showToast('👥 角色设定面板已载入！');
+        selectSettingsPane('characters');
       } else if (route === 'worldview') {
-        switchView('viewWorldview');
-        renderWorldview();
-        showToast('已加载世界观设定面板。');
+        selectSettingsPane('worldview');
       } else if (route === 'conflicts') {
-        switchView('viewConflicts');
-        renderConflicts();
-        showToast('已加载故事冲突曲线与事件表。');
+        selectSettingsPane('conflicts');
       } else if (route === 'emotions') {
-        switchView('viewEmotions');
-        renderEmotions();
-        showToast('已加载角色情绪与张力指标。');
+        selectSettingsPane('emotions');
       } else {
         showToast(`设定项【${item.textContent.trim()}】暂未接入编辑。`);
       }

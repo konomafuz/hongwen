@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     VIP_DAILY_CHAPTER_LIMIT: int = 50
     PREMIUM_DAILY_CHAPTER_LIMIT: int = 200
 
+    FREE_CREDITS_DAILY: int = 5
+    VIP_CREDITS_DAILY: int = 50
+    PREMIUM_CREDITS_DAILY: int = 200
+
     LOG_LEVEL: str = "INFO"
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}

@@ -1,6 +1,6 @@
 import enum
-from datetime import datetime
-from sqlalchemy import String, Enum, DateTime, func
+from datetime import date, datetime
+from sqlalchemy import String, Enum, DateTime, Date, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
@@ -21,6 +21,8 @@ class User(Base):
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.FREE, nullable=False)
     daily_chapter_count: Mapped[int] = mapped_column(default=0, nullable=False)
     last_chapter_date: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    credits: Mapped[int] = mapped_column(default=0, nullable=False)
+    last_credits_reset_date: Mapped[date] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
 

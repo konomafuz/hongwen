@@ -3,66 +3,6 @@
   SS.layoutChunks.push(String.raw`
         </div>
 
-        <!-- VIEW B: CHARACTERS LIST VIEW (左侧点击“角色”切换至此) -->
-        <div class="workspace-view studio-only" id="viewCharacters">
-          <div class="view-title-section">
-            <h2 class="view-title">故事角色设定</h2>
-            <p class="view-subtitle">本项目已录入的 6 个关键故事角色设定</p>
-          </div>
-          
-          <div class="characters-grid" id="charactersGrid">
-            <!-- Dynamically populated character cards matching romance/revenge theme -->
-          </div>
-        </div>
-
-        <!-- VIEW C: WORLDVIEW SETTING VIEW (左侧点击“世界观”切换至此) -->
-        <div class="workspace-view studio-only" id="viewWorldview">
-          <div class="view-title-section">
-            <h2 class="view-title">故事世界观设定</h2>
-            <p class="view-subtitle">故事发生的基础舞台与核心规则设定</p>
-          </div>
-          
-          <div class="worldview-layout">
-            <div class="worldview-card">
-              <h3 class="card-sec-title"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 6px;"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2C14.5 4.5 16 7.5 16 12C16 16.5 14.5 19.5 12 22C9.5 19.5 8 16.5 8 12C8 7.5 9.5 4.5 12 2Z"></path></svg> 势力阵营划分</h3>
-              <div class="factions-list-container" id="viewFactionsContainer">
-                <!-- Dynamically populated -->
-              </div>
-            </div>
-            
-            <div class="worldview-card" style="margin-top: 24px;">
-              <h3 class="card-sec-title"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 6px;"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path></svg> 核心世界规则</h3>
-              <ul class="rules-list" id="viewRulesContainer">
-                <!-- Dynamically populated -->
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- VIEW D: CONFLICTS VIEW (左侧点击“冲突”切换至此) -->
-        <div class="workspace-view studio-only" id="viewConflicts">
-          <div class="view-title-section">
-            <h2 class="view-title">大纲冲突事件</h2>
-            <p class="view-subtitle">驱动主线剧情发展的主要矛盾点与剧烈冲突事件</p>
-          </div>
-          
-          <div class="conflicts-list" id="conflictsContainer">
-            <!-- Dynamically populated -->
-          </div>
-        </div>
-
-        <!-- VIEW E: EMOTIONS VIEW (左侧点击“情绪基调”切换至此) -->
-        <div class="workspace-view studio-only" id="viewEmotions">
-          <div class="view-title-section">
-            <h2 class="view-title">故事心理与情绪基调</h2>
-            <p class="view-subtitle">各章节中人物情感张力起伏与情绪曲线分布</p>
-          </div>
-          
-          <div class="emotions-card" id="emotionsContainer">
-            <!-- Dynamically populated -->
-          </div>
-        </div>
-
         <!-- VIEW F: WORKFLOWS LIST VIEW -->
         <div class="workspace-view home-only" id="viewWorkflows">
           <div class="view-title-section">
@@ -180,8 +120,19 @@
         </div>
       </div>
 
-      <!-- Right sidebar Studio view (正文内容查看器 - 可折叠) -->
-      <div class="sidebar-right-studio studio-only" id="sidebarRightStudio" style="height: 100%; display: flex; flex-direction: column; width: 100%;">
+      <!-- Right sidebar Studio view (产物导航 + 内容查看器) -->
+      <div class="sidebar-right-studio studio-only" id="sidebarRightStudio" style="height: 100%; display: flex; flex-direction: row; width: 100%; overflow: hidden;">
+        <!-- 左子栏: 产物树导航 -->
+        <div class="product-tree-nav" id="productTreeNav">
+          <div class="product-tree-tabs">
+            <button class="product-tree-tab active" type="button" data-product-tab="outline">大纲</button>
+            <button class="product-tree-tab" type="button" data-product-tab="settings">设定</button>
+          </div>
+          <div class="product-tree-list" id="productTreeList"></div>
+        </div>
+
+        <!-- 右子栏: 内容展示 -->
+        <div class="product-content-pane" id="productContentPane">
         <!-- Header with toggle button -->
         <div class="body-sidebar-header">
           <h3 class="body-sidebar-title">正文内容</h3>
@@ -229,6 +180,28 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- 设定面板（点设定树项时展示） -->
+        <div class="product-settings-view" id="productSettingsView" style="display:none;">
+          <div class="settings-pane" id="settingsCharactersPane">
+            <h4 class="settings-pane-title">角色设定</h4>
+            <div class="characters-grid" id="charactersGrid"></div>
+          </div>
+          <div class="settings-pane" id="settingsWorldviewPane" style="display:none;">
+            <h4 class="settings-pane-title">世界观设定</h4>
+            <div class="factions-list-container" id="viewFactionsContainer"></div>
+            <ul class="rules-list" id="viewRulesContainer"></ul>
+          </div>
+          <div class="settings-pane" id="settingsConflictsPane" style="display:none;">
+            <h4 class="settings-pane-title">冲突事件</h4>
+            <div class="conflicts-list" id="conflictsContainer"></div>
+          </div>
+          <div class="settings-pane" id="settingsEmotionsPane" style="display:none;">
+            <h4 class="settings-pane-title">情绪基调</h4>
+            <div class="emotions-card" id="emotionsContainer"></div>
+          </div>
+        </div>
         </div>
       </div>
       </aside>

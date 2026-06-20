@@ -1,8 +1,16 @@
+import * as apiClient from '../kongzhitai/src/services/api.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   const header = document.getElementById('site-header');
   const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
   const sections = navLinks
-    .map((link) => document.querySelector(link.getAttribute('href')))
+    .map((link) => {
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        return document.querySelector(href);
+      }
+      return null;
+    })
     .filter(Boolean);
 
   const setHeaderState = () => {
@@ -16,7 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     navLinks.forEach((link) => {
-      link.classList.toggle('is-active', current && link.getAttribute('href') === `#${current.id}`);
+      const href = link.getAttribute('href');
+      link.classList.toggle('is-active', current && href === `#${current.id}`);
     });
   };
 
@@ -103,4 +112,213 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   });
+
+  // ==========================================
+  // 登录与注册弹窗及导航栏状态维护逻辑
+  // ==========================================
+  const showToast = (message, duration = 3000) => {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `<span>✧</span> <span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.add('removing');
+      toast.addEventListener('animationend', () => toast.remove());
+    }, duration);
+  };
+
+  const backdrop = document.getElementById('auth-backdrop');
+  const closeBtn = document.getElementById('auth-close-btn');
+  const tabLogin = document.getElementById('auth-tab-login');
+  const tabRegister = document.getElementById('auth-tab-register');
+  const form = document.getElementById('auth-form');
+  const nicknameGroup = document.getElementById('auth-nickname-group');
+  const submitBtn = document.getElementById('auth-submit-btn');
+  const devBtn = document.getElementById('auth-dev-btn');
+  const titleEl = document.getElementById('auth-title');
+
+  let currentMode = 'login';
+  let currentUser = null;
+
+  const openAuthModal = (mode = 'login') => {
+    currentMode = mode;
+    switchMode(mode);
+    backdrop?.classList.add('active');
+  };
+
+  const closeAuthModal = () => {
+    backdrop?.classList.remove('active');
+    form?.reset();
+  };
+
+  const switchMode = (mode) => {
+    currentMode = mode;
+    const nicknameInput = document.getElementById('auth-nickname');
+    if (mode === 'login') {
+      tabLogin?.classList.add('active');
+      tabRegister?.classList.remove('active');
+      if (nicknameGroup) nicknameGroup.style.display = 'none';
+      if (submitBtn) submitBtn.textContent = '立即登录';
+      if (titleEl) titleEl.textContent = '登录账号';
+      nicknameInput?.removeAttribute('required');
+    } else {
+      tabRegister?.classList.add('active');
+      tabLogin?.classList.remove('active');
+      if (nicknameGroup) nicknameGroup.style.display = 'block';
+      if (submitBtn) submitBtn.textContent = '立即注册';
+      if (titleEl) titleEl.textContent = '注册账号';
+      nicknameInput?.setAttribute('required', 'required');
+    }
+  };
+
+  // 绑定弹窗控制事件
+  closeBtn?.addEventListener('click', closeAuthModal);
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeAuthModal();
+  });
+  tabLogin?.addEventListener('click', () => switchMode('login'));
+  tabRegister?.addEventListener('click', () => switchMode('register'));
+
+  // 渲染已登录的导航栏
+  const renderNavUser = (user) => {
+    const container = document.getElementById('nav-auth-container');
+    if (!container) return;
+    const nickname = user.nickname || user.email.split('@')[0];
+    const avatarSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23FFD066"><circle cx="12" cy="8" r="4"/><path d="M12 14c-6.1 0-8 4-8 4v2h16v-2s-1.9-4-8-4z"/></svg>`;
+
+    container.innerHTML = `
+      <div class="nav-user-menu" id="nav-user-menu">
+        <button class="nav-user-trigger" id="nav-user-trigger">
+          <img class="nav-user-avatar" src="${avatarSvg}" alt="用户头像">
+          <span class="nav-user-name">${nickname}</span>
+          <span class="nav-user-arrow">▼</span>
+        </button>
+        <div class="nav-user-dropdown">
+          <a href="/kongzhitai/" class="dropdown-item">进入工作台</a>
+          <button class="dropdown-item logout" id="logout-btn">退出登录</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('logout-btn')?.addEventListener('click', () => {
+      localStorage.removeItem('hongwen-access-token');
+      currentUser = null;
+      renderNavLoginBtn();
+      showToast('已安全退出登录');
+    });
+  };
+
+  // 渲染未登录的导航栏登录按钮
+  const renderNavLoginBtn = () => {
+    const container = document.getElementById('nav-auth-container');
+    if (!container) return;
+    container.innerHTML = `
+      <a class="login-link" href="#login" aria-label="登录" id="login-trigger-btn">
+        <span class="user-dot" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3.25"></circle>
+            <path d="M5.75 19c.7-3.1 3-5 6.25-5s5.55 1.9 6.25 5"></path>
+          </svg>
+        </span>
+        登录
+      </a>
+    `;
+    document.getElementById('login-trigger-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openAuthModal('login');
+    });
+  };
+
+  // 校验登录状态
+  const checkLoginState = async () => {
+    const token = localStorage.getItem('hongwen-access-token');
+    if (!token) {
+      renderNavLoginBtn();
+      return;
+    }
+    try {
+      const user = await apiClient.getCurrentUser();
+      if (user) {
+        currentUser = user;
+        renderNavUser(user);
+      } else {
+        renderNavLoginBtn();
+      }
+    } catch (e) {
+      localStorage.removeItem('hongwen-access-token');
+      renderNavLoginBtn();
+    }
+  };
+
+  // 提交登录/注册表单
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value.trim();
+    const nickname = document.getElementById('auth-nickname')?.value.trim();
+
+    if (!email || !password) {
+      showToast('请输入电子邮箱和密码');
+      return;
+    }
+
+    const originalText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = currentMode === 'login' ? '登录中...' : '注册中...';
+
+    try {
+      let user;
+      if (currentMode === 'login') {
+        user = await apiClient.login(email, password);
+        showToast(`欢迎回来，${user.nickname || email.split('@')[0]}！`);
+      } else {
+        user = await apiClient.register(email, password, nickname || email.split('@')[0]);
+        showToast(`账号注册成功！已为您自动登录。`);
+      }
+      currentUser = user;
+      renderNavUser(user);
+      closeAuthModal();
+    } catch (err) {
+      showToast(err.message || '登录失败，请检查邮箱或密码');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  });
+
+  // 开发者一键登录
+  devBtn?.addEventListener('click', async () => {
+    const originalText = devBtn.innerHTML;
+    devBtn.disabled = true;
+    devBtn.innerHTML = '<span>⚡</span> 正在测试通道登录...';
+
+    try {
+      const user = await apiClient.devLogin('vip');
+      currentUser = user;
+      renderNavUser(user);
+      showToast(`开发通道一键登录成功！已模拟 VIP 权限。`);
+      closeAuthModal();
+    } catch (err) {
+      showToast(err.message || '测试登录失败，请确认后端服务已启动');
+    } finally {
+      devBtn.disabled = false;
+      devBtn.innerHTML = originalText;
+    }
+  });
+
+  // 监听 localStorage 的主题改变，实时同步
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'hw-theme') {
+      if (e.newValue === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    }
+  });
+
+  // 页面加载时初始化登录态
+  checkLoginState();
 });

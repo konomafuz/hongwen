@@ -2,6 +2,25 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <script>
+    (function() {
+      const logUrl = 'http://localhost:8000/api/debug-log';
+      window.onerror = function(message, source, lineno, colno, error) {
+        fetch(logUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'error', message, source, lineno, colno, stack: error ? error.stack : '' })
+        }).catch(()=>{});
+      };
+      window.addEventListener('unhandledrejection', function(event) {
+        fetch(logUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'promise', message: event.reason ? event.reason.message : 'unhandledrejection', stack: event.reason ? event.reason.stack : '' })
+        }).catch(()=>{});
+      });
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>萤火写作 - 智能协同创作工作台</title>
   <meta name="description" content="萤火写作 - AI 协同写作工作台，人机协同创作高品质小说大纲与正文。">

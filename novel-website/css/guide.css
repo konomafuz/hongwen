@@ -1,0 +1,434 @@
+/* ==========================================================================
+   萤火写作 · 使用说明书专属样式表 (Elegant Imperial Slate Style)
+   ========================================================================== */
+
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --guide-sidebar-width: 280px;
+
+  /* Scoped variables override to match the warm paper / forest green style of landing.css */
+  --hw-primary: #23866F;        /* Forest green - primary accent */
+  --hw-primary-hover: #155F4E;  /* Darker green for hovers */
+  --hw-primary-active: #0F4337;
+  --hw-secondary: #C8953E;      /* Gold - secondary accent */
+  --hw-bg-light: #FAF7F0;       /* Warm paper background */
+  --hw-bg-dark: #173C33;        /* Ink green for main headings & text */
+  --hw-bg-card: rgba(255, 253, 248, 0.85); /* Slightly warm card background */
+  
+  --hw-gradient-primary: linear-gradient(135deg, #23866F 0%, #C8953E 100%);
+  --hw-gradient-text: linear-gradient(to right, #23866F, #C8953E);
+  
+  --hw-nav-bg: rgba(250, 247, 240, 0.82);
+  --hw-border-light: rgba(169, 130, 74, 0.24);
+  --hw-border-subtle: rgba(169, 130, 74, 0.12);
+  
+  --hw-badge-bg: rgba(35, 134, 111, 0.06);
+  --hw-badge-border: rgba(35, 134, 111, 0.18);
+  
+  --hw-shadow-sm: 0 4px 12px rgba(82, 55, 24, 0.05);
+  --hw-shadow-md: 0 8px 24px rgba(82, 55, 24, 0.08);
+  --hw-shadow-lg: 0 16px 48px rgba(82, 55, 24, 0.12);
+  --hw-shadow-glow: 0 0 15px rgba(200, 149, 62, 0.2);
+  
+  --hw-font-sans: "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --hw-font-serif: "Noto Serif SC", "Songti SC", serif;
+}
+
+body.guide-body {
+  background-color: var(--hw-bg-light);
+  color: var(--hw-bg-dark);
+  font-family: var(--hw-font-sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.8;
+}
+
+/* 导航栏 */
+.guide-header {
+  height: var(--nav-height);
+  border-bottom: 1px solid var(--hw-border-light);
+  background: var(--hw-nav-bg);
+  backdrop-filter: var(--hw-blur);
+  -webkit-backdrop-filter: var(--hw-blur);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.guide-nav {
+  max-width: var(--container-width);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.guide-nav .brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--hw-primary);
+  font-family: var(--hw-font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  transition: opacity 0.25s ease;
+}
+
+.guide-nav .brand-mark:hover {
+  opacity: 0.85;
+}
+
+.guide-nav .brand-icon svg {
+  height: 32px;
+  width: 32px;
+  fill: var(--hw-primary);
+}
+
+.guide-nav .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.guide-nav .back-home {
+  color: var(--hw-bg-dark);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: color 0.25s ease;
+}
+
+.guide-nav .back-home:hover {
+  color: var(--hw-primary);
+}
+
+.guide-nav .nav-cta {
+  background: var(--hw-gradient-primary);
+  color: #ffffff;
+  text-decoration: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: var(--hw-shadow-glow);
+  transition: all 0.25s ease;
+}
+
+.guide-nav .nav-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 25px rgba(200, 149, 62, 0.5);
+}
+
+/* 说明书主容器 */
+.guide-main {
+  flex: 1;
+  max-width: var(--container-width);
+  width: 100%;
+  margin: 0 auto;
+  padding: calc(var(--nav-height) + 40px) 24px 60px;
+  display: flex;
+  gap: 48px;
+}
+
+/* 左侧目录侧边栏 */
+.guide-sidebar {
+  width: var(--guide-sidebar-width);
+  position: sticky;
+  top: calc(var(--nav-height) + 40px);
+  height: calc(100vh - var(--nav-height) - 80px);
+  overflow-y: auto;
+  padding-right: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hw-border-light) transparent;
+}
+
+.guide-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.guide-sidebar::-webkit-scrollbar-thumb {
+  background: var(--hw-border-light);
+  border-radius: 2px;
+}
+
+.guide-sidebar-title {
+  font-family: var(--hw-font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--hw-primary);
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hw-border-light);
+  letter-spacing: 0.05em;
+}
+
+.guide-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.guide-menu-item a {
+  display: block;
+  padding: 10px 14px;
+  color: var(--hw-bg-dark);
+  opacity: 0.75;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+  border-left: 2px solid transparent;
+}
+
+.guide-menu-item a:hover {
+  color: var(--hw-primary);
+  opacity: 1;
+  background: rgba(35, 134, 111, 0.05);
+}
+
+.guide-menu-item.active a {
+  color: var(--hw-primary);
+  opacity: 1;
+  background: rgba(35, 134, 111, 0.08);
+  border-left-color: var(--hw-primary);
+  font-weight: 600;
+  box-shadow: inset 4px 0 12px rgba(35, 134, 111, 0.02);
+}
+
+/* 右侧正文内容 */
+.guide-content {
+  flex: 1;
+  min-width: 0; /* 防止 flex 子项溢出 */
+}
+
+/* 使用说明章节排版 */
+.guide-section {
+  background: var(--hw-bg-card);
+  border: 1px solid var(--hw-border-subtle);
+  border-radius: 16px;
+  padding: 40px;
+  margin-bottom: 32px;
+  box-shadow: var(--hw-shadow-sm);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.guide-section:hover {
+  border-color: var(--hw-border-light);
+  box-shadow: var(--hw-shadow-md);
+}
+
+.guide-section h2 {
+  font-family: var(--hw-font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--hw-primary);
+  margin-top: 0;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--hw-border-subtle);
+  padding-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.guide-section h2 span.section-num {
+  font-family: var(--hw-font-mono);
+  font-size: 1.25rem;
+  opacity: 0.5;
+}
+
+.guide-section h3 {
+  font-family: var(--hw-font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--hw-bg-dark);
+  margin-top: 28px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-section h3::before {
+  content: "✦";
+  color: var(--hw-secondary);
+  font-size: 0.8rem;
+}
+
+.guide-section p {
+  margin-bottom: 18px;
+  color: var(--hw-bg-dark);
+  opacity: 0.9;
+  font-size: 0.96rem;
+  text-align: justify;
+}
+
+.guide-section ul, 
+.guide-section ol {
+  margin-bottom: 20px;
+  padding-left: 20px;
+  color: var(--hw-bg-dark);
+  opacity: 0.85;
+}
+
+.guide-section li {
+  margin-bottom: 8px;
+  font-size: 0.94rem;
+}
+
+.guide-section strong {
+  color: var(--hw-primary);
+  font-weight: 600;
+}
+
+/* 功能高亮行内框 */
+.guide-highlight-key {
+  background: rgba(200, 149, 62, 0.12);
+  color: var(--hw-primary);
+  border: 1px solid rgba(200, 149, 62, 0.25);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.88rem;
+  font-family: var(--hw-font-sans);
+  font-weight: 600;
+  margin: 0 2px;
+}
+
+/* 精致卡片样式 */
+.guide-card {
+  background: rgba(169, 130, 74, 0.05);
+  border: 1px solid var(--hw-border-subtle);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.guide-card h4 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: var(--hw-primary);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.guide-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* 警示/小贴士框 */
+.guide-note {
+  border-left: 3px solid var(--hw-primary);
+  background: rgba(169, 130, 74, 0.03);
+  padding: 16px 20px;
+  border-radius: 0 8px 8px 0;
+  margin: 24px 0;
+}
+
+.guide-note p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--hw-bg-dark);
+  opacity: 0.8;
+}
+
+.guide-note p strong {
+  color: var(--hw-primary);
+}
+
+/* 响应式样式 */
+@media (max-width: 992px) {
+  .guide-main {
+    gap: 24px;
+  }
+  :root {
+    --guide-sidebar-width: 220px;
+  }
+}
+
+@media (max-width: 768px) {
+  .guide-main {
+    flex-direction: column;
+    padding-top: calc(var(--nav-height) + 20px);
+  }
+  
+  .guide-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    padding-right: 0;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--hw-border-light);
+    padding-bottom: 16px;
+  }
+  
+  .guide-sidebar-title {
+    margin-bottom: 16px;
+  }
+  
+  .guide-menu {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    gap: 12px;
+    scrollbar-width: none; /* Firefox */
+  }
+  
+  .guide-menu::-webkit-scrollbar {
+    display: none; /* Safari & Chrome */
+  }
+  
+  .guide-menu-item {
+    flex-shrink: 0;
+  }
+  
+  .guide-menu-item a {
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 12px;
+  }
+  
+  .guide-menu-item.active a {
+    border-left-color: transparent;
+    border-bottom-color: var(--hw-primary);
+  }
+  
+  .guide-section {
+    padding: 24px;
+  }
+  
+  .guide-section h2 {
+    font-size: 1.4rem;
+  }
+}
+
+/* Logo 图标填充配色定义 */
+.guide-nav .brand-icon svg .logo-leaf {
+  fill: #23866f;
+  transition: fill 0.3s ease;
+}
+.guide-nav .brand-icon svg .logo-wing {
+  fill: #68aa8c;
+  transition: fill 0.3s ease;
+}
+.guide-nav .brand-icon svg .logo-light {
+  fill: #c8953e;
+  filter: drop-shadow(0 0 5px rgba(200, 149, 62, 0.42));
+  transition: fill 0.3s ease;
+}
+.guide-nav .brand-icon svg .logo-stem {
+  stroke: #c8953e;
+  stroke-width: 2;
+  fill: none;
+  transition: stroke 0.3s ease;
+}

@@ -28,7 +28,7 @@ def test_agent_chat_choice_card_select_flow():
 
         workflows = client.get("/api/workflows", headers=headers)
         assert workflows.status_code == 200
-        assert workflows.json()[0]["id"] == "official_novel_v1"
+        assert workflows.json()[0]["id"] == "official_guided_novel"
         assert workflows.json()[0]["steps"][0]["selection_mode"] == "multi_choice"
         assert workflows.json()[0]["steps"][0]["candidate_count"] == 3
 

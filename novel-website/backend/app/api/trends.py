@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_session
-from app.models.trends import TrendRefreshState, TrendingBook, TrendingInspiration, TrendingTag
+from app.models.trends import TrendRefreshState, TrendingBook, TrendingHotKeyword, TrendingInspiration, TrendingTag
 from app.services.crawler import run_trends_refresh, scrape_and_update_trends
 
 router = APIRouter(prefix="/trends", tags=["trends"])
@@ -75,6 +75,11 @@ async def get_trends(gender: str = "female", session: AsyncSession = Depends(get
     )
     inspirations = inspirations_query.scalars().all()
 
+    keywords_query = await session.execute(
+        select(TrendingHotKeyword).where(TrendingHotKeyword.gender == gender).order_by(TrendingHotKeyword.rank.asc())
+    )
+    keywords = keywords_query.scalars().all()
+
     hot_books = [
         {
             "rank": book.rank,
@@ -85,6 +90,15 @@ async def get_trends(gender: str = "female", session: AsyncSession = Depends(get
         }
         for book in books
     ]
+    hot_keywords = [
+        {
+            "rank": kw.rank,
+            "word": kw.word,
+            "frequency": kw.frequency,
+            "popularity": kw.popularity,
+        }
+        for kw in keywords
+    ]
     hot_tags = [f"# {tag.name}" for tag in tags]
     inspiration_cards = [
         {
@@ -94,6 +108,7 @@ async def get_trends(gender: str = "female", session: AsyncSession = Depends(get
             "colorClass": item.color_class,
             "desc": item.desc,
             "prompt": item.prompt,
+            "tags": item.tags or [],
         }
         for item in inspirations
     ]
@@ -102,6 +117,7 @@ async def get_trends(gender: str = "female", session: AsyncSession = Depends(get
 
     return {
         "hot_books": hot_books,
+        "hot_keywords": hot_keywords,
         "hot_tags": hot_tags,
         "inspirations": inspiration_cards,
         "meta": _format_meta(refresh_state, gender, hot_books, hot_tags, inspiration_cards),

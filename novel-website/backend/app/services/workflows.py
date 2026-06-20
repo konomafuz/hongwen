@@ -26,7 +26,7 @@ BASE_STEPS: list[dict[str, Any]] = [
         "milestone": True,
         "prompt_template": (
             "请为当前项目生成可落地的核心设定方案。\n"
-            "必须包含：一句话卖点、主角/关键关系、核心冲突、爽点或情绪钩子、避坑提醒。\n"
+            "必须包含：一句话卖点、主角、关键关系、核心冲突、爽点或情绪钩子、避坑提醒。\n"
             "如果是候选方案，请让 {candidate_label} 有清晰差异。"
         ),
     },
@@ -61,9 +61,7 @@ BASE_STEPS: list[dict[str, Any]] = [
         "selection_mode": "single",
         "candidate_count": 1,
         "milestone": True,
-        "prompt_template": (
-            "为下一章生成章节细纲。包含：章节目标、开场钩子、关键事件、情绪转折、章尾悬念。"
-        ),
+        "prompt_template": "为下一章生成章节细纲。包含：章节目标、开场钩子、关键事件、情绪转折、章尾悬念。",
     },
     {
         "step_key": "draft",
@@ -72,9 +70,7 @@ BASE_STEPS: list[dict[str, Any]] = [
         "selection_mode": "single",
         "candidate_count": 1,
         "milestone": False,
-        "prompt_template": (
-            "根据章节细纲写正文初稿。保持目标文风和受众偏好，注意节奏、对白、情绪推进。"
-        ),
+        "prompt_template": "根据章节细纲写正文初稿。保持目标文风和受众偏好，注意节奏、对白和情绪推进。",
     },
     {
         "step_key": "review",
@@ -84,7 +80,7 @@ BASE_STEPS: list[dict[str, Any]] = [
         "candidate_count": 1,
         "milestone": False,
         "prompt_template": (
-            "审查当前产物的问题。重点检查：设定一致性、人物动机、节奏拖沓、AI味、文风偏离、平台禁忌。"
+            "审查当前产物的问题。重点检查：设定一致性、人物动机、节奏拖沓、AI 味、文风偏离、平台禁忌。\n"
             "输出问题清单和可执行修改建议。"
         ),
     },
@@ -95,9 +91,7 @@ BASE_STEPS: list[dict[str, Any]] = [
         "selection_mode": "single",
         "candidate_count": 1,
         "milestone": True,
-        "prompt_template": (
-            "根据审查意见完成定稿。保留有效情节，修正不连贯处，提升表达质感。"
-        ),
+        "prompt_template": "根据审查意见完成定稿。保留有效情节，修正不连贯处，提升表达质感。",
     },
 ]
 
@@ -107,7 +101,7 @@ DEFAULT_SKILLS: list[dict[str, Any]] = [
         "id": DEFAULT_WORKFLOW_ID,
         "name": "官方引导型小说 Skill",
         "version": "1.0.0",
-        "description": "关键节点确认，适合大多数作者从设定到正文稳步推进。",
+        "description": "关键节点需要确认，适合大多数作者从设定到正文稳步推进。",
         "intervention_mode": "milestone",
         "source": "official",
     },
@@ -305,7 +299,7 @@ def compose_step_prompt(
     except KeyError:
         task_prompt = template
     parts = [
-        "你是萤火写作的专业写作 Agent。请严格服务于当前项目，不要输出无关解释。",
+        "你是萤火红文的专业写作 Agent。请严格服务于当前项目，不要输出无关解释。",
         f"当前步骤：{step.title}",
         f"用户指令：{instruction}",
         f"步骤模板：\n{task_prompt}",

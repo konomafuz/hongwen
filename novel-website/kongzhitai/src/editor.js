@@ -86,7 +86,7 @@ function activeProjectId() {
 }
 
 function activeProject() {
-  return state?.currentProject || dashboardState.currentProject || null;
+  return state?.activeProject || state?.currentProject || dashboardState.currentProject || null;
 }
 
 function activeWorkflowId() {
@@ -146,6 +146,7 @@ function textFromArtifact(artifact) {
 function getChatContainer() {
   return byId('chatMessages')
     || byId('aiChatMessages')
+    || byId('chatThread')
     || document.querySelector('[data-agent-messages]')
     || document.querySelector('.chat-messages');
 }
@@ -315,6 +316,146 @@ export function updateSidebarTree() {
       updateChapterContent(button.dataset.chapterNumber, button.textContent.trim());
     });
   });
+
+  renderProductTree();
+}
+
+let activeProductTab = 'outline';
+let activeSettingsPane = null;
+
+export function renderProductTree() {
+  const list = byId('productTreeList');
+  if (!list) return;
+  list.innerHTML = activeProductTab === 'outline'
+    ? renderOutlineTreeNodes()
+    : renderSettingsTreeNodes();
+  bindProductTreeNodes();
+}
+
+function renderOutlineTreeNodes() {
+  const volumes = sortedVolumes();
+  const chapters = sortedChapters();
+  if (!volumes.length && !chapters.length) {
+    return '<div class="product-tree-empty">还没有章节。确认章节大纲后自动生成。</div>';
+  }
+  const grouped = volumes.length
+    ? volumes.map((volume, index) => ({
+        title: volume.title || volume.volume_title || `第 ${volume.volume_number || index + 1} 卷`,
+        chapters: chapters.filter((chapter) => (
+          chapter.volume_id === volume.id
+          || Number(chapter.volume_number) === Number(volume.volume_number)
+        ))
+      }))
+    : [{ title: '未分卷章节', chapters }];
+  return grouped.map((group) => `
+    <div class="product-tree-group">
+      <button class="product-tree-group__title" type="button">${escapeHtml(group.title)}</button>
+      ${group.chapters.map((chapter, index) => `
+        <button class="product-tree-node${Number(chapter.chapter_number) === Number(activeChapterNumber) ? ' is-active' : ''}"
+          type="button"
+          data-tree-action="chapter"
+          data-chapter-number="${escapeHtml(chapter.chapter_number || index + 1)}">
+          <span>${escapeHtml(chapterLabel(chapter, index))}</span>
+          <small>${escapeHtml(chapter.status || '待创作')}</small>
+        </button>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function renderSettingsTreeNodes() {
+  const vm = getWorkbenchViewModel(state);
+  const items = [
+    { key: 'characters', label: '角色', count: (vm.characters || []).length },
+    { key: 'worldview', label: '世界观', count: (vm.worldview?.factions || []).length + (vm.worldview?.rules || []).length },
+    { key: 'conflicts', label: '冲突', count: (vm.conflicts || []).length },
+    { key: 'emotions', label: '情感', count: (vm.emotions || []).length }
+  ];
+  return items.map((item) => `
+    <div class="product-tree-group">
+      <button class="product-tree-node${activeSettingsPane === item.key ? ' is-active' : ''}"
+        type="button"
+        data-tree-action="settings"
+        data-settings-key="${escapeHtml(item.key)}">
+        <span>${escapeHtml(item.label)}（${item.count}）</span>
+      </button>
+    </div>
+  `).join('');
+}
+
+function bindProductTreeNodes() {
+  const list = byId('productTreeList');
+  if (!list) return;
+  list.querySelectorAll('[data-tree-action="chapter"]').forEach((button) => {
+    button.addEventListener('click', () => {
+      showProductContent('body');
+      updateChapterContent(button.dataset.chapterNumber, button.textContent.trim());
+      renderProductTree();
+    });
+  });
+  list.querySelectorAll('[data-tree-action="settings"]').forEach((button) => {
+    button.addEventListener('click', () => {
+      activeSettingsPane = button.dataset.settingsKey;
+      showSettingsPane(activeSettingsPane);
+      renderProductTree();
+    });
+  });
+}
+
+function showProductContent(mode) {
+  const pane = byId('productContentPane');
+  const settingsView = byId('productSettingsView');
+  if (!pane) return;
+  const bodyEls = Array.from(pane.children).filter((el) => el !== settingsView);
+  if (mode === 'settings') {
+    bodyEls.forEach((el) => { el.style.display = 'none'; });
+    if (settingsView) settingsView.style.display = '';
+  } else {
+    bodyEls.forEach((el) => { el.style.display = ''; });
+    if (settingsView) settingsView.style.display = 'none';
+  }
+}
+
+function showSettingsPane(key) {
+  showProductContent('settings');
+  const panes = {
+    characters: 'settingsCharactersPane',
+    worldview: 'settingsWorldviewPane',
+    conflicts: 'settingsConflictsPane',
+    emotions: 'settingsEmotionsPane'
+  };
+  Object.entries(panes).forEach(([k, id]) => {
+    const el = byId(id);
+    if (el) el.style.display = k === key ? '' : 'none';
+  });
+  if (key === 'characters') renderCharacters();
+  else if (key === 'worldview') renderWorldview();
+  else if (key === 'conflicts') renderConflicts();
+  else if (key === 'emotions') renderEmotions();
+}
+
+export function bindProductTreeTabs() {
+  const tabs = document.querySelectorAll('[data-product-tab]');
+  tabs.forEach((tab) => {
+    if (tab.dataset.bound === 'true') return;
+    tab.dataset.bound = 'true';
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeProductTab = tab.dataset.productTab;
+      renderProductTree();
+    });
+  });
+}
+
+export function selectSettingsPane(key) {
+  activeSettingsPane = key;
+  activeProductTab = 'settings';
+  document.querySelectorAll('[data-product-tab]').forEach((t) => {
+    t.classList.toggle('active', t.dataset.productTab === 'settings');
+  });
+  showSettingsPane(key);
+  renderProductTree();
 }
 
 export function refreshActiveContent() {
@@ -368,6 +509,7 @@ export function updateSectionContent(sectionNum, title = '') {
 export function showConceptView() {
   const project = activeProject();
   const settings = state?.settings || dashboardState.currentSettings || {};
+  showProductContent('body');
   setIfExists('focusChapterName', '项目设定');
   setIfExists('focusMoodBadge', project?.book_type || '创作类型待定');
   setIfExists('focusConflictBadge', settings?.updated_at ? '已保存' : '待完善');
@@ -461,6 +603,81 @@ export function scrollToBottom() {
   if (container) container.scrollTop = container.scrollHeight;
 }
 
+function agentErrorMessage(error, fallback = 'Agent 调用失败，请稍后重试。') {
+  if (error instanceof TypeError || /fetch/i.test(error?.message || '')) {
+    return '后端服务没有连接上。请确认 FastAPI 已启动在 http://localhost:8000 后再生成设定。';
+  }
+  return error?.message || fallback;
+}
+
+async function runCoreSettingsFromSeed(button) {
+  const projectId = activeProjectId();
+  const seedPrompt = String(state?.projectSeed?.prompt || '').trim();
+  if (!projectId) {
+    notify('请先创建或打开一本书。', 'error');
+    return;
+  }
+  if (!seedPrompt) {
+    notify('没有找到首页带入的故事灵感。', 'error');
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = '正在生成设定...';
+  }
+  appendUserMessage('基于首页灵感生成核心设定');
+  showAiTypingLoader();
+
+  try {
+    const result = await apiClient.createAgentRun({
+      projectId,
+      workflowId: activeWorkflowId(),
+      stepKey: 'core_settings',
+      input: {
+        instruction: `根据用户在首页输入的灵感生成这本书的核心设定。\n\n用户灵感：${seedPrompt}`,
+        source: 'home_prompt',
+        prompt: seedPrompt,
+        book_type: getActiveBookType(),
+        writing_style: getActiveWritingStyle(),
+        rag_notes: dashboardState.selectedRagNotes || []
+      }
+    });
+    const artifact = await loadArtifactFromResult(result);
+    appendAgentMessage(result?.output?.message || result?.message || '核心设定已生成，请确认后写入项目。', artifact);
+    await refreshApprovalHistory();
+  } catch (error) {
+    appendAgentMessage(agentErrorMessage(error, '核心设定生成失败，请稍后重试。'));
+  } finally {
+    removeAiTypingLoader();
+    if (button) {
+      button.disabled = false;
+      button.textContent = '生成核心设定';
+    }
+  }
+}
+
+function renderHomeSeedGuide() {
+  const container = getChatContainer();
+  const seedPrompt = String(state?.projectSeed?.prompt || '').trim();
+  if (!container || !seedPrompt || container.querySelector('[data-home-seed-guide="true"]')) return;
+
+  const node = document.createElement('div');
+  node.className = 'chat-message chat-message--agent yh-home-seed-guide';
+  node.dataset.homeSeedGuide = 'true';
+  node.innerHTML = `
+    <p>已带入你的首页灵感：</p>
+    <blockquote>${escapeHtml(seedPrompt.slice(0, 220))}${seedPrompt.length > 220 ? '...' : ''}</blockquote>
+    <p>建议先生成核心设定，确认后再推进分卷、章节和正文。</p>
+    <button class="yh-button-green" type="button" data-agent-guide-action="generate-core-settings">生成核心设定</button>
+  `;
+  container.appendChild(node);
+  node.querySelector('[data-agent-guide-action="generate-core-settings"]')?.addEventListener('click', (event) => {
+    runCoreSettingsFromSeed(event.currentTarget);
+  });
+  scrollToBottom();
+}
+
 async function loadArtifactFromResult(result) {
   const artifact = result?.artifact || result?.output?.artifact || null;
   const artifactId = artifact?.id || result?.artifact_id || result?.output?.artifact_id;
@@ -494,12 +711,15 @@ async function handleArtifactAction(button) {
   button.disabled = true;
   try {
     let result = null;
+    let wroteToProject = false;
     if (action === 'select') {
       result = await apiClient.selectArtifactCandidate(artifactId, button.dataset.candidateKey);
       notify('已选择候选方案并写入项目。', 'success');
+      wroteToProject = true;
     } else if (action === 'confirm') {
       result = await apiClient.confirmArtifact(artifactId);
       notify('产物已确认并写入项目。', 'success');
+      wroteToProject = true;
     } else if (action === 'reject') {
       const feedback = window.prompt('请写下退回重写的要求：', '请增强冲突、减少空泛表达。');
       if (!feedback) return;
@@ -511,6 +731,10 @@ async function handleArtifactAction(button) {
     if (artifact) appendAgentMessage(result?.message || '已生成新的待确认产物。', artifact);
     await followAutoNext(result?.meta);
     await refreshApprovalHistory();
+
+    if (wroteToProject && typeof helpers?.reloadProjectData === 'function') {
+      await helpers.reloadProjectData();
+    }
   } catch (error) {
     notify(error.message || '产物处理失败，请稍后重试。', 'error');
   } finally {
@@ -645,11 +869,15 @@ export function initEditor(globalState, uiHelpers = {}) {
 
   bindEditorEvents();
   bindChoiceCards();
+  bindProductTreeTabs();
   updateSidebarTree();
   refreshActiveContent();
+  renderProductTree();
+  showProductContent('body');
   renderCharacters();
   renderWorldview();
   renderConflicts();
   renderEmotions();
+  renderHomeSeedGuide();
   refreshApprovalHistory();
 }

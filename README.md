@@ -1,6 +1,6 @@
-# 红文织梦 / 萤火写作
+# 红文织梦 / 萤火红文
 
-红文织梦是一套面向网文作者和短剧编剧的 AI 创作工具，包含本地命令行创作助手与 Web 写作台。当前 `novel-website` 目录是正在准备内测上线的前后端应用。
+红文织梦是一套面向网文作者和短剧编剧的 AI 创作工具，包含本地命令行创作助手和 Web 写作工作台。当前 `novel-website` 目录是正在准备公开试用的前后端应用。
 
 ## 项目结构
 
@@ -41,12 +41,20 @@ npm run build
 
 ```bash
 cd backend
-python -m pytest
+.venv\Scripts\python.exe -m pytest
+```
+
+核心流程验证：
+
+```bash
+cd backend
+.venv\Scripts\python.exe -W ignore scripts\verify_core_flows.py
 ```
 
 内测部署前请阅读：
 
 - `novel-website/README.md`
+- `novel-website/MVP_DELIVERY.md`
 - `novel-website/docs/internal-testing-checklist.md`
 
 ## 内测上线要求

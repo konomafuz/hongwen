@@ -10,7 +10,8 @@ const MOCK_ACCESS_TOKEN = '__hongwen_mock_access_token__';
 const MOCK_DEV_USER = {
   email: 'dev@example.com',
   nickname: 'Developer',
-  role: 'pro'
+  role: 'pro',
+  credits: 5
 };
 
 let accessToken = window.localStorage?.getItem('hongwen-access-token') || '';
@@ -34,6 +35,11 @@ function setAccessToken(token) {
   } catch (e) {
     // localStorage may be unavailable in restricted contexts.
   }
+}
+
+function requireLiveBackend(action = '执行此操作') {
+  if (!isMockAuthActive()) return;
+  throw new Error(`当前是离线演示登录，无法${action}。请先启动 FastAPI 后端，并重新使用开发登录。`);
 }
 
 async function request(path, options = {}) {
@@ -138,7 +144,15 @@ export async function getProjects() {
   return request('/projects');
 }
 
+export async function getProjectCount() {
+  if (isMockAuthActive()) {
+    return { count: 0, total_word_count: 0, daily_used: 0 };
+  }
+  return request('/users/me/project-count');
+}
+
 export async function createProject(title, mode = 'guide', extra = {}) {
+  requireLiveBackend('创建新书');
   return request('/projects', {
     method: 'POST',
     body: {
@@ -297,6 +311,7 @@ export async function agentChat({
 }
 
 export async function createAgentRun({ projectId, conversationId = null, workflowId = 'official_guided_novel', stepKey = null, input = {} }) {
+  requireLiveBackend('调用 AI 生成设定');
   return request('/agent/runs', {
     method: 'POST',
     body: {

@@ -15,7 +15,8 @@
       "WebFetch(domain:localhost)",
       "Bash(netstat:*)",
       "Bash(taskkill:*)",
-      "Bash(cp:*)"
+      "Bash(cp:*)",
+      "Bash(git:*)"
     ]
   }
 }

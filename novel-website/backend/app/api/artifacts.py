@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import func, select
@@ -396,6 +397,16 @@ async def _write_artifact_to_project(session: AsyncSession, artifact: Artifact, 
             "volume_outline": "分卷大纲",
         }[kind]
         settings.raw_content = _upsert_markdown_section(settings.raw_content or "", section_title, selected_content)
+        if kind == "core_settings":
+            structured = _parse_core_settings_to_structured(selected_content)
+            if structured.get("characters"):
+                settings.characters = structured["characters"]
+            if structured.get("world_view"):
+                settings.world_view = structured["world_view"]
+            if structured.get("conflict_system"):
+                settings.conflict_system = structured["conflict_system"]
+            if structured.get("relationship_map"):
+                settings.relationship_map = structured["relationship_map"]
         if kind == "volume_outline":
             await _sync_volumes_from_outline(session, artifact.project_id, selected_content)
         return
@@ -504,3 +515,61 @@ def _upsert_markdown_section(raw: str, section_title: str, content: str) -> str:
     tail = suffix[next_header_pos + 1 :] if next_header_pos >= 0 else ""
     merged = f"{prefix.rstrip()}\n\n{block}"
     return f"{merged}\n{tail.strip()}\n" if tail.strip() else merged
+
+
+def _split_markdown_sections(content: str) -> list[tuple[str, str]]:
+    sections: list[tuple[str, str]] = []
+    current_title = None
+    current_body: list[str] = []
+    for line in content.splitlines():
+        m = re.match(r"^#{1,4}\s+(.+)$", line)
+        if m:
+            if current_title is not None:
+                sections.append((current_title, "\n".join(current_body).strip()))
+            current_title = m.group(1).strip()
+            current_body = []
+        elif current_title is not None:
+            current_body.append(line)
+    if current_title is not None:
+        sections.append((current_title, "\n".join(current_body).strip()))
+    return sections
+
+
+def _parse_list_items(body: str) -> list[dict]:
+    items: list[dict] = []
+    for line in body.splitlines():
+        line = line.strip()
+        m = re.match(r"^[-*]\s+(.+)$", line)
+        if not m:
+            continue
+        text = m.group(1).strip()
+        parts = re.split(r"[:：]| - | —— ", text, maxsplit=1)
+        if len(parts) == 2 and parts[0].strip():
+            items.append({"name": parts[0].strip(), "desc": parts[1].strip()})
+        else:
+            items.append({"name": text, "desc": ""})
+    return items
+
+
+def _parse_core_settings_to_structured(content: str) -> dict:
+    """从容错解析 core_settings markdown 到结构化字段。
+    格式不可靠时返回空 dict，不阻断确认流程。"""
+    try:
+        import json
+
+        result: dict[str, Any] = {}
+        for title, body in _split_markdown_sections(content):
+            title_lower = title.lower()
+            items = _parse_list_items(body)
+            if any(k in title for k in ("角色", "人物")) or "character" in title_lower:
+                result["characters"] = {"list": items or [{"name": title, "desc": body[:200]}]}
+            elif any(k in title for k in ("世界",)) or "world" in title_lower:
+                rules = [line.strip().lstrip("-*").strip() for line in body.splitlines() if line.strip().startswith(("-", "*"))]
+                result["world_view"] = json.dumps({"factions": [], "rules": rules}, ensure_ascii=False)
+            elif any(k in title for k in ("冲突",)) or "conflict" in title_lower:
+                result["conflict_system"] = {"list": items or [{"title": title, "desc": body[:200]}]}
+            elif any(k in title for k in ("情感", "关系")) or any(k in title_lower for k in ("emotion", "relationship")):
+                result["relationship_map"] = {"list": items or [{"pair": title, "desc": body[:200]}]}
+        return result
+    except Exception:
+        return {}

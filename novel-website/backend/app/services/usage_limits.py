@@ -20,6 +20,25 @@ def _daily_limit_for(user: User) -> int:
     return settings.FREE_DAILY_CHAPTER_LIMIT
 
 
+def credits_daily_limit_for(user: User) -> int:
+    settings = get_settings()
+    role = getattr(user.role, "value", str(user.role))
+    if role == "premium":
+        return settings.PREMIUM_CREDITS_DAILY
+    if role == "vip":
+        return settings.VIP_CREDITS_DAILY
+    return settings.FREE_CREDITS_DAILY
+
+
+def reset_credits_if_new_day(user: User) -> bool:
+    today = datetime.utcnow().date()
+    if user.last_credits_reset_date != today:
+        user.credits = credits_daily_limit_for(user)
+        user.last_credits_reset_date = today
+        return True
+    return False
+
+
 def _reset_if_new_day(user: User) -> None:
     today = datetime.utcnow().date()
     last = user.last_chapter_date.date() if user.last_chapter_date else None

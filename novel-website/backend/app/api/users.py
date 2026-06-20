@@ -8,6 +8,7 @@ from app.database import get_db
 from app.models.project import Project
 from app.models.user import User, UserRole
 from app.schemas.user import UserResponse, UserUpdate
+from app.services.usage_limits import reset_credits_if_new_day
 
 router = APIRouter(prefix="/api/users", tags=["Users"])
 
@@ -22,7 +23,14 @@ class VerifyRequest(BaseModel):
 
 
 @router.get("/me", response_model=UserResponse)
-async def get_profile(current_user: User = Depends(get_current_active_user)):
+async def get_profile(
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if reset_credits_if_new_day(current_user):
+        db.add(current_user)
+        await db.flush()
+        await db.refresh(current_user)
     return UserResponse.model_validate(current_user)
 
 

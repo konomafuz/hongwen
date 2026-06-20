@@ -1,5 +1,8 @@
 # Worktrees
 .worktrees/
+.claude/worktrees/
+.pytest_cache/
+.impeccable/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -39,6 +42,21 @@ chapter_*.md
 # Scratch files (exclude logs/stats but keep scratch scripts)
 scratch/statistics_output.txt
 scratch/transcript_decoded.txt
+
+# Local backend runtime artifacts
+novel-website/backend/*.db
+novel-website/backend/frontend_closure_*.tmp
+novel-website/backend/frontend_closure_*.db
+novel-website/backend/verify_flows.db
+novel-website/backend/test_*.db
+novel-website/backend/book_list_output.txt
+novel-website/backend/decrypted_books.txt
+novel-website/backend/homepage_lists.txt
+novel-website/backend/homepage_state.json
+novel-website/backend/initial_state.json
+novel-website/backend/raw_initial_state.txt
+novel-website/backend/rank.html
+novel-website/backend/font.woff2
 
 # OS generated files
 .DS_Store

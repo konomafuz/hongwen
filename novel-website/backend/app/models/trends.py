@@ -56,6 +56,18 @@ class TrendingInspiration(Base, TimestampMixin):
     desc: Mapped[str | None] = mapped_column(Text, nullable=True)
     prompt: Mapped[str | None] = mapped_column(Text, nullable=True)
     gender: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    tags: Mapped[list | None] = mapped_column(JSON, nullable=True)
+
+
+class TrendingHotKeyword(Base, TimestampMixin):
+    __tablename__ = "trending_hot_keywords"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    word: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    gender: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    frequency: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    popularity: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    rank: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
 
 class TrendRefreshState(Base, TimestampMixin):

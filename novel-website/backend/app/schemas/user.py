@@ -18,6 +18,7 @@ class UserResponse(BaseModel):
     email: str
     nickname: str
     role: str
+    credits: int
     created_at: datetime
 
     model_config = {"from_attributes": True}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="萤火写作使用说明书，为您提供从大纲设计、角色卡片管理到 AI 智能润色、去 AI 味微调的完整创作指引。">
+  <title>萤火写作 - 使用说明书</title>
+  <link rel="icon" type="image/png" href="images/logo_icon.png">
+
+  <!-- Instant theme initialization -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('hw-theme');
+      if (savedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/guide.css">
+</head>
+
+<body class="guide-body">
+  <!-- 顶部导航 -->
+  <header class="guide-header">
+    <nav class="guide-nav" aria-label="说明书导航">
+      <a class="brand-mark" href="/" aria-label="萤火写作首页">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path class="logo-leaf" d="M8 26c8-10 18-11 28-4-9 2-17 7-23 15-3-4-5-7-5-11Z" d-color="var(--hw-primary)" />
+            <path class="logo-wing" d="M27 14c6 1 11 5 13 11-6 1-11-1-15-6l-3 12-5-2 4-13c1-3 3-4 6-2Z" />
+            <circle class="logo-light" cx="22" cy="27" r="5.5" />
+            <path class="logo-stem" d="M12 36c7-8 16-12 26-13" />
+          </svg>
+        </span>
+        <span>萤火写作</span>
+      </a>
+
+      <div class="nav-actions">
+        <a class="back-home" href="/">返回首页</a>
+        <a class="nav-cta" href="/kongzhitai/">进入写作台</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 说明书主体 -->
+  <div class="guide-main">
+    <!-- 左侧目录导航 -->
+    <aside class="guide-sidebar" aria-label="使用指南目录">
+      <div class="guide-sidebar-title">使用指南目录</div>
+      <ul class="guide-menu">
+        <li class="guide-menu-item active"><a href="#intro">1. 快速入门</a></li>
+        <li class="guide-menu-item"><a href="#long-novel">2. 长篇小说创作</a></li>
+        <li class="guide-menu-item"><a href="#short-novel">3. 短篇灵感成稿</a></li>
+        <li class="guide-menu-item"><a href="#script">4. 剧本与短剧创作</a></li>
+        <li class="guide-menu-item"><a href="#ai-tuning">5. AI 智能深度调优</a></li>
+        <li class="guide-menu-item"><a href="#faq">6. 常见问题 (FAQ)</a></li>
+      </ul>
+    </aside>
+
+    <!-- 右侧正文内容 -->
+    <main class="guide-content">
+      <!-- 1. 快速入门 -->
+      <section class="guide-section" id="intro" aria-labelledby="title-intro">
+        <h2 id="title-intro"><span class="section-num">01.</span> 快速入门</h2>
+        <p>欢迎来到<strong>萤火写作</strong>！这是专为网文作者、短剧创作者量身定制的 AI 辅助写作引擎。它能够智能捕捉灵感、梳理故事大纲，并通过前沿的“去 AI 味”算法让生成的正文极具人情味与灵动性。</p>
+        
+        <h3>第一步：完成账号登录</h3>
+        <p>开始创作前，您需要登录您的萤火账号。点击页面右上角的 <span class="guide-highlight-key">登录</span> 按钮，在弹出的窗口中：</p>
+        <ul>
+          <li><strong>已有账号：</strong>直接输入邮箱和密码，点击立即登录。</li>
+          <li><strong>新创作者：</strong>切换至“注册”标签，输入邮箱、密码及您的专属昵称即可快速开通。</li>
+          <li><strong>开发内测专享：</strong>开发环境下，您可直接点击最下方的 <span class="guide-highlight-key">一键测试登录（开发通道）</span>，系统将为您快速分配测试 VIP 账号进行极速体验。</li>
+        </ul>
+
+        <div class="guide-note">
+          <p><strong>💡 贴士：</strong>登录状态将在本站和控制台（写作台）自动同步，登录后点击右上角的【进入工作台】即可随时续写您之前的作品。</p>
+        </div>
+
+        <h3>第二步：创建您的第一个项目</h3>
+        <p>在控制台主页，点击左侧菜单的 <span class="guide-highlight-key">我的项目</span>，然后选择右上角【新建项目】。选择您的创作类型（长篇小说 / 短篇故事 / 电影剧本），输入项目名称和核心构想，萤火写作即可为您搭建好故事的底层骨架。</p>
+      </section>
+
+      <!-- 2. 长篇小说创作 -->
+      <section class="guide-section" id="long-novel" aria-labelledby="title-long-novel">
+        <h2 id="title-long-novel"><span class="section-num">02.</span> 长篇小说创作</h2>
+        <p>长篇小说字数多、跨度长，极易发生“逻辑吃设定”或“前后期人设崩坏”。萤火写作设计了总纲、人物、世界观三维联动机制，彻底杜绝此类痛点。</p>
+
+        <h3>总纲与章节双向管理</h3>
+        <p>在写作台的章节管理区，您可以科学规划分卷和大纲：</p>
+        <ol>
+          <li><strong>大纲编写：</strong>在【大纲管理】中输入您全书的黄金三章设计和后续走向。</li>
+          <li><strong>实时设定提取：</strong>当您在正文中写到新的势力、新场景时，可在正文划词，选择“添加至世界观”，信息将自动同步到设定卡片。</li>
+          <li><strong>防偏轨校验：</strong>AI 会根据您设定的大纲与人物性格，自动在您保存章节时对比正文，发现逻辑冲突或人设偏离时，将在“AI 助力建议”卡片中予以红线预警。</li>
+        </ol>
+
+        <div class="guide-card">
+          <h4>📌 长篇核心操作链</h4>
+          <p>进入写作台 → 新建大纲 → 新建章节 → 呼出智能写作指令（输入 <code>/</code> 唤起） → 生成正文草稿 → 人设一致性检测 → 安全导出 Word (Docx)。</p>
+        </div>
+
+        <h3>立体化人物角色管理</h3>
+        <p>在侧边栏【角色设定】中，您可以为主角、重要配角创建角色卡。包含姓名、性格标签、身份、目标、以及人物软肋。AI 在辅助续写时，会严格遵循人物的心理动机，让角色的言行更加符合人设，告别千人一面的 AI 机械感。</p>
+      </section>
+
+      <!-- 3. 短篇灵感成稿 -->
+      <section class="guide-section" id="short-novel" aria-labelledby="title-short-novel">
+        <h2 id="title-short-novel"><span class="section-num">03.</span> 短篇灵感成稿</h2>
+        <p>短篇故事（如知乎、微信公众号流行的小品文或悬疑小故事）注重“快节奏”与“强反转”。</p>
+
+        <h3>灵感快速扩写</h3>
+        <p>如果您只有一个 200 字的模糊脑洞，可以使用 <span class="guide-highlight-key">灵感快速扩写</span> 功能。输入脑洞提纲，AI 会按照经典的<strong>开场（悬念）→ 冲突（递进）→ 反转（爆发）→ 收束（余音）</strong>四阶段结构，在 30 秒内梳理出可读性极强的短篇大纲。</p>
+
+        <h3>情绪节奏校准</h3>
+        <p>在短篇写作过程中，每一千字都必须有足够的情绪爽点或泪点。通过写作台的【数据分析】，您可以一键检测本章的“情绪曲线图”。AI 会标记出情感过渡较平淡的区间，并给出润色和加强冲突的修改建议。</p>
+      </section>
+
+      <!-- 4. 剧本与短剧创作 -->
+      <section class="guide-section" id="script" aria-labelledby="title-script">
+        <h2 id="title-script"><span class="section-num">04.</span> 剧本与短剧创作</h2>
+        <p>微短剧与传统文学不同，它更强调场景切换（场记）的视觉化与极强烈的台词口语化。</p>
+
+        <h3>分场结构生成</h3>
+        <p>在剧本模式下，写作台将自动切换为双栏剧本排版。左侧大纲支持拆解为第 1 场、第 2 场等场景。您可以拖拽调整场次顺序，AI 会根据每场的“人物目标”自动补充起承转合的分镜画面建议。</p>
+
+        <h3>台词口语化调优</h3>
+        <p>AI 生成的对话极易带有翻译腔或说教意味。在正文区选中台词，点击 <span class="guide-highlight-key">口语化精修</span>，AI 会去除多余的书面语和冗长关联词，转为极具生活气息、符合特定人物背景的短视频高爆发台词。</p>
+
+        <div class="guide-note">
+          <p><strong>⚠️ 注意：</strong>剧本生成后，导出 Word 原稿时会包含标准的剧本格式（左侧场记、动作说明，中间角色，右侧台词），可直接作为剧组开机剧本使用。</p>
+        </div>
+      </section>
+
+      <!-- 5. AI 智能深度调优 -->
+      <section class="guide-section" id="ai-tuning" aria-labelledby="title-ai-tuning">
+        <h2 id="title-ai-tuning"><span class="section-num">05.</span> AI 智能深度调优</h2>
+        <p>这是萤火写作最引以为傲的黑科技板块，专注于提高生成文本的质量与合规性。</p>
+
+        <h3>深度去 AI 味算法</h3>
+        <p>萤火内置了行业领先的文本流调优参数。它在后台会对高频词（如“刹那间”、“与此同时”、“令人惊叹的”等 AI 惯用套话）进行语义重组，根据传统文学的用词规范，将其替换为更加自然、生动且接地气的文学表达，去 AI 味通过率高达 98.4%。</p>
+
+        <h3>爆款公式拆解与 RAG 检索</h3>
+        <p>在控制台的“爆款拆解”模块中，系统每天会自动整理最新的网络热搜、社交平台高频热梗，并将其导入到语料检索器（RAG）中。当您在写作中开启 <span class="guide-highlight-key">爆款公式</span> 时，AI 能够实时引用这些当红梗，让您的作品天然具备网络传播爆点。</p>
+      </section>
+
+      <!-- 6. 常见问题 (FAQ) -->
+      <section class="guide-section" id="faq" aria-labelledby="title-faq">
+        <h2 id="title-faq"><span class="section-num">06.</span> 常见问题 (FAQ)</h2>
+        
+        <h3>Q：我的灵感币（消耗额度）是怎么计算的？</h3>
+        <p>A：灵感币是您调用 AI 生成、润色、润饰和做去 AI 味处理的燃料。基础包、专业包和旗舰包每月都会赠送对应额度的灵感币。在【写作台设置】中，您可以实时查看剩余币数。每次智能生成都会根据实际输入的 context 和 output token 进行精确扣减。</p>
+
+        <h3>Q：我的作品在后台保存，有泄露版权的风险吗？</h3>
+        <p>A：我们郑重承诺，每一位创作者的作品和灵感卡片均为最高安全隐私级别。萤火写作绝不会使用您的未公开发表稿件来训练任何公共大模型。所有的本地 SQLite 数据（novel.db）均以加密方式处理，您的隐私安全是我们持续发展的基石。</p>
+
+        <h3>Q：为什么订阅支付没有扣款？</h3>
+        <p>A：当前版本为<strong>内测版本</strong>，订阅支付套餐页面使用的是“模拟支付开通”，不会产生真实的扣款。在正式收费上线前，此处仅作为体验流程展示，请放心体验。</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="site-footer" style="margin-top: auto;">
+    <p class="copyright" style="text-align: center; padding: 24px 0; border-top: 1px solid var(--hw-border-subtle); color: rgba(229, 233, 240, 0.4); font-size: 0.82rem;">
+      © 2024 萤火写作团队 · 让每一笔都充满灵光
+    </p>
+  </footer>
+
+  <!-- JS 控制 -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const menuItems = Array.from(document.querySelectorAll('.guide-menu-item'));
+      const sections = menuItems
+        .map(item => document.querySelector(item.querySelector('a').getAttribute('href')))
+        .filter(Boolean);
+
+      // 滚动监听高亮目录
+      const handleScroll = () => {
+        const scrollPosition = window.scrollY + 160;
+
+        // 寻找到当前在视口中的章节
+        const currentSection = sections.findLast(section => {
+          return section.offsetTop <= scrollPosition;
+        }) || sections[0];
+
+        menuItems.forEach(item => {
+          const href = item.querySelector('a').getAttribute('href');
+          const isActive = currentSection && href === `#${currentSection.id}`;
+          item.classList.toggle('active', isActive);
+
+          // 移动端：如果是活动项且侧边栏是横向滑动的，则自动滚动使其可见
+          if (isActive && window.innerWidth <= 768) {
+            item.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          }
+        });
+      };
+
+      // 绑定平滑滚动
+      menuItems.forEach(item => {
+        item.querySelector('a').addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = item.querySelector('a').getAttribute('href');
+          const targetSection = document.querySelector(targetId);
+          if (targetSection) {
+            window.scrollTo({
+              top: targetSection.offsetTop - 100,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+
+      // 监听 localStorage 的主题改变，实时同步
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'hw-theme') {
+          if (e.newValue === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+          } else {
+            document.documentElement.removeAttribute('data-theme');
+          }
+        }
+      });
+
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      handleScroll(); // 初始化调用一次
+    });
+  </script>
+</body>
+
+</html>

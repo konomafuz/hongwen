@@ -158,7 +158,7 @@ export async function loadDashboardProjects() {
     }
   } catch (error) {
     dashboardState.projects = [];
-    dashboardState.errors.projects = error?.message || '项目加载失败';
+    dashboardState.errors.projects = error?.message || '书籍加载失败';
   } finally {
     dashboardState.loading.projects = false;
   }

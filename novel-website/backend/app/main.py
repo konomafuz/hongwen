@@ -88,6 +88,18 @@ async def health_check():
     return {"status": "ok", "version": settings.VERSION}
 
 
+from fastapi import Request
+@app.post("/api/debug-log")
+async def debug_log(request: Request):
+    data = await request.json()
+    logger.error("BROWSER ERROR: %s", data)
+    print("====== BROWSER ERROR ======")
+    import pprint
+    pprint.pprint(data)
+    print("==========================")
+    return {"status": "received"}
+
+
 # 挂载前端静态文件 (Vite 编译出的 dist 目录)
 frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../dist"))
 if os.path.exists(frontend_dir):

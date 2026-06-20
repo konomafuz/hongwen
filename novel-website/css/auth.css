@@ -377,3 +377,128 @@
   from { opacity: 1; transform: translateY(0); }
   to { opacity: 0; transform: translateY(-10px); }
 }
+
+/* ==========================================================================
+   浅色青竹主题 ([data-theme="light"]) 下的弹窗及下拉菜单样式覆盖
+   ========================================================================== */
+[data-theme="light"] .auth-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(45, 127, 86, 0.2);
+  box-shadow: 0 16px 48px rgba(45, 127, 86, 0.15);
+  color: var(--hw-bg-dark);
+}
+
+[data-theme="light"] .auth-title {
+  color: var(--hw-primary);
+  background: var(--hw-gradient-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .auth-close-btn {
+  color: #64748b;
+}
+
+[data-theme="light"] .auth-close-btn:hover {
+  color: var(--hw-primary);
+  background: rgba(45, 127, 86, 0.08);
+}
+
+[data-theme="light"] .auth-tabs {
+  background: rgba(45, 127, 86, 0.06);
+}
+
+[data-theme="light"] .auth-tab-btn {
+  color: #64748b;
+}
+
+[data-theme="light"] .auth-tab-btn.active {
+  background: #ffffff;
+  color: var(--hw-primary);
+  box-shadow: 0 4px 10px rgba(45, 127, 86, 0.1);
+}
+
+[data-theme="light"] .auth-input {
+  border: 1px solid rgba(45, 127, 86, 0.2);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--hw-bg-dark);
+}
+
+[data-theme="light"] .auth-input:focus {
+  border-color: var(--hw-primary);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(45, 127, 86, 0.15);
+}
+
+[data-theme="light"] .auth-submit-btn {
+  background: var(--hw-gradient-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(45, 127, 86, 0.25);
+}
+
+[data-theme="light"] .auth-submit-btn:hover {
+  box-shadow: 0 6px 16px rgba(45, 127, 86, 0.35);
+}
+
+[data-theme="light"] .auth-divider {
+  color: #64748b;
+}
+
+[data-theme="light"] .auth-divider::before,
+[data-theme="light"] .auth-divider::after {
+  border-bottom: 1px solid rgba(45, 127, 86, 0.15);
+}
+
+[data-theme="light"] .auth-dev-btn {
+  border: 1px dashed var(--hw-primary);
+  background: rgba(45, 127, 86, 0.04);
+  color: var(--hw-primary);
+}
+
+[data-theme="light"] .auth-dev-btn:hover {
+  background: rgba(45, 127, 86, 0.08);
+}
+
+[data-theme="light"] .nav-user-trigger {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(45, 127, 86, 0.2);
+}
+
+[data-theme="light"] .nav-user-trigger:hover {
+  background: #ffffff;
+  border-color: var(--hw-primary);
+}
+
+[data-theme="light"] .nav-user-name {
+  color: var(--hw-bg-dark);
+}
+
+[data-theme="light"] .nav-user-dropdown {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(45, 127, 86, 0.2);
+  box-shadow: 0 8px 24px rgba(45, 127, 86, 0.1);
+}
+
+[data-theme="light"] .dropdown-item {
+  color: var(--hw-bg-dark);
+}
+
+[data-theme="light"] .dropdown-item:hover {
+  background: rgba(45, 127, 86, 0.08);
+  color: var(--hw-primary);
+}
+
+[data-theme="light"] .dropdown-item.logout {
+  border-top-color: rgba(45, 127, 86, 0.1);
+}
+
+[data-theme="light"] .dropdown-item.logout:hover {
+  background: rgba(231, 111, 81, 0.08);
+}
+
+[data-theme="light"] .toast {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(45, 127, 86, 0.25);
+  box-shadow: 0 8px 24px rgba(45, 127, 86, 0.1);
+  color: var(--hw-bg-dark);
+}

@@ -28,6 +28,7 @@ Thumbs.db
 # Project
 backend/exports/
 *.log
+*.db
 
 # Local Development Temp Files
 .env.development
@@ -36,3 +37,12 @@ scratch/
 backend/frontend_closure_e2e_shell.db
 backend/frontend_closure_write_test.tmp
 backend/verify_flows.db
+backend/test_*.db
+backend/book_list_output.txt
+backend/decrypted_books.txt
+backend/homepage_lists.txt
+backend/homepage_state.json
+backend/initial_state.json
+backend/raw_initial_state.txt
+backend/rank.html
+backend/font.woff2

@@ -16,6 +16,7 @@ from app.models.trends import (
     TrendingTag,
     TrendingInspiration,
     TrendRefreshState,
+    TrendingHotKeyword,
 )
 
 __all__ = [
@@ -39,4 +40,5 @@ __all__ = [
     "TrendingTag",
     "TrendingInspiration",
     "TrendRefreshState",
+    "TrendingHotKeyword",
 ]

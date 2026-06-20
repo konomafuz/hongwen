@@ -60,36 +60,7 @@
         <div class="nav-section recent-projects-sidebar" style="margin-top: 20px;">
           <h4 class="nav-section-title" style="margin-bottom: 8px;">最近项目</h4>
           <div class="stories-list-sidebar" id="sidebarStoriesList" style="display: flex; flex-direction: column; gap: 8px;">
-            <!-- Project 1 -->
-            <button class="story-card active" data-project="romance" style="display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; cursor: pointer; transition: var(--transition-bounce); text-align: left; width: 100%;">
-              <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; border: 1px solid var(--border-color);">
-                <img src="assets/images/rebirth.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
-              </div>
-              <div class="story-info" style="display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;">
-                <span class="story-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">她重生后，决定毁灭最爱她的人</span>
-                <span class="story-progress" style="font-size: 0.62rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">已写 2.1k 字 · 5分钟前</span>
-              </div>
-            </button>
-            <!-- Project 2 -->
-            <button class="story-card" data-project="scifi" style="display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; cursor: pointer; transition: var(--transition-bounce); text-align: left; width: 100%;">
-              <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; border: 1px solid var(--border-color);">
-                <img src="assets/images/doomsday.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
-              </div>
-              <div class="story-info" style="display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;">
-                <span class="story-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">废土拾荒：我的属性无限爆</span>
-                <span class="story-progress" style="font-size: 0.62rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">已写 12.4k 字 · 1小时前</span>
-              </div>
-            </button>
-            <!-- Project 3 -->
-            <button class="story-card" data-project="forbidden" style="display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; cursor: pointer; transition: var(--transition-bounce); text-align: left; width: 100%;">
-              <div class="story-cover-wrapper" style="width: 32px; height: 42px; border-radius: 4px; overflow: hidden; background-color: #e2e8f0; flex-shrink: 0; border: 1px solid var(--border-color);">
-                <img src="assets/images/forbidden.png" alt="项目封面" class="story-cover" style="width: 100%; height: 100%; object-fit: cover;">
-              </div>
-              <div class="story-info" style="display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;">
-                <span class="story-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">赛博重装：铁血指挥官的咸鱼日常</span>
-                <span class="story-progress" style="font-size: 0.62rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">未开始 · 2天前</span>
-              </div>
-            </button>
+            <!-- 动态加载最近项目 -->
           </div>
         </div>
       </div>
@@ -114,8 +85,8 @@
         <div class="sidebar-user-card">
           <img src="assets/images/avatar.png" alt="User Avatar" class="user-avatar" id="sidebarAvatar">
           <div class="user-info">
-            <span class="user-name">林深不知处</span>
-            <span class="user-badge">专业版</span>
+            <span class="user-name">正在加载...</span>
+            <span class="user-badge">...</span>
           </div>
           <button class="btn-settings-gear" id="btnFooterSettings" aria-label="设置">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
