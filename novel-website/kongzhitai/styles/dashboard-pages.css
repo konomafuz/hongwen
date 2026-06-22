@@ -624,7 +624,7 @@ body.layout-mode-home[data-yh-route="trash"] .sidebar-right {
 }
 
 body.layout-mode-studio .studio-layout {
-  grid-template-columns: 300px 260px minmax(560px, 1fr) 520px;
+  grid-template-columns: 300px minmax(560px, 1fr) 520px;
   background:
     linear-gradient(rgba(255, 253, 248, 0.78), rgba(255, 253, 248, 0.86)),
     url("../../images/landing-texture.png") center -120px / cover fixed,
@@ -852,13 +852,13 @@ body.layout-mode-studio .branch-choice-card button {
 
 @media (max-width: 1500px) {
   body.layout-mode-studio .studio-layout {
-    grid-template-columns: 280px 230px minmax(0, 1fr) 300px;
+    grid-template-columns: 280px minmax(0, 1fr) 300px;
   }
 }
 
 @media (max-width: 1280px) {
   body.layout-mode-studio .studio-layout {
-    grid-template-columns: 280px 230px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
   }
 
   body.layout-mode-studio .sidebar-right {
@@ -991,4 +991,279 @@ body.layout-mode-studio .branch-choice-card button {
   .yh-trash-item {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+   Console White Tech Refresh
+   ========================================================================== */
+
+body.layout-mode-home,
+body.layout-mode-studio {
+  --yh-ink: #111827;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 252, 0.94)),
+    radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.07), transparent 32%),
+    radial-gradient(circle at 88% 12%, rgba(20, 184, 166, 0.08), transparent 34%),
+    #f7faff;
+  color: var(--text-main);
+}
+
+body.layout-mode-home .studio-layout,
+body.layout-mode-studio .studio-layout {
+  background:
+    linear-gradient(rgba(247, 250, 255, 0.94), rgba(247, 250, 255, 0.96)),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+}
+
+body.layout-mode-home .sidebar-left,
+body.layout-mode-home .sidebar-right,
+body.layout-mode-studio .sidebar-left,
+body.layout-mode-studio .sidebar-outline,
+body.layout-mode-studio .sidebar-right {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 251, 255, 0.84));
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: none;
+}
+
+body.layout-mode-home .top-header,
+body.layout-mode-studio .top-header {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.yh-page-hero,
+.yh-panel,
+.yh-auto-card,
+.yh-inspire-card,
+.yh-analytics-row,
+.yh-category-grid button,
+.yh-run-list button,
+.yh-trash-item,
+.yh-goal-box,
+.yh-context-item {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 20px 50px rgba(15, 23, 42, 0.05);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.yh-page-hero,
+.yh-inspire-page {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.09), transparent 34%),
+    radial-gradient(circle at 86% 4%, rgba(20, 184, 166, 0.08), transparent 32%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(246, 249, 253, 0.86));
+}
+
+.yh-page-hero h1,
+.yh-inspire-head h1,
+.yh-slim-title h1,
+.yh-trash-empty h2 {
+  color: #111827;
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+.yh-page-hero p,
+.yh-inspire-head p,
+.yh-slim-title p,
+.yh-flow-card p,
+.yh-inspire-card p,
+.yh-trash-empty p,
+.yh-goal-box p {
+  color: #64748b;
+}
+
+.yh-panel h2,
+.yh-flow-card h3,
+.yh-inspire-card h3,
+.yh-auto-body h2,
+.yh-category-grid strong,
+.yh-run-list strong,
+.yh-analytics-row strong,
+.yh-trash-item strong,
+.yh-goal-box strong {
+  color: #172033;
+}
+
+.yh-panel header span,
+.yh-panel header a,
+.yh-inline-title {
+  color: #0e7490;
+}
+
+.yh-search,
+.yh-filter-row button,
+.yh-sort,
+.yh-inspire-head button,
+.yh-slim-title button,
+.yh-flow-card button,
+.yh-trash-item button {
+  border-color: rgba(15, 23, 42, 0.09);
+  background: rgba(255, 255, 255, 0.82);
+  color: #334155;
+  box-shadow: none;
+}
+
+.yh-filter-row button.is-active,
+.yh-filter-row button.dark,
+body.layout-mode-studio .btn-share-project,
+body.layout-mode-studio .btn-send-message,
+body.layout-mode-studio .branch-choice-card.selected button {
+  border-color: transparent;
+  background: linear-gradient(135deg, #0f766e, #2563eb);
+  color: #fff;
+  box-shadow: 0 16px 36px rgba(37, 99, 235, 0.16);
+}
+
+.yh-filter-row button:hover,
+.yh-sort:hover,
+.yh-inspire-head button:hover,
+.yh-slim-title button:hover,
+.yh-flow-card button:hover,
+.yh-category-grid button:hover,
+.yh-run-list button:hover,
+.yh-trash-item button:hover {
+  border-color: rgba(14, 116, 144, 0.24);
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f766e;
+}
+
+.yh-auto-icon,
+.yh-trash-item > span,
+.yh-card-tags span,
+.yh-run-list b,
+.yh-auto-body footer b {
+  background: rgba(14, 116, 144, 0.08);
+  color: #0e7490;
+}
+
+body.layout-mode-studio #viewWorkspace {
+  max-width: 1040px;
+  padding: 30px 34px;
+}
+
+body.layout-mode-studio .chat-thread-container {
+  gap: 18px;
+  min-height: 0;
+}
+
+body.layout-mode-studio .chat-message,
+body.layout-mode-studio .chat-bubble.agent-message,
+body.layout-mode-studio .agent-artifact,
+body.layout-mode-studio .branch-choice-card {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.055);
+}
+
+body.layout-mode-studio .chat-message--user {
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.09), rgba(37, 99, 235, 0.08));
+  border-color: rgba(37, 99, 235, 0.12);
+}
+
+body.layout-mode-studio .chat-message--agent {
+  background: rgba(255, 255, 255, 0.86);
+}
+
+body.layout-mode-studio .editor-input-area {
+  background: linear-gradient(180deg, rgba(247, 250, 255, 0), rgba(247, 250, 255, 0.94) 42%);
+}
+
+body.layout-mode-studio .input-panel-container {
+  max-width: 820px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.78) inset, 0 22px 60px rgba(15, 23, 42, 0.12);
+}
+
+body.layout-mode-studio .input-panel-container:focus-within {
+  border-color: rgba(37, 99, 235, 0.36);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08), 0 24px 68px rgba(15, 23, 42, 0.14);
+}
+
+body.layout-mode-studio .input-panel-footer {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+body.layout-mode-studio .input-action-btn:hover {
+  background: rgba(14, 116, 144, 0.08);
+  color: #0f766e;
+}
+
+body.layout-mode-studio .product-tree-nav {
+  background: rgba(248, 251, 255, 0.72);
+  border-right-color: rgba(15, 23, 42, 0.08);
+}
+
+body.layout-mode-studio .product-tree-tabs {
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+body.layout-mode-studio .product-tree-tab {
+  color: #64748b;
+}
+
+body.layout-mode-studio .product-tree-tab.active {
+  color: #0f766e;
+  border-bottom-color: #2563eb;
+}
+
+body.layout-mode-studio .product-tree-group__title,
+body.layout-mode-studio .product-tree-node {
+  color: #334155;
+}
+
+body.layout-mode-studio .product-tree-group__title:hover,
+body.layout-mode-studio .product-tree-node:hover {
+  background: rgba(14, 116, 144, 0.06);
+}
+
+body.layout-mode-studio .product-tree-node.is-active {
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.1), rgba(37, 99, 235, 0.08));
+  color: #0f766e;
+}
+
+body.layout-mode-studio .product-tree-node small,
+body.layout-mode-studio .product-tree-empty {
+  color: #94a3b8;
+}
+
+body.layout-mode-studio .product-content-pane,
+body.layout-mode-studio .body-source-pane,
+body.layout-mode-studio .product-settings-view,
+body.layout-mode-studio .product-approval-pane {
+  background: rgba(255, 255, 255, 0.64);
+}
+
+body.layout-mode-studio .body-chapter-title,
+body.layout-mode-studio .settings-pane-title {
+  color: #172033;
+}
+
+body.layout-mode-studio .reader-paragraph,
+body.layout-mode-studio .body-text-content,
+body.layout-mode-studio .settings-pane {
+  color: #263244;
+}
+
+body.layout-mode-studio .approval-item,
+body.layout-mode-studio .agent-choice-card {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #334155;
+}
+
+body.layout-mode-studio .approval-item:hover,
+body.layout-mode-studio .agent-choice-card:hover {
+  border-color: rgba(37, 99, 235, 0.22);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 14px 34px rgba(37, 99, 235, 0.08);
 }

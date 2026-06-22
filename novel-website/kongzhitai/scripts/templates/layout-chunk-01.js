@@ -95,8 +95,8 @@
       </div>
     </aside>
 
-    <!-- 2. OUTLINE SIDEBAR (左侧第二栏 - 大纲栏) -->
-    <aside class="sidebar-outline studio-only" id="sidebarOutline">
+    <!-- 2. OUTLINE SIDEBAR (左侧第二栏 - 大纲栏) - 已废弃：大纲树改由右侧产物树承担 -->
+    <aside class="sidebar-outline studio-only" id="sidebarOutline" style="display:none" hidden>
       <div class="outline-header">
         <h3 class="outline-title">大纲结构</h3>
       </div>

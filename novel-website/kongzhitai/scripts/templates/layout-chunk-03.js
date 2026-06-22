@@ -202,6 +202,12 @@
             <div class="emotions-card" id="emotionsContainer"></div>
           </div>
         </div>
+
+        <!-- 审批请求区（Agent 产物确认入口, 由 refreshApprovalHistory 填充 #approvalHistoryList） -->
+        <div class="product-approval-pane" id="productApprovalPane">
+          <h4 class="settings-pane-title">审批请求</h4>
+          <div id="approvalHistoryList"></div>
+        </div>
         </div>
       </div>
       </aside>

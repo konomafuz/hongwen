@@ -424,7 +424,7 @@ async function startNewProjectFromInput() {
     if (input) input.value = '';
     selectedTags = [];
     showToast('已创建新书，正在进入写作台。');
-    enterStudioMode('');
+    enterStudioMode(rawText);
     await refreshDashboardHome();
   } catch (error) {
     const message = friendlyErrorMessage(error);

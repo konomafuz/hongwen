@@ -130,94 +130,10 @@
 
         <!-- VIEW A: CO-WRITING CHAT WORKSPACE (正文创作主界面) -->
         <div class="workspace-view studio-only" id="viewWorkspace">
-          
-          <!-- Current text node focus box (当前焦点正文) -->
-          <div class="focus-card">
-            <div class="focus-card-header">
-              <div class="focus-title">
-                <span class="focus-lbl">当前焦点</span>
-                <span class="focus-val" id="focusChapterName">第2章 决意复仇 · 2.1 夜色中的对话</span>
-              </div>
-              <button class="btn-edit-focus" id="btnEditFocus">
-                <span class="btn-edit-icon"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></span>
-                <span class="btn-edit-text">编辑</span>
-              </button>
-            </div>
-            
-            <!-- Focus text editable box -->
-            <div class="focus-text-wrapper">
-              <p class="focus-text-content" id="focusTextContent">林晚在雨夜与顾沉再次相遇，她的眼神里藏着恨意，却仍无法掩饰那一丝动摇。</p>
-              <textarea class="focus-text-textarea" id="focusTextTextarea" style="display: none;"></textarea>
-            </div>
-            
-            <div class="focus-card-footer">
-              <span class="focus-badge pink">情绪基调: <span id="focusMoodBadge">压抑、挣扎</span></span>
-              <span class="focus-badge purple">冲突强度: <span id="focusConflictBadge">72%</span></span>
-            </div>
-          </div>
 
-          <!-- Chat dialogue thread -->
+          <!-- Chat dialogue thread (干净对话主体, 首句由 enterStudioMode 注入) -->
           <div class="chat-thread-container" id="chatThread">
-            
-            <!-- Message: Agent initial suggestion -->
-            <div class="chat-bubble agent-message">
-              <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
-              <div class="message-body">
-                <p class="message-text">基于当前故事进展，我建议接下来的情节走向可以从以下三个方向发展，您更倾向于哪一个？</p>
-                <span class="message-time">10:24</span>
-                
-                <!-- 3 Card choices -->
-                <div class="branch-choices-grid">
-                  <!-- Choice A -->
-                  <div class="branch-choice-card" data-choice="A">
-                    <div class="choice-letter">A</div>
-                    <h4 class="choice-title">情感试探</h4>
-                    <p class="choice-desc">林晚试图探底过去的态度，试图从他的反应中找到复仇的突破口。</p>
-                    <div class="choice-effects">
-                      <span class="effect-header">可能影响:</span>
-                      <ul>
-                        <li>关系张力 ↑</li>
-                        <li>复仇计划推进 +20%</li>
-                        <li>情感动摇风险 +15%</li>
-                      </ul>
-                    </div>
-                  </div>
-                  <!-- Choice B -->
-                  <div class="branch-choice-card" data-choice="B">
-                    <div class="choice-letter">B</div>
-                    <h4 class="choice-title">直接施压</h4>
-                    <p class="choice-desc">林晚直接揭露过去的真相，给顾沉造成强烈的心理冲击。</p>
-                    <div class="choice-effects">
-                      <span class="effect-header">可能影响:</span>
-                      <ul>
-                        <li>冲突强度 ↑↑</li>
-                        <li>关系破裂风险 +30%</li>
-                        <li>复仇计划推进 +35%</li>
-                      </ul>
-                    </div>
-                  </div>
-                  <!-- Choice C -->
-                  <div class="branch-choice-card" data-choice="C">
-                    <div class="choice-letter">C</div>
-                    <h4 class="choice-title">暂时退让</h4>
-                    <p class="choice-desc">林晚选择暂时隐藏真实意图，以退为进，等待更好的时机。</p>
-                    <div class="choice-effects">
-                      <span class="effect-header">可能影响:</span>
-                      <ul>
-                        <li>复仇计划推进 +10%</li>
-                        <li>情感动摇风险 -10%</li>
-                        <li>后续爆发力 ↑</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-                
-                <p class="message-footer-note">您也可以提出新的方向或要求调整设定。</p>
-              </div>
-            </div>
-
-            <!-- More bubbles dynamically appended here in script.js -->
-            
+            <!-- Agent 真实气泡/候选卡由 editor.js 动态追加 -->
           </div>
 
           <!-- Bottom Floating Input Area -->
@@ -232,14 +148,6 @@
                   <button class="input-action-btn" title="剧情画布">
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
                   </button>
-                  <div class="model-selector">
-                    <span class="model-indicator-dot"></span>
-                    <select class="model-select" id="modelSelect">
-                      <option value="sonnet">Claude 3.5 Sonnet</option>
-                      <option value="pro">Gemini 1.5 Pro</option>
-                      <option value="gpt4o">GPT-4o</option>
-                    </select>
-                  </div>
                 </div>
                 <button class="btn-send-message" id="btnSendMessage" aria-label="发送">
                   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>

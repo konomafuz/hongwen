@@ -2,8 +2,6 @@ import { loadProjectData, switchView, state, showToast } from './main.js';
 import { exportWord, getProjectCount } from './services/api.js';
 import {
   BOOK_TYPE_OPTIONS,
-  STYLE_OPTIONS,
-  addSelectedRagNote,
   copyDashboardWorkflow,
   createDashboardProject,
   dashboardState,
@@ -20,9 +18,7 @@ import {
   loadDashboardWorkflows,
   restoreDashboardProject,
   runDashboardWorkflow,
-  searchDashboardRag,
   toggleFavoriteInspiration,
-  updateActiveProjectMeta,
   updateDashboardWorkflow,
   updateDashboardWorkflowStep
 } from './dashboard-store.js';
@@ -443,114 +439,15 @@ function bindWorkflowPage(view, cards, editing, editingStep) {
   });
 }
 
-function parseWorldview(settings) {
-  if (!settings?.world_view) return null;
-  try {
-    return typeof settings.world_view === 'string' ? JSON.parse(settings.world_view) : settings.world_view;
-  } catch {
-    return null;
-  }
-}
-
 async function renderStudioRightPanel() {
   const right = document.getElementById('sidebarRightStudio');
   if (!right) return;
-  const context = await loadDashboardContext(state.activeProjectId);
-  const settings = context.settings || state.projectSettings;
-  const volumes = context.volumes || [];
-  const chapters = context.chapters || [];
-  const approvals = context.approvals || [];
-  const worldview = parseWorldview(settings);
-  const characterCount = Array.isArray(settings?.characters?.list) ? settings.characters.list.length : 0;
-  const activeBookType = getActiveBookType();
-  const activeStyle = getActiveWritingStyle();
-
-  right.innerHTML = `
-    <div class="yh-studio-side">
-      <div class="yh-studio-tabs" role="tablist"><button class="is-active" type="button">上下文</button><button type="button">小抄</button><button type="button">检查</button></div>
-      ${dashboardState.errors.context ? `<p class="yh-empty-text">上下文加载失败：${escapeHtml(dashboardState.errors.context)}</p>` : ''}
-      <section>
-        <h3>书籍写作参数</h3>
-        <div class="yh-goal-box">
-          <label>创作类型</label>
-          <select id="projectBookTypeSelect">${BOOK_TYPE_OPTIONS.map((item) => `<option value="${item.value}" ${item.value === activeBookType ? 'selected' : ''}>${item.label}</option>`).join('')}</select>
-          <label>目标文风</label>
-          <select id="projectWritingStyleSelect">${STYLE_OPTIONS.map((item) => `<option value="${item.value}" ${item.value === activeStyle ? 'selected' : ''}>${item.label}</option>`).join('')}</select>
-          <button type="button" id="saveProjectMeta">保存参数</button>
-        </div>
-      </section>
-      <section>
-        <h3>已读取内容</h3>
-        ${[
-          ['核心设定', Boolean(settings?.raw_content)],
-          ['人物关系', characterCount > 0],
-          ['分卷大纲', volumes.length > 0],
-          ['章节内容', chapters.length > 0]
-        ].map(([label, ok]) => `<div class="yh-context-item"><span>${label}</span><b>${ok ? '已读取' : '待补充'}</b></div>`).join('')}
-      </section>
-      <section>
-        <h3>当前书籍资产</h3>
-        <div class="yh-goal-box">
-          <strong>${escapeHtml(state.activeProject?.title || '尚未选择书籍')}</strong>
-          <p>${getBookTypeLabel(activeBookType)} / ${getStyleLabel(activeStyle)}</p>
-          <p>分卷 ${volumes.length} 个；章节 ${chapters.length} 个；人物 ${characterCount} 个。</p>
-          ${worldview ? `<p>视角/风格：${escapeHtml(worldview.pov || worldview.style || '已记录')}</p>` : ''}
-        </div>
-      </section>
-      <section>
-        <h3>RAG 小抄</h3>
-        <div class="yh-goal-box">
-          <input id="ragSearchInput" placeholder="检索热梗、句式、语感、禁用提醒">
-          <button type="button" id="ragSearchBtn">检索小抄</button>
-          ${dashboardState.errors.rag ? `<p class="yh-empty-text">${escapeHtml(dashboardState.errors.rag)}</p>` : ''}
-          <div class="yh-rag-list">
-            ${dashboardState.ragNotes.length === 0 ? '<p class="yh-empty-text">还没有检索结果。</p>' : dashboardState.ragNotes.slice(0, 4).map((item, index) => `
-              <article>
-                <strong>${escapeHtml(item.filename || item.message || `小抄 ${index + 1}`)}</strong>
-                <p>${escapeHtml(item.content || item.message || '')}</p>
-                <button type="button" data-rag-index="${index}">加入本次上下文</button>
-              </article>
-            `).join('')}
-          </div>
-          <p>已选 ${dashboardState.selectedRagNotes.length} 条，会随下一次 Agent 生成一起发送。</p>
-        </div>
-      </section>
-      <section>
-        <h3>审批请求</h3>
-        ${approvals.length === 0 ? '<div class="yh-goal-box"><strong>暂无待确认内容</strong><p>Agent 生成需要确认的结果会显示在这里。</p></div>' : approvals.slice(0, 4).map((item) => `
-          <div class="yh-goal-box">
-            <strong>${escapeHtml(item.request_type || '待确认结果')}</strong>
-            <p>状态：${escapeHtml(item.status)}；产物：${escapeHtml(item.artifact_id || '-')}</p>
-          </div>
-        `).join('')}
-      </section>
-    </div>
-  `;
-
-  right.querySelector('#saveProjectMeta')?.addEventListener('click', async () => {
-    const bookType = right.querySelector('#projectBookTypeSelect')?.value || activeBookType;
-    const writingStyle = right.querySelector('#projectWritingStyleSelect')?.value || activeStyle;
-    try {
-      await updateActiveProjectMeta({ book_type: bookType, genre: bookType, writing_style: writingStyle });
-      showToast('书籍写作参数已保存。');
-      await renderStudioRightPanel();
-    } catch (error) {
-      showToast(error?.message || '保存书籍参数失败。');
-    }
-  });
-  right.querySelector('#ragSearchBtn')?.addEventListener('click', async () => {
-    const keyword = right.querySelector('#ragSearchInput')?.value || state.activeProject?.title || '语感';
-    await searchDashboardRag(keyword);
-    await renderStudioRightPanel();
-  });
-  right.querySelectorAll('[data-rag-index]').forEach((button) => {
-    button.addEventListener('click', () => {
-      addSelectedRagNote(dashboardState.ragNotes[Number(button.dataset.ragIndex)]);
-      state.selectedRagNotes = dashboardState.selectedRagNotes;
-      showToast('已加入本次 Agent 上下文。');
-      renderStudioRightPanel();
-    });
-  });
+  // 不再用 innerHTML 覆盖整个 #sidebarRightStudio（会清掉 P0-1 产物树）。
+  // 只拉取数据 → 刷新产物树 + 审批区。
+  await loadDashboardContext(state.activeProjectId);
+  const { renderProductTree, refreshApprovalHistory } = await import('./editor.js');
+  renderProductTree();
+  await refreshApprovalHistory();
 }
 
 function renderAutomationPage() {

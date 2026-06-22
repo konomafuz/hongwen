@@ -323,6 +323,133 @@ body.theme-eyecare {
 }
 
 /* ==========================================================================
+   Unified Console Tech Theme
+   ========================================================================== */
+
+:root,
+body.theme-light,
+body.theme-purewhite {
+  --bg-primary: #f7faff;
+  --bg-sidebar: rgba(255, 255, 255, 0.84);
+  --bg-sidebar-left: rgba(248, 251, 255, 0.92);
+  --bg-sidebar-right: rgba(250, 252, 255, 0.9);
+  --bg-card: rgba(255, 255, 255, 0.78);
+  --bg-input: rgba(255, 255, 255, 0.94);
+
+  --text-main: #111827;
+  --text-muted: #64748b;
+  --text-active: #0f766e;
+
+  --primary: #0f766e;
+  --accent: #2563eb;
+  --primary-accent: #0891b2;
+
+  --border-color: rgba(15, 23, 42, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.72);
+
+  --grad-primary: linear-gradient(135deg, #0f766e, #2563eb);
+  --grad-active: linear-gradient(135deg, #0f766e, #0891b2);
+  --grad-slide1: linear-gradient(135deg, #0f766e, #2563eb);
+  --grad-slide2: linear-gradient(135deg, #0e7490, #38bdf8);
+  --grad-slide3: linear-gradient(135deg, #1d4ed8, #14b8a6);
+  --grad-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(239, 246, 255, 0.9));
+  --grad-bg-glow1: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+  --grad-bg-glow2: radial-gradient(circle, rgba(20, 184, 166, 0.07) 0%, rgba(255, 255, 255, 0) 70%);
+  --grad-bg-glow3: radial-gradient(circle, rgba(14, 116, 144, 0.05) 0%, rgba(255, 255, 255, 0) 72%);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.09);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+
+  --elevation-low: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.03);
+  --elevation-mid: 0 14px 34px rgba(15, 23, 42, 0.06);
+  --elevation-high: 0 24px 60px rgba(15, 23, 42, 0.09);
+  --glow-accent: 0 0 0 1px rgba(37, 99, 235, 0.12), 0 18px 46px rgba(37, 99, 235, 0.08);
+  --glow-primary: 0 0 0 1px rgba(15, 118, 110, 0.12), 0 18px 46px rgba(15, 118, 110, 0.08);
+
+  --border-hover: rgba(14, 116, 144, 0.24);
+  --border-focus: rgba(37, 99, 235, 0.36);
+  --hover-bg: rgba(15, 118, 110, 0.045);
+  --hover-bg-medium: rgba(15, 118, 110, 0.075);
+  --hover-bg-strong: rgba(15, 118, 110, 0.12);
+  --active-bg: rgba(37, 99, 235, 0.075);
+  --active-bg-strong: rgba(37, 99, 235, 0.14);
+  --badge-bg: rgba(14, 116, 144, 0.08);
+  --scrollbar-color: rgba(100, 116, 139, 0.22);
+  --scrollbar-hover: rgba(37, 99, 235, 0.34);
+  --btn-new-bg: rgba(255, 255, 255, 0.7);
+  --btn-new-border: rgba(15, 23, 42, 0.1);
+  --kbd-bg: rgba(37, 99, 235, 0.08);
+  --tag-bg: rgba(14, 116, 144, 0.065);
+  --card-bg-alt: rgba(248, 250, 252, 0.82);
+  --focus-ring: rgba(37, 99, 235, 0.12);
+  --loader-bg: rgba(15, 23, 42, 0.9);
+  --upgrade-card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(235, 248, 255, 0.96));
+  --rec-card-bg-female: linear-gradient(135deg, #ffffff, #f3f8ff);
+  --rec-card-bg-male: linear-gradient(135deg, #ffffff, #eff9ff);
+}
+
+body.theme-dark,
+body.theme-nightblue {
+  --bg-primary: #eef4fb;
+  --bg-sidebar: rgba(248, 251, 255, 0.86);
+  --bg-sidebar-left: rgba(239, 246, 255, 0.94);
+  --bg-sidebar-right: rgba(246, 249, 253, 0.9);
+  --bg-card: rgba(255, 255, 255, 0.74);
+  --bg-input: rgba(255, 255, 255, 0.92);
+  --text-main: #0f172a;
+  --text-muted: #526174;
+  --text-active: #0e7490;
+  --primary: #0e7490;
+  --accent: #1d4ed8;
+  --primary-accent: #0f766e;
+  --border-color: rgba(15, 23, 42, 0.1);
+  --border-glass: rgba(255, 255, 255, 0.68);
+  --grad-primary: linear-gradient(135deg, #0e7490, #1d4ed8);
+  --grad-active: linear-gradient(135deg, #0e7490, #0f766e);
+  --grad-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(226, 239, 252, 0.88));
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.1);
+  --hover-bg: rgba(14, 116, 144, 0.055);
+  --active-bg: rgba(29, 78, 216, 0.08);
+  --active-bg-strong: rgba(29, 78, 216, 0.14);
+  --upgrade-card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(226, 239, 252, 0.95));
+  --rec-card-bg-female: linear-gradient(135deg, #ffffff, #edf6ff);
+  --rec-card-bg-male: linear-gradient(135deg, #ffffff, #eaf7fb);
+}
+
+body.theme-eyecare {
+  --bg-primary: #f5fbf8;
+  --bg-sidebar: rgba(250, 255, 252, 0.86);
+  --bg-sidebar-left: rgba(246, 253, 249, 0.94);
+  --bg-sidebar-right: rgba(250, 255, 252, 0.9);
+  --bg-card: rgba(255, 255, 255, 0.76);
+  --bg-input: rgba(255, 255, 255, 0.94);
+  --text-main: #10231d;
+  --text-muted: #60746d;
+  --text-active: #0f766e;
+  --primary: #0f766e;
+  --accent: #0891b2;
+  --primary-accent: #15803d;
+  --border-color: rgba(15, 118, 110, 0.09);
+  --border-glass: rgba(255, 255, 255, 0.7);
+  --grad-primary: linear-gradient(135deg, #0f766e, #0891b2);
+  --grad-active: linear-gradient(135deg, #0f766e, #15803d);
+  --grad-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(236, 253, 245, 0.9));
+  --shadow-sm: 0 1px 2px rgba(15, 118, 110, 0.04), 0 8px 24px rgba(15, 118, 110, 0.03);
+  --shadow-md: 0 14px 34px rgba(15, 118, 110, 0.06);
+  --shadow-lg: 0 24px 60px rgba(15, 118, 110, 0.08);
+  --hover-bg: rgba(15, 118, 110, 0.045);
+  --active-bg: rgba(15, 118, 110, 0.075);
+  --active-bg-strong: rgba(15, 118, 110, 0.13);
+  --upgrade-card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 253, 245, 0.96));
+  --rec-card-bg-female: linear-gradient(135deg, #ffffff, #f1fcf7);
+  --rec-card-bg-male: linear-gradient(135deg, #ffffff, #edf9f4);
+}
+
+/* ==========================================================================
    Accessibility Improvements
    ========================================================================== */
 
@@ -458,7 +585,7 @@ body.theme-eyecare ::-webkit-scrollbar-thumb:hover {
 
 .studio-layout {
   display: grid;
-  grid-template-columns: var(--sidebar-left-width) var(--sidebar-outline-width) 1fr var(--sidebar-right-width);
+  grid-template-columns: var(--sidebar-left-width) 1fr var(--sidebar-right-width);
   height: 100vh;
   width: 100vw;
   overflow: hidden;
@@ -509,7 +636,7 @@ body.layout-mode-writing .sidebar-left {
 
 /* Adjust layout grid for expanded sidebar in writing mode */
 body.layout-mode-writing .studio-layout {
-  grid-template-columns: var(--sidebar-left-width) var(--sidebar-outline-width) 1fr var(--sidebar-right-width);
+  grid-template-columns: var(--sidebar-left-width) 1fr var(--sidebar-right-width);
 }
 
 /* Adjust layout for home mode (3 columns) */
@@ -3939,4 +4066,115 @@ body.theme-purewhite #genderToggleCapsule[data-active="male"] .capsule-slider {
   font-family: inherit;
   font-size: 0.88rem;
   margin-bottom: 0.8rem;
+}
+
+/* Console white-tech polish overrides */
+.brand-avatar-wrapper,
+.character-avatar,
+.upgrade-pro-crown {
+  background: linear-gradient(135deg, #0f766e, #2563eb);
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.16);
+}
+
+.new-project-box .btn-new-project,
+.btn-new-project,
+.story-card,
+.stories-list-grid .story-card,
+.stories-list-sidebar .story-card,
+.sidebar-user-card,
+.upgrade-pro-card,
+.keyword-tag {
+  border-color: rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.76);
+  color: var(--text-main);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 36px rgba(15, 23, 42, 0.045);
+}
+
+.new-project-box .btn-new-project:hover,
+.btn-new-project:hover {
+  background: linear-gradient(135deg, #0f766e, #2563eb);
+  box-shadow: 0 16px 36px rgba(37, 99, 235, 0.16);
+}
+
+.new-project-box .btn-new-project .kbd-shortcut {
+  background: rgba(37, 99, 235, 0.08);
+  color: #2563eb;
+}
+
+.nav-menu-item:hover,
+body.theme-dark .nav-menu-item:hover {
+  background: rgba(14, 116, 144, 0.06);
+  color: #0f766e;
+}
+
+.nav-menu-item.active,
+body.theme-dark .nav-menu-item.active,
+.stories-list-sidebar .story-card.active,
+body.theme-dark .stories-list-sidebar .story-card.active,
+.stories-list-grid .story-card.active {
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.1), rgba(37, 99, 235, 0.08));
+  color: #0f766e;
+  border-color: rgba(37, 99, 235, 0.16);
+  box-shadow: 0 14px 34px rgba(37, 99, 235, 0.08);
+}
+
+.nav-menu-item.active::after {
+  background: linear-gradient(180deg, #0f766e, #2563eb);
+}
+
+.nav-menu-item:focus-visible,
+body.theme-dark .nav-menu-item:focus-visible {
+  background: rgba(37, 99, 235, 0.06);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1), 0 0 0 1px rgba(37, 99, 235, 0.32);
+}
+
+body.theme-dark .upgrade-pro-card,
+body.theme-dark .sidebar-user-card,
+body.theme-dark .keyword-tag {
+  background: rgba(255, 255, 255, 0.76);
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 36px rgba(15, 23, 42, 0.045);
+}
+
+body.theme-dark .upgrade-pro-crown,
+body.theme-dark .sidebar-user-card .user-avatar {
+  background: linear-gradient(135deg, #0e7490, #1d4ed8);
+}
+
+body.theme-dark .upgrade-pro-desc,
+body.theme-dark .sidebar-user-card .user-badge {
+  color: var(--text-muted);
+}
+
+.btn-upgrade-action,
+body.theme-dark .btn-upgrade-action {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.09);
+  color: #0f766e;
+}
+
+.btn-upgrade-action:hover,
+body.theme-dark .btn-upgrade-action:hover {
+  background: linear-gradient(135deg, #0f766e, #2563eb);
+  color: #fff;
+}
+
+#genderToggleCapsule .gender-btn.female-btn:not(.active),
+body.theme-purewhite #genderToggleCapsule .gender-btn.female-btn:not(.active) {
+  color: #0f766e !important;
+}
+
+#genderToggleCapsule .gender-btn.male-btn:not(.active),
+body.theme-purewhite #genderToggleCapsule .gender-btn.male-btn:not(.active) {
+  color: #2563eb !important;
+}
+
+#genderToggleCapsule[data-active="female"] .capsule-slider,
+body.theme-purewhite #genderToggleCapsule[data-active="female"] .capsule-slider {
+  background: linear-gradient(135deg, #0f766e, #0891b2) !important;
+}
+
+#genderToggleCapsule[data-active="male"] .capsule-slider,
+body.theme-purewhite #genderToggleCapsule[data-active="male"] .capsule-slider {
+  background: linear-gradient(135deg, #2563eb, #0891b2) !important;
 }

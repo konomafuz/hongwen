@@ -48,6 +48,7 @@ export const state = {
   currentChapterId: null,
   activeConversationId: null,
   currentUser: null,
+  initialPromptSent: false,
   trends: {
     female: createEmptyTrends(),
     male: createEmptyTrends()
@@ -89,72 +90,15 @@ function setText(id, value) {
   if (el) el.textContent = value;
 }
 
-function renderCleanChoiceCards(cards) {
-  return cards.map((card, index) => `
-    <div class="branch-choice-card" data-choice="${String.fromCharCode(65 + index)}">
-      <div class="choice-letter">${String.fromCharCode(65 + index)}</div>
-      <h4 class="choice-title">${card.title}</h4>
-      <p class="choice-desc">${card.desc}</p>
-      <div class="choice-effects">
-        <span class="effect-header">可能影响:</span>
-        <ul>${card.effects.map(effect => `<li>${effect}</li>`).join('')}</ul>
-      </div>
-    </div>
-  `).join('');
-}
-
 function repairStudioCopy({ inspirationText = '', projectType = 'romance' } = {}) {
-  const isScifi = projectType === 'scifi' || state.gender === 'male';
-  const title = isScifi ? '废土拾荒：我的属性无限爆' : '她重生后，决定毁灭最爱她的人';
-  const chapter = inspirationText
-    ? '新章节 · 创作灵感导入'
-    : (isScifi ? '卷一 · 废土重整 · 1.1 属性拾荒者' : '第2章 决意复仇 · 2.1 夜色中的对话');
-  const focus = inspirationText
-    ? `林晚决定开启全新篇章：${inspirationText}。在这场较量中，她的计划开始发芽。`
-    : (isScifi
-        ? '林凡在废墟中翻找旧文明遗物，突然看见一道白色光团，面板提示属性加成。'
-        : '林晚在雨夜与顾沉再次相遇，她的眼神里藏着恨意，却仍无法掩饰那一丝动摇。');
-  const cards = isScifi ? [
-    { title: '吸收光团', desc: '林凡上前触碰光团，完成属性觉醒，同时暴露自己拥有异常能力的风险。', effects: ['能力觉醒 +15%', '危险指数 +10%'] },
-    { title: '潜伏观察', desc: '林凡先躲在残墙后观察光团变化，确认是否存在辐射陷阱或猎手埋伏。', effects: ['稳健程度 +20%', '节奏速度 -10%'] },
-    { title: '诱饵试探', desc: '他引来一只荒原生物靠近光团，用最小代价验证光团是否会触发危险。', effects: ['情报获取 +25%', '战斗风险 +30%'] }
-  ] : [
-    { title: '情感试探', desc: '林晚试图探底顾沉的态度，从他的反应里寻找复仇计划的突破口。', effects: ['关系张力 +20%', '情感动摇风险 +15%'] },
-    { title: '直接施压', desc: '她借公司股权问题抛出试探，让顾沉和继妹同时陷入被动。', effects: ['冲突强度 +30%', '复仇推进 +35%'] },
-    { title: '暂时退让', desc: '林晚选择隐藏真实意图，以退为进，等待更好的反击时机。', effects: ['计划隐蔽 +20%', '节奏放缓 -10%'] }
-  ];
-
-  setText('storyTitle', title);
-  setText('focusChapterName', chapter);
-  setText('focusTextContent', focus);
-  setText('focusMoodBadge', isScifi ? '冷峻、探索' : '压抑、挣扎');
-  setText('focusConflictBadge', isScifi ? '65%' : '72%');
-  setText('outlineSourceTitle', chapter.split(' · ')[0]);
-  setText('bodySourceTitle', chapter.split(' · ')[0]);
-
-  const bodySidebarTitle = document.querySelector('.body-sidebar-title');
-  if (bodySidebarTitle) bodySidebarTitle.textContent = '正文内容';
-  document.querySelectorAll('.body-source-tab').forEach((tab) => {
-    const tabName = tab.getAttribute('data-source-tab');
-    tab.textContent = tabName === 'body' ? '正文原文' : '大纲原文';
-  });
+  // 不再注入 mock 标题/焦点/AI 气泡/三选一卡片。
+  // 仅同步真实书名；中间对话区由 enterStudioMode 注入首句用户气泡 + Agent 回复。
+  const realTitle = state.activeProject?.title
+    || (inspirationText ? `灵感：${inspirationText.slice(0, 12)}${inspirationText.length > 12 ? '...' : ''}` : '');
+  if (realTitle) setText('storyTitle', realTitle);
 
   const chatThread = document.getElementById('chatThread');
-  if (chatThread) {
-    const intro = inspirationText
-      ? `基于您的核心灵感「${inspirationText}」，AI 已自动生成这一章的基础情节规划。`
-      : '基于当前故事进展，我建议接下来的情节走向可以从以下三个方向发展。';
-    chatThread.innerHTML = `
-      <div class="chat-bubble agent-message">
-        <div class="message-avatar agent" style="background: var(--primary); color: #ffffff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 6px; width: 32px; height: 32px; flex-shrink: 0;">AI</div>
-        <div class="message-body">
-          <p class="message-text">${intro}</p>
-          <span class="message-time">刚刚</span>
-          <div class="branch-choices-grid">${renderCleanChoiceCards(cards)}</div>
-        </div>
-      </div>
-    `;
-  }
+  if (chatThread) chatThread.innerHTML = '';
 }
 
 export function switchView(viewId) {
@@ -388,6 +332,13 @@ export function enterStudioMode(inspirationText = '', isDemoProject = false, pro
       import('./editor.js').then((mod) => {
         mod.initEditor?.(state, { showToast });
         mod.bindChoiceCards?.();
+        // 首页首句话作为用户气泡立即显示 + 自动调 Agent
+        // sendInitialPrompt 内部已 appendUserMessage，无需再单独调用
+        const firstPrompt = String(inspirationText || '').trim();
+        if (firstPrompt && !state.initialPromptSent) {
+          state.initialPromptSent = true;
+          mod.sendInitialPrompt?.(firstPrompt);
+        }
       });
 
       state.stateStack = [];
@@ -406,6 +357,7 @@ export function enterHomepageMode() {
   body.classList.remove('body-sidebar-collapsed');
   body.classList.add('layout-mode-home');
   switchView('viewHomepage');
+  state.initialPromptSent = false;
   showToast('已返回故事创作首页列表！');
 }
 
@@ -869,12 +821,7 @@ function initApp() {
   // 7. Bind mobile drawer slide outs
   if (btnToggleLeft) {
     btnToggleLeft.addEventListener('click', () => {
-      if (document.body.classList.contains('layout-mode-studio')) {
-        const sidebarOutline = document.getElementById('sidebarOutline');
-        if (sidebarOutline) sidebarOutline.classList.add('active');
-      } else {
-        sidebarLeft.classList.add('active');
-      }
+      sidebarLeft.classList.add('active');
       sidebarBackdrop.classList.add('active');
     });
   }

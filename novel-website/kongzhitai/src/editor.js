@@ -81,6 +81,18 @@ function chapterLabel(chapter, index = 0) {
   return `第 ${num} 章 ${chapter?.title || '未命名章节'}`;
 }
 
+function chapterWordCount(chapter) {
+  const savedCount = Number(chapter?.word_count);
+  if (Number.isFinite(savedCount) && savedCount > 0) return savedCount;
+  const text = buildChapterText(chapter).replace(/\s+/g, '');
+  return text.length;
+}
+
+function chapterTitleWithWordCount(chapter, title = '') {
+  const baseTitle = title || chapterLabel(chapter);
+  return `${baseTitle}（${chapterWordCount(chapter)} 字）`;
+}
+
 function activeProjectId() {
   return state?.activeProjectId || state?.currentProject?.id || dashboardState.currentProject?.id || null;
 }
@@ -349,7 +361,7 @@ function renderOutlineTreeNodes() {
     : [{ title: '未分卷章节', chapters }];
   return grouped.map((group) => `
     <div class="product-tree-group">
-      <button class="product-tree-group__title" type="button">${escapeHtml(group.title)}</button>
+      <button class="product-tree-group__title" type="button">${escapeHtml(`${group.title}（${group.chapters.length}章）`)}</button>
       ${group.chapters.map((chapter, index) => `
         <button class="product-tree-node${Number(chapter.chapter_number) === Number(activeChapterNumber) ? ' is-active' : ''}"
           type="button"
@@ -377,7 +389,7 @@ function renderSettingsTreeNodes() {
         type="button"
         data-tree-action="settings"
         data-settings-key="${escapeHtml(item.key)}">
-        <span>${escapeHtml(item.label)}（${item.count}）</span>
+        <span>${escapeHtml(item.count > 0 ? `${item.label}（${item.count}）` : `${item.label}（待完善）`)}</span>
       </button>
     </div>
   `).join('');
@@ -405,8 +417,11 @@ function bindProductTreeNodes() {
 function showProductContent(mode) {
   const pane = byId('productContentPane');
   const settingsView = byId('productSettingsView');
+  const approvalPane = byId('productApprovalPane');
   if (!pane) return;
-  const bodyEls = Array.from(pane.children).filter((el) => el !== settingsView);
+  const bodyEls = Array.from(pane.children).filter((el) => (
+    el !== settingsView && el !== approvalPane
+  ));
   if (mode === 'settings') {
     bodyEls.forEach((el) => { el.style.display = 'none'; });
     if (settingsView) settingsView.style.display = '';
@@ -414,6 +429,7 @@ function showProductContent(mode) {
     bodyEls.forEach((el) => { el.style.display = ''; });
     if (settingsView) settingsView.style.display = 'none';
   }
+  if (approvalPane) approvalPane.style.display = '';
 }
 
 function showSettingsPane(key) {
@@ -472,11 +488,12 @@ export function updateChapterContent(chapterNum, title = '') {
   const view = chapter?.id ? {
     name: chapterLabel(chapter),
     mood: chapter.status || '待创作',
-    conflict: chapter.word_count ? `${chapter.word_count} 字` : '待统计',
+    conflict: `${chapterWordCount(chapter)} 字`,
     content: buildChapterText(chapter)
   } : buildEmptyChapterView();
 
   setIfExists('focusChapterName', title || view.name);
+  setIfExists('bodySourceTitle', chapter?.id ? chapterTitleWithWordCount(chapter, title || view.name) : view.name);
   setIfExists('focusMoodBadge', view.mood);
   setIfExists('focusConflictBadge', view.conflict);
   htmlIfExists('outlineOriginalText', escapeHtml(chapter?.outline || '暂无章节大纲。'));
@@ -610,74 +627,6 @@ function agentErrorMessage(error, fallback = 'Agent 调用失败，请稍后重�
   return error?.message || fallback;
 }
 
-async function runCoreSettingsFromSeed(button) {
-  const projectId = activeProjectId();
-  const seedPrompt = String(state?.projectSeed?.prompt || '').trim();
-  if (!projectId) {
-    notify('请先创建或打开一本书。', 'error');
-    return;
-  }
-  if (!seedPrompt) {
-    notify('没有找到首页带入的故事灵感。', 'error');
-    return;
-  }
-
-  if (button) {
-    button.disabled = true;
-    button.textContent = '正在生成设定...';
-  }
-  appendUserMessage('基于首页灵感生成核心设定');
-  showAiTypingLoader();
-
-  try {
-    const result = await apiClient.createAgentRun({
-      projectId,
-      workflowId: activeWorkflowId(),
-      stepKey: 'core_settings',
-      input: {
-        instruction: `根据用户在首页输入的灵感生成这本书的核心设定。\n\n用户灵感：${seedPrompt}`,
-        source: 'home_prompt',
-        prompt: seedPrompt,
-        book_type: getActiveBookType(),
-        writing_style: getActiveWritingStyle(),
-        rag_notes: dashboardState.selectedRagNotes || []
-      }
-    });
-    const artifact = await loadArtifactFromResult(result);
-    appendAgentMessage(result?.output?.message || result?.message || '核心设定已生成，请确认后写入项目。', artifact);
-    await refreshApprovalHistory();
-  } catch (error) {
-    appendAgentMessage(agentErrorMessage(error, '核心设定生成失败，请稍后重试。'));
-  } finally {
-    removeAiTypingLoader();
-    if (button) {
-      button.disabled = false;
-      button.textContent = '生成核心设定';
-    }
-  }
-}
-
-function renderHomeSeedGuide() {
-  const container = getChatContainer();
-  const seedPrompt = String(state?.projectSeed?.prompt || '').trim();
-  if (!container || !seedPrompt || container.querySelector('[data-home-seed-guide="true"]')) return;
-
-  const node = document.createElement('div');
-  node.className = 'chat-message chat-message--agent yh-home-seed-guide';
-  node.dataset.homeSeedGuide = 'true';
-  node.innerHTML = `
-    <p>已带入你的首页灵感：</p>
-    <blockquote>${escapeHtml(seedPrompt.slice(0, 220))}${seedPrompt.length > 220 ? '...' : ''}</blockquote>
-    <p>建议先生成核心设定，确认后再推进分卷、章节和正文。</p>
-    <button class="yh-button-green" type="button" data-agent-guide-action="generate-core-settings">生成核心设定</button>
-  `;
-  container.appendChild(node);
-  node.querySelector('[data-agent-guide-action="generate-core-settings"]')?.addEventListener('click', (event) => {
-    runCoreSettingsFromSeed(event.currentTarget);
-  });
-  scrollToBottom();
-}
-
 async function loadArtifactFromResult(result) {
   const artifact = result?.artifact || result?.output?.artifact || null;
   const artifactId = artifact?.id || result?.artifact_id || result?.output?.artifact_id;
@@ -803,14 +752,26 @@ export async function sendCustomInstruction() {
     return;
   }
 
-  appendUserMessage(message);
   if (input) input.value = '';
+  await sendInitialPrompt(message);
+}
+
+export async function sendInitialPrompt(message) {
+  const text = String(message || '').trim();
+  const projectId = activeProjectId();
+  if (!projectId) {
+    notify('请先打开或创建一个项目。', 'error');
+    return;
+  }
+  if (!text) return;
+
+  appendUserMessage(text);
   showAiTypingLoader();
 
   try {
     const result = await apiClient.agentChat({
       projectId,
-      message,
+      message: text,
       conversationId: activeConversationId,
       workflowId: activeWorkflowId(),
       bookType: getActiveBookType(),
@@ -823,7 +784,7 @@ export async function sendCustomInstruction() {
     await refreshApprovalHistory();
   } catch (error) {
     if (ENABLE_MOCK_FALLBACK) {
-      appendAgentMessage(`内测模拟结果：${message}\n\n当前真实接口不可用，请检查后端服务或登录状态。`);
+      appendAgentMessage(`内测模拟结果：${text}\n\n当前真实接口不可用，请检查后端服务或登录状态。`);
     } else {
       appendAgentMessage(error.message || 'Agent 调用失败，请稍后重试。');
     }
@@ -878,6 +839,5 @@ export function initEditor(globalState, uiHelpers = {}) {
   renderWorldview();
   renderConflicts();
   renderEmotions();
-  renderHomeSeedGuide();
   refreshApprovalHistory();
 }
