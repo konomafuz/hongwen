@@ -1,5 +1,6 @@
 import { loadProjectData, switchView, state, showToast } from './main.js';
 import { exportWord, getProjectCount } from './services/api.js';
+import { openSettingsDrawer } from './settings-drawer.js';
 import {
   BOOK_TYPE_OPTIONS,
   copyDashboardWorkflow,
@@ -166,6 +167,12 @@ async function renderBooksPage() {
 async function renderAnalyticsPage() {
   const view = ensureView('viewAnalytics');
   if (!view) return;
+  view.innerHTML = '<section class="yh-analytics-page"><div class="yh-analytics-host"></div></section>';
+  await renderAnalyticsCards(view.querySelector('.yh-analytics-host'), { compact: false });
+}
+
+export async function renderAnalyticsCards(container, { compact = false } = {}) {
+  if (!container) return;
   if (dashboardState.projects.length === 0 && !dashboardState.errors.projects) {
     await loadDashboardProjects();
   }
@@ -199,53 +206,53 @@ async function renderAnalyticsPage() {
     return acc;
   }, {}));
 
-  view.innerHTML = `
-    <section class="yh-analytics-page">
+  container.innerHTML = `
+    ${compact ? '' : `
       <header class="yh-slim-title">
         <div><h1>数据分析</h1><p>当前创作概览，基于已有书籍和使用数据统计。</p></div>
         <button type="button" id="refreshAnalytics">刷新</button>
       </header>
-      <div class="yh-analytics-stats">
-        ${[
-          ['书籍总数', stats.count, '本'],
-          ['总字数', stats.total_word_count, '字'],
-          ['今日 Agent 生成', stats.daily_used, '次'],
-          ['进行中书籍', activeProjects.length, '本']
-        ].map(([label, value, unit]) => `
-          <article class="yh-panel yh-analytics-card">
-            <span>${label}</span>
-            <strong>${Number(value || 0).toLocaleString('zh-CN')}</strong>
-            <em>${unit}</em>
-          </article>
-        `).join('')}
-      </div>
-      <div class="yh-page-two-col yh-analytics-detail">
-        <section class="yh-panel">
-          <header><div><h2>最近更新</h2><span>最近 5 本书</span></div></header>
-          <div class="yh-analytics-list">
-            ${recentBooks.length === 0 ? '<p class="yh-empty-text">暂无书籍数据。</p>' : recentBooks.map((book) => `
-              <article class="yh-analytics-row">
-                <div><strong>${escapeHtml(book.title)}</strong><small>${getBookTypeLabel(book.book_type)} / ${escapeHtml(book.status || 'drafting')}</small></div>
-                <time>${formatTime(book.updated_at)}</time>
-              </article>
-            `).join('')}
-          </div>
-        </section>
-        <section class="yh-panel">
-          <header><div><h2>类型分布</h2><span>${typeEntries.length} 类创作形式</span></div></header>
-          <div class="yh-analytics-list">
-            ${typeEntries.length === 0 ? '<p class="yh-empty-text">暂无类型分布。</p>' : typeEntries.map(([type, count]) => `
-              <article class="yh-analytics-row">
-                <div><strong>${getBookTypeLabel(type)}</strong><small>${Number(count).toLocaleString('zh-CN')} 本</small></div>
-                <span>${Math.round((count / Math.max(projects.length, 1)) * 100)}%</span>
-              </article>
-            `).join('')}
-          </div>
-        </section>
-      </div>
-    </section>
+    `}
+    <div class="yh-analytics-stats${compact ? ' is-compact' : ''}">
+      ${[
+        ['书籍总数', stats.count, '本'],
+        ['总字数', stats.total_word_count, '字'],
+        ['今日 Agent 生成', stats.daily_used, '次'],
+        ['进行中书籍', activeProjects.length, '本']
+      ].map(([label, value, unit]) => `
+        <article class="yh-panel yh-analytics-card">
+          <span>${label}</span>
+          <strong>${Number(value || 0).toLocaleString('zh-CN')}</strong>
+          <em>${unit}</em>
+        </article>
+      `).join('')}
+    </div>
+    <div class="${compact ? 'yh-analytics-detail-compact' : 'yh-page-two-col yh-analytics-detail'}">
+      <section class="yh-panel">
+        <header><div><h2>最近更新</h2><span>最近 5 本书</span></div></header>
+        <div class="yh-analytics-list">
+          ${recentBooks.length === 0 ? '<p class="yh-empty-text">暂无书籍数据。</p>' : recentBooks.map((book) => `
+            <article class="yh-analytics-row">
+              <div><strong>${escapeHtml(book.title)}</strong><small>${getBookTypeLabel(book.book_type)} / ${escapeHtml(book.status || 'drafting')}</small></div>
+              <time>${formatTime(book.updated_at)}</time>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+      <section class="yh-panel">
+        <header><div><h2>类型分布</h2><span>${typeEntries.length} 类创作形式</span></div></header>
+        <div class="yh-analytics-list">
+          ${typeEntries.length === 0 ? '<p class="yh-empty-text">暂无类型分布。</p>' : typeEntries.map(([type, count]) => `
+            <article class="yh-analytics-row">
+              <div><strong>${getBookTypeLabel(type)}</strong><small>${Number(count).toLocaleString('zh-CN')} 本</small></div>
+              <span>${Math.round((count / Math.max(projects.length, 1)) * 100)}%</span>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    </div>
   `;
-  view.querySelector('#refreshAnalytics')?.addEventListener('click', renderAnalyticsPage);
+  container.querySelector('#refreshAnalytics')?.addEventListener('click', () => renderAnalyticsCards(container, { compact }));
 }
 
 async function renderWorkflowPage() {
@@ -639,7 +646,6 @@ async function renderTrashPage() {
 
 async function renderPages() {
   await renderBooksPage();
-  await renderAnalyticsPage();
   await renderWorkflowPage();
   renderAutomationPage();
   await renderInspirationPage();
@@ -651,10 +657,13 @@ document.addEventListener('click', (event) => {
   const routeButton = event.target.closest('[data-route]');
   if (!routeButton) return;
   const route = routeButton.getAttribute('data-route');
+  if (route === 'analytics') {
+    openSettingsDrawer('analytics');
+    return;
+  }
   const routes = {
     home: 'viewHomepage',
     books: 'viewBooks',
-    analytics: 'viewAnalytics',
     inspiration: 'viewInspiration',
     workflow: 'viewWorkflows',
     automation: 'viewAutomation',

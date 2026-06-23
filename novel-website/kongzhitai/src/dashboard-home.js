@@ -103,7 +103,8 @@ function icon(name) {
     down: '<path d="m6 9 6 6 6-6"/>',
     arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
-    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.1.24.18.5.21.78"/>'
   };
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">${icons[name] || ''}</svg>`;
 }
@@ -267,7 +268,7 @@ function mountSidebar() {
   sidebar.innerHTML = `
     <div class="yh-brand">
       <img src="${logoPath}" alt="">
-      <div><strong>萤火写作</strong><span>你的故事，由你主导</span></div>
+      <div><strong>萤火写作</strong><span>点亮你的灵感</span></div>
     </div>
     <div class="yh-sidebar-actions">
       <button class="yh-button-green" id="btnNewBook" type="button">+ 新写书</button>
@@ -275,7 +276,6 @@ function mountSidebar() {
     <nav class="yh-side-nav" aria-label="控制台导航">
       <button class="yh-nav-item${activeClass('home')}" data-route="home">${icon('home')} 首页</button>
       <button class="yh-nav-item${activeClass('books')}" data-route="books">${icon('book')} 我的书架</button>
-      <button class="yh-nav-item${activeClass('analytics')}" data-route="analytics">${icon('grid')} 数据分析</button>
       <button class="yh-nav-item${activeClass('inspiration')}" data-route="inspiration">${icon('library')} 灵感库</button>
       <button class="yh-nav-item${activeClass('workflow')}" data-route="workflow">${icon('flow')} 工作流</button>
       <button class="yh-nav-item${activeClass('trash')}" data-route="trash">${icon('trash')} 回收站</button>
@@ -300,12 +300,13 @@ function mountSidebar() {
         `).join('')}
       </div>
     </section>
-    <section class="yh-user" id="yhUserCard" role="button" tabindex="0">
+    <section class="yh-user">
       <button class="yh-theme-toggle" id="btnThemeToggle" type="button" aria-label="切换主题">
         ${state.theme === 'nightblue' ? icon('sun') : icon('moon')}
       </button>
-      <div><strong>${escapeHtml(userName)}</strong><span>${escapeHtml(userBadge)}</span></div>
-      <button type="button" aria-label="设置">⚙</button>
+      <button class="yh-settings-btn" id="btnHomeSettings" type="button" aria-label="设置">
+        ${icon('gear')}
+      </button>
     </section>
   `;
 }
@@ -323,15 +324,12 @@ function mountHome() {
     <div class="yh-home">
       <div class="yh-topbar">
         <div class="yh-coins">${icon('coin')} 灵感币 <strong>${dashboardState.user ? (Number(dashboardState.user.credits) || 0) : '登录后同步'}</strong></div>
-        <span class="yh-top-icon">${icon('bell')}</span>
-        <span class="yh-top-icon">${icon('book')}</span>
         <button class="yh-login-pill" id="yhLoginTop" type="button">${icon('user')} ${dashboardState.user ? escapeHtml(userName) : '登录'}</button>
       </div>
       <section class="yh-hero">
         <img class="yh-hero-pen" src="${penPath}" alt="">
-        <h1>嘿，今天想写点什么故事呢？</h1>
+        <h1 data-text="嘿，今天想写点什么故事呢？">嘿，今天想写点什么故事呢？</h1>
         <p>我可以帮你构思、创作、完善你的故事。</p>
-        <div class="yh-divider"></div>
       </section>
       <section class="yh-prompt-area" aria-label="创作输入">
         <div class="yh-choice-row">
@@ -481,6 +479,11 @@ function wireHome() {
     event.stopPropagation();
     toggleTheme(state.theme === 'nightblue' ? 'purewhite' : 'nightblue');
     mountDashboardHome();
+  });
+  document.getElementById('btnHomeSettings')?.addEventListener('click', async (event) => {
+    event.stopPropagation();
+    const mod = await import('./settings-drawer.js');
+    mod.openSettingsDrawer();
   });
   input?.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {

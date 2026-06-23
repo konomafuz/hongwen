@@ -1,0 +1,372 @@
+/* 设置抽屉样式 */
+.yh-settings-host {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+}
+
+.yh-settings-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 18, 26, 0);
+  display: flex;
+  justify-content: flex-end;
+  transition: background 0.22s ease;
+  pointer-events: auto;
+}
+.yh-settings-overlay[data-open="true"] {
+  background: rgba(15, 18, 26, 0.42);
+}
+
+.yh-settings-drawer {
+  width: 420px;
+  max-width: 92vw;
+  height: 100%;
+  background: #fbf7ef;
+  box-shadow: -18px 0 48px rgba(60, 40, 18, 0.18);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.22s cubic-bezier(.4, 0, .2, 1);
+}
+.yh-settings-overlay[data-open="true"] .yh-settings-drawer {
+  transform: translateX(0);
+}
+
+.yh-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid rgba(162, 126, 79, 0.16);
+}
+.yh-settings-header h2 {
+  margin: 0;
+  color: #2a2418;
+  font-family: "Noto Serif SC", serif;
+  font-size: 1.15rem;
+}
+.yh-settings-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(162, 126, 79, 0.1);
+  color: #5b4a30;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.yh-settings-close:hover {
+  background: rgba(162, 126, 79, 0.2);
+}
+
+.yh-settings-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid rgba(162, 126, 79, 0.14);
+}
+.yh-settings-tabs button {
+  min-height: 42px;
+  border: none;
+  background: transparent;
+  color: #6a5a3e;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.yh-settings-tabs button:hover {
+  color: #2a2418;
+}
+.yh-settings-tabs button.is-active {
+  color: #2a2418;
+  border-bottom-color: #c0973a;
+}
+
+.yh-settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 22px 28px;
+}
+
+.yh-settings-panel[hidden] {
+  display: none;
+}
+
+.yh-settings-empty {
+  margin: 24px 0;
+  color: #7e6c52;
+  font-size: 0.9rem;
+}
+
+.yh-settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.yh-settings-field > span:first-child {
+  color: #5b4a30;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.yh-settings-field input[type="text"] {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(162, 126, 79, 0.24);
+  border-radius: 8px;
+  background: #fff;
+  color: #2a2418;
+  font-size: 0.9rem;
+}
+.yh-settings-inline {
+  display: flex;
+  gap: 8px;
+}
+.yh-settings-inline button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid rgba(35, 134, 111, 0.4);
+  border-radius: 8px;
+  background: #23866f;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.yh-settings-inline button:hover {
+  background: #1c6e5b;
+}
+.yh-settings-feedback {
+  min-height: 16px;
+  font-size: 0.78rem;
+}
+.yh-settings-feedback[data-kind="ok"] {
+  color: #1c6e5b;
+}
+.yh-settings-feedback[data-kind="error"] {
+  color: #a45a33;
+}
+
+.yh-settings-readonly {
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.72);
+  color: #2a2418;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.yh-settings-readonly small {
+  color: #7e6c52;
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.yh-settings-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.yh-settings-row-avatar .yh-settings-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #d6b989, #78a79a);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.4rem;
+}
+.yh-settings-hint {
+  color: #7e6c52;
+  font-size: 0.78rem;
+}
+
+.yh-settings-disabled,
+.yh-settings-danger {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.yh-settings-disabled {
+  border: 1px dashed rgba(162, 126, 79, 0.32);
+  background: transparent;
+  color: #7e6c52;
+  cursor: not-allowed;
+}
+.yh-settings-danger {
+  border: 1px solid rgba(196, 67, 67, 0.4);
+  background: rgba(196, 67, 67, 0.06);
+  color: #b73c3c;
+}
+.yh-settings-danger:hover {
+  background: rgba(196, 67, 67, 0.14);
+}
+
+.yh-settings-theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.yh-settings-theme-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border: 1.5px solid rgba(162, 126, 79, 0.2);
+  border-radius: 10px;
+  background: #fff;
+  color: #4a3e26;
+  font-weight: 700;
+  cursor: pointer;
+}
+.yh-settings-theme-grid button.is-active {
+  border-color: #c0973a;
+  box-shadow: 0 0 0 2px rgba(192, 151, 58, 0.18);
+}
+.yh-theme-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.yh-theme-light {
+  background: linear-gradient(135deg, #fbf7ef, #e8d6b0);
+}
+.yh-theme-night {
+  background: linear-gradient(135deg, #1a2245, #4a7cf7);
+}
+
+.yh-settings-segment {
+  display: inline-flex;
+  border: 1px solid rgba(162, 126, 79, 0.2);
+  border-radius: 8px;
+  overflow: hidden;
+  align-self: flex-start;
+}
+.yh-settings-segment button {
+  min-width: 56px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  background: transparent;
+  color: #4a3e26;
+  font-weight: 700;
+  cursor: pointer;
+}
+.yh-settings-segment button.is-active {
+  background: #c0973a;
+  color: #fff;
+}
+
+.yh-settings-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #2a2418;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.yh-settings-switch input {
+  accent-color: #23866f;
+  width: 16px;
+  height: 16px;
+}
+
+/* analytics 紧凑布局 */
+.yh-analytics-stats.is-compact {
+  grid-template-columns: 1fr 1fr;
+}
+.yh-analytics-detail-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+.yh-analytics-detail-compact .yh-panel header {
+  padding: 10px 14px;
+}
+.yh-analytics-detail-compact .yh-analytics-list {
+  padding: 10px 14px 14px;
+}
+
+/* 暗主题 */
+body.theme-nightblue .yh-settings-drawer {
+  background: #141a38;
+  color: #e6ecff;
+  box-shadow: -18px 0 48px rgba(0, 6, 30, 0.5);
+}
+body.theme-nightblue .yh-settings-header,
+body.theme-nightblue .yh-settings-tabs {
+  border-bottom-color: rgba(74, 124, 247, 0.18);
+}
+body.theme-nightblue .yh-settings-header h2,
+body.theme-nightblue .yh-settings-readonly,
+body.theme-nightblue .yh-settings-switch {
+  color: #e6ecff;
+}
+body.theme-nightblue .yh-settings-tabs button {
+  color: #a2b0e0;
+}
+body.theme-nightblue .yh-settings-tabs button.is-active {
+  color: #ffffff;
+  border-bottom-color: #4a7cf7;
+}
+body.theme-nightblue .yh-settings-close {
+  background: rgba(74, 124, 247, 0.18);
+  color: #c8d2f2;
+}
+body.theme-nightblue .yh-settings-field > span:first-child,
+body.theme-nightblue .yh-settings-hint {
+  color: #a2b0e0;
+}
+body.theme-nightblue .yh-settings-field input[type="text"] {
+  background: rgba(20, 26, 56, 0.6);
+  border-color: rgba(74, 124, 247, 0.28);
+  color: #ffffff;
+}
+body.theme-nightblue .yh-settings-readonly {
+  background: rgba(20, 26, 56, 0.5);
+}
+body.theme-nightblue .yh-settings-readonly small {
+  color: #7a86b6;
+}
+body.theme-nightblue .yh-settings-theme-grid button {
+  background: rgba(20, 26, 56, 0.6);
+  border-color: rgba(74, 124, 247, 0.24);
+  color: #e6ecff;
+}
+body.theme-nightblue .yh-settings-theme-grid button.is-active {
+  border-color: #4a7cf7;
+  box-shadow: 0 0 0 2px rgba(74, 124, 247, 0.32);
+}
+body.theme-nightblue .yh-settings-segment {
+  border-color: rgba(74, 124, 247, 0.24);
+}
+body.theme-nightblue .yh-settings-segment button {
+  color: #c8d2f2;
+}
+body.theme-nightblue .yh-settings-segment button.is-active {
+  background: #4a7cf7;
+  color: #ffffff;
+}
+body.theme-nightblue .yh-settings-disabled {
+  border-color: rgba(74, 124, 247, 0.28);
+  color: #7a86b6;
+}
+
+/* 高对比模式：暗主题副文本变亮 */
+body.theme-nightblue[data-yh-contrast="high"] .yh-settings-hint,
+body.theme-nightblue[data-yh-contrast="high"] .yh-settings-field > span:first-child,
+body.theme-nightblue[data-yh-contrast="high"] .yh-settings-readonly small {
+  color: #c8d2f2;
+}

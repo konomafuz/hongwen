@@ -3,6 +3,7 @@
    ========================================================================== */
 
 import { initAuthAndSettings } from './auth.js';
+import { applyPrefs } from './services/preferences.js';
 import {
   initEditor,
   updateSidebarTree,
@@ -611,6 +612,7 @@ const animateRefreshButton = (button) => {
 function initApp() {
   if (window.__storyStudioInitialized) return;
   window.__storyStudioInitialized = true;
+  applyPrefs();
   const body = document.body;
   const inspirationInput = document.getElementById('inspirationInput');
   const btnSendInspiration = document.getElementById('btnSendInspiration');

@@ -151,6 +151,16 @@ export async function getProjectCount() {
   return request('/users/me/project-count');
 }
 
+export async function updateProfile(payload) {
+  if (isMockAuthActive()) {
+    return { ...MOCK_DEV_USER, ...payload };
+  }
+  return request('/users/me', {
+    method: 'PUT',
+    body: payload
+  });
+}
+
 export async function createProject(title, mode = 'guide', extra = {}) {
   requireLiveBackend('创建新书');
   return request('/projects', {

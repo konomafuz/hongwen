@@ -11,7 +11,7 @@
           </div>
           <div class="brand-text-group">
             <span class="brand-name">萤火写作</span>
-            <span class="brand-slogan">你的故事，由你主导</span>
+            <span class="brand-slogan">点亮你的灵感</span>
           </div>
         </div>
         <!-- Sidebar toggle button -->
